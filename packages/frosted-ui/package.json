@@ -96,7 +96,7 @@
     "vaul-base": "^1.0.0"
   },
   "peerDependencies": {
-    "@base-ui/react": "^1.8.0",
+    "@base-ui/react": "^1.9.0",
     "@types/react": "*",
     "@types/react-dom": "*",
     "react": "^16.8 || ^17.0 || ^18.0 || ^19.0",
@@ -116,7 +116,7 @@
     }
   },
   "devDependencies": {
-    "@base-ui/react": "^1.8.0",
+    "@base-ui/react": "^1.9.0",
     "@frosted-ui/colors": "workspace:*",
     "@frosted-ui/icons": "workspace:*",
     "@napi-rs/canvas": "^0.1.60",
