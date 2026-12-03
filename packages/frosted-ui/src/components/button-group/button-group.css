@@ -19,7 +19,7 @@
     --button-group-divider-y: 1px;
   }
 
-  /* Nested groups are spaced apart instead of joined */
+  /* Nested groups are spaced apart instead of joined, and so are any loose items next to them */
   &:where(:has(> .fui-ButtonGroup)) {
     gap: var(--space-2);
   }
@@ -50,7 +50,8 @@
 
 /* Joined corners */
 
-.fui-ButtonGroup:where([data-orientation='horizontal']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+.fui-ButtonGroup:where([data-orientation='horizontal']):where(:not(:has(> .fui-ButtonGroup)))
+  > :where(.fui-BaseButton, .fui-SelectTrigger) {
   &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
@@ -61,7 +62,8 @@
   }
 }
 
-.fui-ButtonGroup:where([data-orientation='vertical']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+.fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
+  > :where(.fui-BaseButton, .fui-SelectTrigger) {
   &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
@@ -74,7 +76,7 @@
 
 /* Overlap the 1px borders of adjacent bordered items so they read as a single line */
 
-.fui-ButtonGroup:where([data-orientation='horizontal'])
+.fui-ButtonGroup:where([data-orientation='horizontal']):where(:not(:has(> .fui-ButtonGroup)))
   > :where(.fui-variant-surface, .fui-variant-classic):where(
     :is(.fui-BaseButton, .fui-SelectTrigger) + *,
     :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
@@ -82,7 +84,7 @@
   margin-inline-start: -1px;
 }
 
-.fui-ButtonGroup:where([data-orientation='vertical'])
+.fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
   > :where(.fui-variant-surface, .fui-variant-classic):where(
     :is(.fui-BaseButton, .fui-SelectTrigger) + *,
     :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
@@ -96,7 +98,7 @@
  * A divider next to a disabled item on either side uses the disabled colour.
  */
 
-.fui-ButtonGroup
+.fui-ButtonGroup:where(:not(:has(> .fui-ButtonGroup)))
   > :where(.fui-variant-solid, .fui-variant-soft):where(
     :is(.fui-variant-solid, .fui-variant-soft) + *,
     :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
