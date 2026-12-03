@@ -170,7 +170,10 @@
   margin-block-start: -1px;
 }
 
-/* Solid and soft items have no border, so draw a divider between adjacent ones */
+/*
+ * Solid and soft items have no border, so draw a divider between adjacent ones.
+ * Solid uses its text colour because no accent step contrasts with every `--accent-9` fill.
+ */
 
 .fui-ButtonGroupRoot
   > :where(.fui-variant-solid, .fui-variant-soft):where(
@@ -182,6 +185,23 @@
   background-color: currentColor;
   opacity: 0.2;
   pointer-events: none;
+}
+
+.fui-ButtonGroupRoot
+  > :where(.fui-variant-soft):where(
+    :is(.fui-variant-solid, .fui-variant-soft) + *,
+    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
+  )::before {
+  background-color: var(--accent-a6);
+  opacity: 1;
+}
+
+.fui-ButtonGroupRoot
+  > :where(.fui-variant-soft):where([data-disabled], :disabled):where(
+    :is(.fui-variant-solid, .fui-variant-soft) + *,
+    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
+  )::before {
+  background-color: var(--gray-a6);
 }
 
 .fui-ButtonGroupRoot:where([data-orientation='horizontal'])
