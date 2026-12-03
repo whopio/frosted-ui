@@ -31,7 +31,6 @@ const ButtonGroup = (props: ButtonGroupProps) => {
     <ButtonGroupContext.Provider value={contextValue}>
       <div
         role="group"
-        aria-orientation={orientation}
         data-orientation={orientation}
         {...groupProps}
         className={classNames('fui-ButtonGroup', className)}

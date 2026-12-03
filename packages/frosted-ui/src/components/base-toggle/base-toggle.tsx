@@ -7,7 +7,7 @@ import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { baseButtonPropDefs, useBaseButtonStyles } from '../base-button';
 
 type BaseToggleOwnProps = GetPropDefTypes<typeof baseButtonPropDefs>;
-type BaseToggleProps = Omit<PropsWithoutColor<typeof Toggle>, 'className'> &
+type BaseToggleProps = Omit<PropsWithoutColor<typeof Toggle>, 'className' | 'type' | 'form'> &
   BaseToggleOwnProps & {
     className?: string;
   };

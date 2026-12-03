@@ -20,7 +20,6 @@ describe('ToggleGroup', () => {
     const group = screen.getByRole('group', { name: 'Alignment' });
     expect(group.className).toContain('fui-ButtonGroup');
     expect(group.getAttribute('data-orientation')).toBe('vertical');
-    expect(group.getAttribute('aria-orientation')).toBe('vertical');
   });
 
   it('presses one toggle at a time by default', () => {

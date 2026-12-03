@@ -38,7 +38,6 @@ function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Valu
   return (
     <ButtonGroupContext.Provider value={contextValue}>
       <BaseToggleGroup
-        aria-orientation={orientation}
         orientation={orientation}
         {...groupProps}
         className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
