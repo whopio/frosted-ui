@@ -47,14 +47,14 @@ describe('ButtonGroup', () => {
   it('lets buttons override group defaults', () => {
     render(
       <ButtonGroup.Root size="3" variant="solid">
-        <Button size="1" variant="ghost">
+        <Button size="1" variant="soft">
           One
         </Button>
       </ButtonGroup.Root>,
     );
     const button = screen.getByRole('button', { name: 'One' });
     expect(button.className).toContain('fui-r-size-1');
-    expect(button.className).toContain('fui-variant-ghost');
+    expect(button.className).toContain('fui-variant-soft');
   });
 
   it('inherits defaults in nested groups', () => {

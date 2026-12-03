@@ -66,7 +66,7 @@ export const Variants: Story = {
     <div
       style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', alignItems: 'center', gap: 'var(--space-4)' }}
     >
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <React.Fragment key={variant}>
           <Text size="2" color="gray">
             {variant}
@@ -96,7 +96,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-5)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <div key={variant} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
           {buttonPropDefs.size.values.map((size) => (
             <ButtonGroup.Root key={size} aria-label="Pagination" {...args} variant={variant} size={size}>
@@ -116,9 +116,9 @@ export const Sizes: Story = {
 export const Colors: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {(['accent', 'gray', 'danger', 'success'] as const).map((color) => (
+      {(['warning', 'info', 'danger', 'success'] as const).map((color) => (
         <div key={color} style={{ display: 'flex', gap: 'var(--space-4)' }}>
-          {buttonPropDefs.variant.values.map((variant) => (
+          {buttonGroupRootPropDefs.variant.values.map((variant) => (
             <ButtonGroup.Root key={variant} aria-label="Save" {...args} variant={variant} color={color}>
               <Button>Save</Button>
               <IconButton aria-label="More save options">
@@ -138,7 +138,7 @@ export const Orientation: Story = {
   },
   render: (args) => (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <ButtonGroup.Root key={variant} aria-label="Text formatting" {...args} variant={variant}>
           <IconButton aria-label="Bold">
             <Bold16 />
@@ -151,7 +151,7 @@ export const Orientation: Story = {
           </IconButton>
         </ButtonGroup.Root>
       ))}
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <ButtonGroup.Root key={variant} aria-label="Position" {...args} variant={variant}>
           <Button>Top</Button>
           <Button>Middle</Button>
@@ -185,7 +185,7 @@ export const Nested: Story = {
 export const SplitButton: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <ButtonGroup.Root key={variant} aria-label="Follow" {...args} variant={variant}>
           <Button>Follow</Button>
           <DropdownMenu.Root>
@@ -210,22 +210,24 @@ export const SplitButton: Story = {
 export const WithSelect: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {selectTriggerPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} aria-label="Currency conversion" {...args} variant={variant}>
-          <Select.Root defaultValue="usd" items={{ usd: 'USD', eur: 'EUR', gbp: 'GBP' }}>
-            <Select.Trigger aria-label="Currency" placeholder="Currency" />
-            <Select.Content>
-              <Select.Item value="usd">USD</Select.Item>
-              <Select.Item value="eur">EUR</Select.Item>
-              <Select.Item value="gbp">GBP</Select.Item>
-            </Select.Content>
-          </Select.Root>
-          <Button>Convert</Button>
-          <IconButton aria-label="Copy">
-            <Copy16 />
-          </IconButton>
-        </ButtonGroup.Root>
-      ))}
+      {buttonGroupRootPropDefs.variant.values
+        .filter((variant) => (selectTriggerPropDefs.variant.values as readonly string[]).includes(variant))
+        .map((variant) => (
+          <ButtonGroup.Root key={variant} aria-label="Currency conversion" {...args} variant={variant}>
+            <Select.Root defaultValue="usd" items={{ usd: 'USD', eur: 'EUR', gbp: 'GBP' }}>
+              <Select.Trigger aria-label="Currency" placeholder="Currency" />
+              <Select.Content>
+                <Select.Item value="usd">USD</Select.Item>
+                <Select.Item value="eur">EUR</Select.Item>
+                <Select.Item value="gbp">GBP</Select.Item>
+              </Select.Content>
+            </Select.Root>
+            <Button>Convert</Button>
+            <IconButton aria-label="Copy">
+              <Copy16 />
+            </IconButton>
+          </ButtonGroup.Root>
+        ))}
     </div>
   ),
 };
@@ -248,7 +250,7 @@ export const LabelledByText: Story = {
 export const States: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
+      {buttonGroupRootPropDefs.variant.values.map((variant) => (
         <ButtonGroup.Root key={variant} aria-label="Button states" {...args} variant={variant}>
           <Button>Enabled</Button>
           <Button disabled>Disabled</Button>

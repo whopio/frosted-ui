@@ -3,17 +3,18 @@ import { colorProp, highContrastProp } from '../../helpers';
 import { baseButtonPropDefs } from '../base-button/base-button.props';
 
 const orientations = ['horizontal', 'vertical'] as const;
+const variants = ['classic', 'solid', 'soft', 'surface'] as const;
 
 const buttonGroupRootPropDefs = {
   orientation: { type: 'enum', values: orientations, default: 'horizontal' },
   size: { ...baseButtonPropDefs.size, default: undefined },
-  variant: { ...baseButtonPropDefs.variant, default: undefined },
+  variant: { type: 'enum', values: variants, default: undefined },
   color: colorProp,
   highContrast: highContrastProp,
 } satisfies {
   orientation: PropDef<(typeof orientations)[number]>;
   size: PropDef<(typeof baseButtonPropDefs.size.values)[number]>;
-  variant: PropDef<(typeof baseButtonPropDefs.variant.values)[number]>;
+  variant: PropDef<(typeof variants)[number]>;
   color: typeof colorProp;
   highContrast: typeof highContrastProp;
 };
