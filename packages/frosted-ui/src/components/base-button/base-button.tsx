@@ -1,14 +1,13 @@
 'use client';
 
 import { Button } from '@base-ui/react/button';
-import classNames from 'classnames';
 import * as React from 'react';
 
 import { baseButtonPropDefs } from './base-button.props';
+import { useBaseButtonStyles } from './use-base-button-styles';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { mapButtonSizeToSpinnerSize } from '../../helpers/map-prop-values';
-import { useButtonGroupContext } from '../button-group/button-group-context';
 import { Spinner } from '../spinner';
 import { VisuallyHidden } from '../visually-hidden';
 
@@ -20,28 +19,29 @@ type BaseButtonProps = Omit<PropsWithoutColor<typeof Button>, 'className'> &
   };
 
 const BaseButton = (props: BaseButtonProps) => {
-  const group = useButtonGroupContext();
   const {
     children,
     loading,
     disabled = props.loading,
     className,
     render,
-    size = group?.size ?? baseButtonPropDefs.size.default,
-    variant = group?.variant ?? baseButtonPropDefs.variant.default,
-    color = group?.color ?? baseButtonPropDefs.color.default,
-    highContrast = group?.highContrast ?? baseButtonPropDefs.highContrast.default,
+    size: sizeProp,
+    variant,
+    color,
+    highContrast,
     ...baseButtonProps
   } = props;
-
-  const buttonClassName = classNames(
-    'fui-reset',
-    'fui-BaseButton',
+  const {
+    size,
+    accentColor,
+    className: buttonClassName,
+  } = useBaseButtonStyles({
     className,
-    `fui-r-size-${size}`,
-    `fui-variant-${variant}`,
-    { 'fui-high-contrast': highContrast },
-  );
+    size: sizeProp,
+    variant,
+    color,
+    highContrast,
+  });
 
   const content = loading ? (
     <>
@@ -76,7 +76,7 @@ const BaseButton = (props: BaseButtonProps) => {
   return (
     <Button
       render={render}
-      data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
+      data-accent-color={accentColor}
       {...baseButtonProps}
       className={buttonClassName}
       aria-busy={loading || undefined}
