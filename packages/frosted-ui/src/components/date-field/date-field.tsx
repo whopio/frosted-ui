@@ -24,13 +24,14 @@ function DateField<T extends AriaDateValue>(props: DateFieldProps<T>) {
     className,
     color = dateFieldPropDefs.color.default,
     size = dateFieldPropDefs.size.default,
+    shape = dateFieldPropDefs.shape.default,
     ...dateFieldProps
   } = props;
 
   return (
     <AriaDateField
       data-accent-color={color}
-      className={classNames('fui-DateFieldRoot', className, `fui-r-size-${size}`)}
+      className={classNames('fui-DateFieldRoot', className, `fui-r-size-${size}`, `fui-shape-${shape}`)}
       {...dateFieldProps}
     >
       <AriaDateInput className="fui-DateFieldInput">

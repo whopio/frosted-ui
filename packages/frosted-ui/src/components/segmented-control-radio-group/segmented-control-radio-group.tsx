@@ -4,7 +4,10 @@ import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import classNames from 'classnames';
 import * as React from 'react';
+import type { GetPropDefTypes } from '../../helpers';
+import { segmentedControlRadioGroupRootPropDefs } from './segmented-control-radio-group.props';
 
+type SegmentedControlRadioGroupRootOwnProps = GetPropDefTypes<typeof segmentedControlRadioGroupRootPropDefs>;
 type SegmentedControlRadioGroupRootProps<Value = unknown> = Omit<
   RadioGroup.Props<Value>,
   'className' | 'render' | 'value' | 'defaultValue' | 'onValueChange'
@@ -16,16 +19,16 @@ type SegmentedControlRadioGroupRootProps<Value = unknown> = Omit<
     defaultValue?: Value;
     /** Callback fired when the value changes */
     onValueChange?: (value: Value, eventDetails: RadioGroup.ChangeEventDetails) => void;
-  };
+  } & SegmentedControlRadioGroupRootOwnProps;
 
 function SegmentedControlRadioGroupRoot<Value = unknown>(props: SegmentedControlRadioGroupRootProps<Value>) {
-  const { className, children, ...rootProps } = props;
+  const { className, children, shape = segmentedControlRadioGroupRootPropDefs.shape.default, ...rootProps } = props;
   return (
     <RadioGroup
       {...(rootProps as RadioGroup.Props<Value>)}
       className={classNames('fui-SegmentedControlRadioGroupRoot', className)}
     >
-      <div className="fui-BaseSegmentedControlList">{children}</div>
+      <div className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`)}>{children}</div>
     </RadioGroup>
   );
 }

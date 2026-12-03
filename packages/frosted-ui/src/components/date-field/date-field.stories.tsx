@@ -9,6 +9,7 @@ const meta = {
   component: DateField,
   args: {
     size: dateFieldPropDefs.size.default,
+    shape: dateFieldPropDefs.shape.default,
     color: dateFieldPropDefs.color.default,
     'aria-label': 'Birth date',
   },
@@ -41,6 +42,21 @@ export const Size: Story = {
       <DateField {...args} defaultValue={parseDate('2020-02-03')} size="2" />
       <DateField {...args} defaultValue={parseDate('2020-02-03')} size="3" />
       <DateField {...args} defaultValue={parseDate('2020-02-03')} size="4" />
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  args: {},
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--space-5)' }}>
+      {dateFieldPropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          {dateFieldPropDefs.size.values.map((size) => (
+            <DateField key={size} {...args} defaultValue={parseDate('2020-02-03')} size={size} shape={shape} />
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

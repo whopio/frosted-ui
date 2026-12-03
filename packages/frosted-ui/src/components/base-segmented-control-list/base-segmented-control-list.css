@@ -74,6 +74,14 @@
   font-weight: var(--font-weight-medium);
 }
 
+.fui-BaseSegmentedControlList:where(.fui-shape-round) {
+  border-radius: var(--radius-thumb);
+
+  & :where(.fui-BaseSegmentedControlTrigger) {
+    border-radius: var(--radius-thumb);
+  }
+}
+
 /* prettier-ignore */
 :where(.frosted-ui) {
   --color-segmented-control-thumb: var(--color-panel-solid);

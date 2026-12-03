@@ -25,6 +25,7 @@ const meta = {
   args: {
     size: textFieldPropDefs.size.default,
     variant: textFieldPropDefs.variant.default,
+    shape: textFieldPropDefs.shape.default,
     color: textFieldPropDefs.color.default,
   },
   parameters: {
@@ -132,6 +133,32 @@ export const Variant: Story = {
         <TextField.Input disabled placeholder="Search the docs…" {...args} variant="surface" />
         <TextField.Input disabled placeholder="Search the docs…" {...args} variant="soft" />
       </div>
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  render: ({ ref, ...args }) => (
+    <div style={{ display: 'flex', flexDirection: 'row', gap: 'var(--space-5)' }}>
+      {textFieldPropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', width: 300 }}>
+          {textFieldPropDefs.size.values.map((size) => (
+            <TextField.Root key={size} {...args} size={size} shape={shape}>
+              <TextField.Slot>
+                <MagnifyingGlass16 />
+              </TextField.Slot>
+              <TextField.Input placeholder="Search the docs…" />
+              <TextField.Slot>
+                <IconButton color="gray" size="1" variant="ghost" shape={shape}>
+                  <ThreeDotsHorizontal16 />
+                </IconButton>
+              </TextField.Slot>
+            </TextField.Root>
+          ))}
+          <TextField.Input {...args} shape={shape} placeholder="Without slots" />
+        </div>
+      ))}
     </div>
   ),
 };

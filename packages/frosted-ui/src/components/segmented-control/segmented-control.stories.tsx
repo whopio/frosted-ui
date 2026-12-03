@@ -1,13 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import React from 'react';
-import { Button, Code, Drawer, SegmentedControl, Text, TextArea, TextField } from '..';
+import { Button, Code, Drawer, SegmentedControl, Text, TextArea, TextField, segmentedControlListPropDefs } from '..';
 
 // More on how to set up stories at: https://storybook.js.org/docs/react/writing-stories/introduction#default-export
 const meta = {
   title: 'Components/SegmentedControl',
   component: SegmentedControl.List,
-  args: {},
+  args: {
+    shape: segmentedControlListPropDefs.shape.default,
+  },
+  argTypes: {
+    shape: {
+      control: 'inline-radio',
+      options: segmentedControlListPropDefs.shape.values,
+    },
+  },
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/react/configure/story-layout
     layout: 'centered',
@@ -46,6 +54,22 @@ export const Default: Story = {
     </div>
   ),
 };
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {segmentedControlListPropDefs.shape.values.map((shape) => (
+        <SegmentedControl.Root key={shape} defaultValue="account">
+          <SegmentedControl.List {...args} shape={shape}>
+            <SegmentedControl.Trigger value="account">Account</SegmentedControl.Trigger>
+            <SegmentedControl.Trigger value="documents">Documents</SegmentedControl.Trigger>
+            <SegmentedControl.Trigger value="settings">Settings</SegmentedControl.Trigger>
+          </SegmentedControl.List>
+        </SegmentedControl.Root>
+      ))}
+    </div>
+  ),
+};
+
 export const InDrawer: Story = {
   name: 'In a drawer',
   render: (args) => (

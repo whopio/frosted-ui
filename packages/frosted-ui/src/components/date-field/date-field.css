@@ -98,3 +98,7 @@
     --radius: 14px;
   }
 }
+
+.fui-DateFieldRoot:where(.fui-shape-round) {
+  --radius: var(--radius-thumb);
+}

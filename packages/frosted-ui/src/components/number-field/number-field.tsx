@@ -28,6 +28,7 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
     className,
     size = numberFieldPropDefs.size.default,
     variant = numberFieldPropDefs.variant.default,
+    shape = numberFieldPropDefs.shape.default,
     color = numberFieldPropDefs.color.default,
     buttonLayout = numberFieldPropDefs.buttonLayout.default,
     ...rootProps
@@ -68,6 +69,7 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
             'fui-TextFieldRoot',
             `fui-r-size-${size}`,
             `fui-variant-${variant}`,
+            `fui-shape-${shape}`,
             `fui-button-layout-${buttonLayout}`,
             className,
           )}
@@ -76,7 +78,10 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
       )}
     >
       <NumberFieldContext.Provider
-        value={React.useMemo(() => ({ size, variant, color, buttonLayout }), [size, variant, color, buttonLayout])}
+        value={React.useMemo(
+          () => ({ size, variant, shape, color, buttonLayout }),
+          [size, variant, shape, color, buttonLayout],
+        )}
       >
         {hasButtons && buttonLayout === 'split' && <NumberFieldDecrement />}
         {children}
@@ -107,7 +112,12 @@ const NumberFieldSlot = React.forwardRef<NumberFieldSlotElement, NumberFieldSlot
       data-accent-color={color}
       {...slotProps}
       ref={forwardedRef}
-      className={classNames('fui-NumberFieldSlot', className, `fui-r-size-${context?.size}`)}
+      className={classNames(
+        'fui-NumberFieldSlot',
+        className,
+        `fui-r-size-${context?.size}`,
+        `fui-shape-${context?.shape}`,
+      )}
     />
   );
 });

@@ -1,5 +1,4 @@
-import { colorProp, highContrastProp } from '../../helpers';
-import { baseButtonPropDefs } from '../base-button/base-button.props';
+import { colorProp, highContrastProp, shapeProp } from '../../helpers';
 
 import type { PropDef } from '../../helpers';
 
@@ -15,11 +14,11 @@ const triggerVariants = ['classic', 'surface', 'soft', 'ghost'] as const;
 
 const selectTriggerPropDefs = {
   variant: { type: 'enum', values: triggerVariants, default: 'surface' },
-  shape: baseButtonPropDefs.shape,
+  shape: shapeProp,
   color: colorProp,
 } satisfies {
   variant: PropDef<(typeof triggerVariants)[number]>;
-  shape: typeof baseButtonPropDefs.shape;
+  shape: typeof shapeProp;
   color: typeof colorProp;
 };
 

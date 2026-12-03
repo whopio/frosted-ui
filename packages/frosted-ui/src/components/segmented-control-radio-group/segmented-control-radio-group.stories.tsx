@@ -2,11 +2,20 @@ import type { Meta, StoryObj } from '@storybook/react';
 
 import { Monitor20, Moon20, Sun20 } from '@frosted-ui/icons';
 import React from 'react';
-import { Button, Code, SegmentedControlRadioGroup, Text } from '..';
+import { Button, Code, SegmentedControlRadioGroup, Text, segmentedControlRadioGroupRootPropDefs } from '..';
 // More on how to set up stories at: https://storybook.js.org/docs/react/writing-stories/introduction#default-export
 const meta = {
   title: 'Controls/SegmentedControlRadioGroup',
   component: SegmentedControlRadioGroup.Root,
+  args: {
+    shape: segmentedControlRadioGroupRootPropDefs.shape.default,
+  },
+  argTypes: {
+    shape: {
+      control: 'inline-radio',
+      options: segmentedControlRadioGroupRootPropDefs.shape.values,
+    },
+  },
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/react/configure/story-layout
     layout: 'centered',
@@ -36,6 +45,26 @@ export const Default: Story = {
         <Moon20 />
       </SegmentedControlRadioGroup.Item>
     </SegmentedControlRadioGroup.Root>
+  ),
+};
+
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {segmentedControlRadioGroupRootPropDefs.shape.values.map((shape) => (
+        <SegmentedControlRadioGroup.Root key={shape} defaultValue="system" {...args} shape={shape}>
+          <SegmentedControlRadioGroup.Item value="system">
+            <Monitor20 />
+          </SegmentedControlRadioGroup.Item>
+          <SegmentedControlRadioGroup.Item value="light-mode">
+            <Sun20 />
+          </SegmentedControlRadioGroup.Item>
+          <SegmentedControlRadioGroup.Item value="dark-mode">
+            <Moon20 />
+          </SegmentedControlRadioGroup.Item>
+        </SegmentedControlRadioGroup.Root>
+      ))}
+    </div>
   ),
 };
 

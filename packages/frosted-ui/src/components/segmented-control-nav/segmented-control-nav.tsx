@@ -3,16 +3,22 @@
 import { NavigationMenu } from '@base-ui/react/navigation-menu';
 import classNames from 'classnames';
 import * as React from 'react';
+import type { GetPropDefTypes } from '../../helpers';
+import { segmentedControlNavRootPropDefs } from './segmented-control-nav.props';
 
+type SegmentedControlNavRootOwnProps = GetPropDefTypes<typeof segmentedControlNavRootPropDefs>;
 type SegmentedControlNavRootProps = Omit<React.ComponentProps<typeof NavigationMenu.Root>, 'className' | 'render'> &
-  React.ComponentProps<'nav'>;
+  React.ComponentProps<'nav'> &
+  SegmentedControlNavRootOwnProps;
 
 const SegmentedControlNavRoot = (props: SegmentedControlNavRootProps) => {
-  const { children, className, ...rootProps } = props;
+  const { children, className, shape = segmentedControlNavRootPropDefs.shape.default, ...rootProps } = props;
 
   return (
     <NavigationMenu.Root className="fui-SegmentedControlNavRoot" {...rootProps}>
-      <NavigationMenu.List className={classNames('fui-reset', 'fui-BaseSegmentedControlList', className)}>
+      <NavigationMenu.List
+        className={classNames('fui-reset', 'fui-BaseSegmentedControlList', `fui-shape-${shape}`, className)}
+      >
         {children}
       </NavigationMenu.List>
     </NavigationMenu.Root>

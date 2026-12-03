@@ -25,6 +25,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     className,
     color = datePickerPropDefs.color.default,
     size = datePickerPropDefs.size.default,
+    shape = datePickerPropDefs.shape.default,
     ...datePickerProps
   } = props;
 
@@ -44,6 +45,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
         {...otherFieldProps}
         color={color}
         size={size}
+        shape={shape}
         // @ts-expect-error React Arias onChange type is incorrect - it's missing UNDEFINED
         onChange={onChange}
       />
@@ -62,7 +64,7 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
             }
           }}
         >
-          <IconButton size={size}>
+          <IconButton size={size} shape={shape}>
             <CalendarIcon size={size} />
           </IconButton>
         </Popover.Trigger>
