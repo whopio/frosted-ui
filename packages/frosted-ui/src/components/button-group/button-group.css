@@ -10,8 +10,13 @@
   width: fit-content;
   isolation: isolate;
 
+  --button-group-divider-x: 1px;
+  --button-group-divider-y: 0;
+
   &:where([data-orientation='vertical']) {
     flex-direction: column;
+    --button-group-divider-x: 0;
+    --button-group-divider-y: 1px;
   }
 
   /* Nested groups are spaced apart instead of joined */
@@ -113,7 +118,7 @@
 }
 
 /*
- * Solid and soft items have no border, so draw a divider between adjacent ones.
+ * Solid and soft items have no border (and no box-shadow), so an inset shadow draws the divider between adjacent ones.
  * Solid uses its text colour because no accent step contrasts with every `--accent-9` fill.
  */
 
@@ -121,47 +126,14 @@
   > :where(.fui-variant-solid, .fui-variant-soft):where(
     :is(.fui-variant-solid, .fui-variant-soft) + *,
     :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
-  )::before {
-  content: '';
-  position: absolute;
-  background-color: currentColor;
-  opacity: 0.2;
-  pointer-events: none;
-}
+  ) {
+  --button-group-divider-color: color-mix(in srgb, currentColor 20%, transparent);
+  box-shadow: inset var(--button-group-divider-x) var(--button-group-divider-y) 0 0 var(--button-group-divider-color);
 
-.fui-ButtonGroupRoot
-  > :where(.fui-variant-soft):where(
-    :is(.fui-variant-solid, .fui-variant-soft) + *,
-    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
-  )::before {
-  background-color: var(--accent-a6);
-  opacity: 1;
-}
-
-.fui-ButtonGroupRoot
-  > :where(.fui-variant-soft):where([data-disabled], :disabled):where(
-    :is(.fui-variant-solid, .fui-variant-soft) + *,
-    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
-  )::before {
-  background-color: var(--gray-a6);
-}
-
-.fui-ButtonGroupRoot:where([data-orientation='horizontal'])
-  > :where(.fui-variant-solid, .fui-variant-soft):where(
-    :is(.fui-variant-solid, .fui-variant-soft) + *,
-    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
-  )::before {
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 1px;
-}
-
-.fui-ButtonGroupRoot:where([data-orientation='vertical'])
-  > :where(.fui-variant-solid, .fui-variant-soft):where(
-    :is(.fui-variant-solid, .fui-variant-soft) + *,
-    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
-  )::before {
-  inset-inline: 0;
-  inset-block-start: 0;
-  height: 1px;
+  &:where(.fui-variant-soft) {
+    --button-group-divider-color: var(--accent-a6);
+  }
+  &:where(.fui-variant-soft):where([data-disabled], :disabled) {
+    --button-group-divider-color: var(--gray-a6);
+  }
 }
