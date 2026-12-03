@@ -7,6 +7,7 @@ import * as React from 'react';
 
 import { ThickCheckIcon } from '../../icons';
 import { Theme } from '../../theme';
+import { useButtonGroupContext } from '../button-group/button-group-context';
 import { selectContentPropDefs, selectRootPropDefs, selectTriggerPropDefs } from './select.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -42,7 +43,14 @@ type SelectRootProps<Value = unknown, Multiple extends boolean | undefined = fal
 function SelectRoot<Value = unknown, Multiple extends boolean | undefined = false>(
   props: SelectRootProps<Value, Multiple>,
 ) {
-  const { children, size = selectRootPropDefs.size.default, items, itemToStringLabel, ...rootProps } = props;
+  const group = useButtonGroupContext();
+  const {
+    children,
+    size = group?.size ?? selectRootPropDefs.size.default,
+    items,
+    itemToStringLabel,
+    ...rootProps
+  } = props;
   return (
     <SelectPrimitive.Root
       items={items}
@@ -78,10 +86,12 @@ interface SelectTriggerProps
 }
 
 const SelectTrigger = (props: SelectTriggerProps) => {
+  const group = useButtonGroupContext();
+  const groupVariant = selectTriggerPropDefs.variant.values.find((value) => value === group?.variant);
   const {
     className,
-    variant = selectTriggerPropDefs.variant.default,
-    color = selectTriggerPropDefs.color.default,
+    variant = groupVariant ?? selectTriggerPropDefs.variant.default,
+    color = group?.color ?? selectTriggerPropDefs.color.default,
     placeholder,
     renderValue,
     ...triggerProps

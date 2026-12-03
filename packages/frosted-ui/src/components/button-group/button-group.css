@@ -1,0 +1,117 @@
+/*
+ * Group items are `.fui-BaseButton` and `.fui-SelectTrigger`.
+ * `Select.Root` renders an `aria-hidden` input right after its trigger, so selectors avoid
+ * `:first-child` / `:last-child` and skip over `[aria-hidden='true']` siblings when checking adjacency.
+ */
+
+.fui-ButtonGroup {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  isolation: isolate;
+
+  --button-group-divider-x: 1px;
+  --button-group-divider-y: 0;
+
+  &:where([data-orientation='vertical']) {
+    flex-direction: column;
+    --button-group-divider-x: 0;
+    --button-group-divider-y: 1px;
+  }
+
+  /* Nested groups are spaced apart instead of joined */
+  &:where(:has(> .fui-ButtonGroup)) {
+    gap: var(--space-2);
+  }
+}
+
+/***************************************************************************************************
+ *                                                                                                 *
+ * ITEMS                                                                                           *
+ *                                                                                                 *
+ ***************************************************************************************************/
+
+.fui-ButtonGroup > :where(.fui-BaseButton, .fui-SelectTrigger) {
+  position: relative;
+
+  /* Keep the hovered item's border and the focus ring above neighbouring items */
+  @media (hover: hover) {
+    &:where(:hover) {
+      z-index: 1;
+    }
+  }
+  &:where(:active, [data-pressed], [data-popup-open]) {
+    z-index: 1;
+  }
+  &:where(:focus-visible) {
+    z-index: 2;
+  }
+}
+
+/* Joined corners */
+
+.fui-ButtonGroup:where([data-orientation='horizontal']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+  &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger))) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+.fui-ButtonGroup:where([data-orientation='vertical']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+  &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger))) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+/* Overlap the 1px borders of adjacent bordered items so they read as a single line */
+
+.fui-ButtonGroup:where([data-orientation='horizontal'])
+  > :where(.fui-variant-surface, .fui-variant-classic):where(
+    :is(.fui-BaseButton, .fui-SelectTrigger) + *,
+    :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
+  ) {
+  margin-inline-start: -1px;
+}
+
+.fui-ButtonGroup:where([data-orientation='vertical'])
+  > :where(.fui-variant-surface, .fui-variant-classic):where(
+    :is(.fui-BaseButton, .fui-SelectTrigger) + *,
+    :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
+  ) {
+  margin-block-start: -1px;
+}
+
+/*
+ * Solid and soft items have no border (and no box-shadow), so an inset shadow draws the divider between adjacent ones.
+ * Solid uses its enabled text colour because no accent step contrasts with every `--accent-9` fill.
+ * A divider next to a disabled item on either side uses the disabled colour.
+ */
+
+.fui-ButtonGroup
+  > :where(.fui-variant-solid, .fui-variant-soft):where(
+    :is(.fui-variant-solid, .fui-variant-soft) + *,
+    :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
+  ) {
+  --button-group-divider-color: color-mix(in srgb, var(--accent-9-contrast) 20%, transparent);
+  box-shadow: inset var(--button-group-divider-x) var(--button-group-divider-y) 0 0 var(--button-group-divider-color);
+
+  &:where(.fui-high-contrast) {
+    --button-group-divider-color: color-mix(in srgb, var(--gray-1) 20%, transparent);
+  }
+  &:where(.fui-variant-soft) {
+    --button-group-divider-color: var(--accent-a6);
+  }
+  &:where([data-disabled], :disabled),
+  &:where(:is([data-disabled], :disabled) + *, :is([data-disabled], :disabled) + [aria-hidden='true'] + *) {
+    --button-group-divider-color: var(--gray-a6);
+  }
+}
