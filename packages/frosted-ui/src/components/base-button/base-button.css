@@ -104,16 +104,7 @@
     }
   }
 
-  &:where([data-pressed]),
-  &:where([data-state='open']) {
-    &::after {
-      background-color: var(--accent-10);
-    }
-    &:where(.fui-high-contrast) {
-      filter: var(--base-button-classic-high-contrast-hover-filter);
-    }
-  }
-  &:where(:active:not([data-state='open'], [data-disabled])) {
+  &:where(:active, [data-pressed], [data-state='open']):where(:not([data-disabled])) {
     background: var(--accent-9) linear-gradient(to bottom, transparent, var(--white-a4));
     padding-top: var(--base-button-classic-active-padding-top);
 
