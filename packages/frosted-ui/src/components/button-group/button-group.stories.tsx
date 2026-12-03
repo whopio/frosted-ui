@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   IconButton,
   Select,
+  selectTriggerPropDefs,
   Text,
 } from '..';
 
@@ -227,7 +228,7 @@ export const SplitButton: Story = {
 export const WithSelect: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
+      {selectTriggerPropDefs.variant.values.map((variant) => (
         <ButtonGroup.Root key={variant} aria-label="Currency conversion" {...args} variant={variant}>
           <Select.Root defaultValue="usd" items={{ usd: 'USD', eur: 'EUR', gbp: 'GBP' }}>
             <Select.Trigger aria-label="Currency" placeholder="Currency" />
@@ -270,30 +271,11 @@ export const States: Story = {
           <Button>Enabled</Button>
           <Button disabled>Disabled</Button>
           <Button loading>Loading</Button>
-          <IconButton aria-label="Delete" color="danger">
+          <IconButton aria-label="Delete">
             <Trash16 />
           </IconButton>
         </ButtonGroup.Root>
       ))}
-    </div>
-  ),
-};
-
-export const MixedVariants: Story = {
-  render: (args) => (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      <ButtonGroup.Root aria-label="Post actions" {...args}>
-        <Button variant="solid">Publish</Button>
-        <Button variant="surface">Preview</Button>
-        <Button variant="surface">Share</Button>
-      </ButtonGroup.Root>
-      <ButtonGroup.Root aria-label="Publish" {...args}>
-        <Button variant="soft">Draft</Button>
-        <Button variant="solid">Publish</Button>
-        <IconButton variant="solid" aria-label="More publish options">
-          <ChevronDown16 />
-        </IconButton>
-      </ButtonGroup.Root>
     </div>
   ),
 };
