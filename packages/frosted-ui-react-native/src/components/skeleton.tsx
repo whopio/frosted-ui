@@ -95,7 +95,7 @@ type SkeletonAvatarProps = ViewProps & {
 
 function SkeletonAvatar({
   size = '3',
-  shape = 'circle',
+  shape = 'round',
   color = 'gray',
   style,
   ...props
@@ -107,7 +107,7 @@ function SkeletonAvatar({
   const palette = colors.palettes[color] ?? gray;
 
   const avatarSize = getAvatarSize(size);
-  const borderRadius = shape === 'circle' ? avatarSize / 2 : avatarSize * 0.25;
+  const borderRadius = shape === 'round' ? avatarSize / 2 : avatarSize * 0.25;
 
   const avatarStyle: ViewStyle = {
     width: avatarSize,

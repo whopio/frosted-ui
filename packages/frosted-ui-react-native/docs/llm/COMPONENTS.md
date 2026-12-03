@@ -250,7 +250,7 @@ Pressable text link with accent color.
 User avatar with image or fallback initials.
 
 ```tsx
-<Avatar src="https://example.com/photo.jpg" fallback="John Doe" size="3" shape="circle" />
+<Avatar src="https://example.com/photo.jpg" fallback="John Doe" size="3" shape="round" />
 ```
 
 | Prop       | Type                   | Default    | Description                  |
@@ -258,7 +258,7 @@ User avatar with image or fallback initials.
 | `src`      | `string`               | —          | Image URL                    |
 | `fallback` | `string \| ReactNode`  | required   | Initials or fallback content |
 | `size`     | `'0'-'9'`              | `'3'`      | Avatar size (16px to 160px)  |
-| `shape`    | `'circle' \| 'square'` | `'circle'` | Avatar shape                 |
+| `shape`    | `'round' \| 'rect'`    | `'round'`  | Avatar shape                 |
 | `color`    | `Color`                | `'gray'`   | Fallback background color    |
 
 ---
@@ -1083,8 +1083,8 @@ Loading placeholder that matches actual component dimensions.
 
 ```tsx
 {/* These have identical dimensions */}
-<Avatar fallback="JD" size="3" shape="circle" />
-<Skeleton.Avatar size="3" shape="circle" />
+<Avatar fallback="JD" size="3" shape="round" />
+<Skeleton.Avatar size="3" shape="round" />
 ```
 
 **Skeleton.Text** — Uses the same `size` scale as `<Text>` and `<Heading>`. The skeleton height matches the text's `lineHeight`, and the inner bar matches the `fontSize`.

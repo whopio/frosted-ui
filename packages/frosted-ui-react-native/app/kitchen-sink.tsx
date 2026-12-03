@@ -1499,8 +1499,8 @@ export default function KitchenSinkScreen() {
                   Shapes
                 </Text>
                 <View style={[s.row, s.gap3]}>
-                  <Avatar shape="circle" size="4" fallback="Circle" />
-                  <Avatar shape="square" size="4" fallback="Square" />
+                  <Avatar shape="round" size="4" fallback="Round" />
+                  <Avatar shape="rect" size="4" fallback="Rect" />
                 </View>
               </View>
 
@@ -1563,8 +1563,8 @@ export default function KitchenSinkScreen() {
                   Avatar Shapes
                 </Text>
                 <View style={[s.row, s.gap3]}>
-                  <Skeleton.Avatar size="4" shape="circle" />
-                  <Skeleton.Avatar size="4" shape="square" />
+                  <Skeleton.Avatar size="4" shape="round" />
+                  <Skeleton.Avatar size="4" shape="rect" />
                 </View>
               </View>
 
