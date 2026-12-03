@@ -2,11 +2,11 @@ import type { PropDef } from '../../helpers';
 import { colorProp, highContrastProp } from '../../helpers';
 
 const sizes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
-const shapes = ['circle', 'square'] as const;
+const shapes = ['round', 'rect'] as const;
 
 const avatarPropDefs = {
   size: { type: 'enum', values: sizes, default: '3' },
-  shape: { type: 'enum', values: shapes, default: 'circle' },
+  shape: { type: 'enum', values: shapes, default: 'round' },
   color: { ...colorProp, default: undefined },
   highContrast: highContrastProp,
   fallback: { type: 'ReactNode', default: undefined, required: true },

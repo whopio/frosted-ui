@@ -11,7 +11,7 @@
   &:where(.fui-high-contrast) :where(.fui-AvatarFallback) {
     color: var(--accent-12);
   }
-  &:where(.fui-shape-circle) {
+  &:where(.fui-shape-round) {
     --radius-full: var(--radius-thumb);
   }
 }
@@ -69,7 +69,7 @@
   margin-left: calc(var(--avatar-stack-offset) * -1);
 }
 
-.fui-AvatarStackAvatar:where(:has(+ .fui-shape-circle)) {
+.fui-AvatarStackAvatar:where(:has(+ .fui-shape-round)) {
   mask-image: 
   radial-gradient(
     /* Size of the circle cutout - avatar size plus double outline width for full thickness */
@@ -81,7 +81,7 @@
     transparent calc((var(--avatar-size) + var(--mask-outline-width) * 2) / 2 - 0.5px), 
     white calc((var(--avatar-size) + var(--mask-outline-width) * 2) / 2));
 }
-.fui-AvatarStackAvatar:where(:has(+ .fui-shape-square)) {
+.fui-AvatarStackAvatar:where(:has(+ .fui-shape-rect)) {
   /* Base layer keeps current avatar visible; SVG layer is subtracted to create the cutout */
   mask-image:
     linear-gradient(#fff, #fff),

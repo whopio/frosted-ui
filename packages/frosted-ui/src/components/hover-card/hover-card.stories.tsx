@@ -370,7 +370,7 @@ export const ProfileCard: Story = {
                 size="4"
                 src="https://avatars.githubusercontent.com/u/91078276?s=200&v=4"
                 fallback="W"
-                shape="square"
+                shape="rect"
               />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 <Heading size="3" render={<h3 />}>
@@ -540,7 +540,7 @@ export const Anchor: Story = {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
           <div style={{ display: 'flex' }} ref={avatarRef}>
-            <Avatar size="4" fallback="JD" shape="circle" color="lime" />
+            <Avatar size="4" fallback="JD" shape="round" color="lime" />
           </div>
 
           <HoverCard.Root>
@@ -600,7 +600,7 @@ export const WithButton: Story = {
 
         <HoverCard.Root>
           <HoverCard.Trigger>
-            <Avatar fallback="AB" shape="circle" style={{ cursor: 'pointer' }} />
+            <Avatar fallback="AB" shape="round" style={{ cursor: 'pointer' }} />
           </HoverCard.Trigger>
           <HoverCard.Content {...args}>
             <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
@@ -1011,7 +1011,7 @@ export const MultipleTriggers: Story = {
             <HoverCard.Content {...args}>
               {payload !== undefined && (
                 <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
-                  <Avatar size="4" src={payload.avatar} fallback={payload.name[0]} shape="square" />
+                  <Avatar size="4" src={payload.avatar} fallback={payload.name[0]} shape="rect" />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                     <Heading size="3" render={<h3 />}>
                       {payload.name}
