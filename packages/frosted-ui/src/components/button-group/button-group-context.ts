@@ -3,7 +3,7 @@ import * as React from 'react';
 import type { GetPropDefTypes } from '../../helpers';
 import type { buttonGroupRootPropDefs } from './button-group.props';
 
-type ButtonGroupContextValue = GetPropDefTypes<typeof buttonGroupRootPropDefs>;
+type ButtonGroupContextValue = Omit<GetPropDefTypes<typeof buttonGroupRootPropDefs>, 'orientation'>;
 
 /**
  * Defaults that `ButtonGroup.Root` passes down to the buttons inside it.

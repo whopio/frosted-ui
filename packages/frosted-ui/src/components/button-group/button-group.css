@@ -27,33 +27,6 @@
 
 /***************************************************************************************************
  *                                                                                                 *
- * SEPARATOR                                                                                       *
- *                                                                                                 *
- ***************************************************************************************************/
-
-.fui-ButtonGroupSeparator {
-  flex-shrink: 0;
-  align-self: stretch;
-  position: relative;
-  z-index: 1;
-  background-color: var(--gray-a6);
-
-  &:where([data-accent-color]) {
-    background-color: var(--accent-a6);
-  }
-  /* Sit on top of the neighbouring items' edges so bordered items don't end up with a triple line */
-  &:where([data-orientation='vertical']) {
-    width: 1px;
-    margin-inline: -1px;
-  }
-  &:where([data-orientation='horizontal']) {
-    height: 1px;
-    margin-block: -1px;
-  }
-}
-
-/***************************************************************************************************
- *                                                                                                 *
  * ITEMS                                                                                           *
  *                                                                                                 *
  ***************************************************************************************************/
@@ -119,7 +92,8 @@
 
 /*
  * Solid and soft items have no border (and no box-shadow), so an inset shadow draws the divider between adjacent ones.
- * Solid uses its text colour because no accent step contrasts with every `--accent-9` fill.
+ * Solid uses its enabled text colour because no accent step contrasts with every `--accent-9` fill.
+ * A divider next to a disabled item on either side uses the disabled colour.
  */
 
 .fui-ButtonGroupRoot
@@ -127,13 +101,17 @@
     :is(.fui-variant-solid, .fui-variant-soft) + *,
     :is(.fui-variant-solid, .fui-variant-soft) + [aria-hidden='true'] + *
   ) {
-  --button-group-divider-color: color-mix(in srgb, currentColor 20%, transparent);
+  --button-group-divider-color: color-mix(in srgb, var(--accent-9-contrast) 20%, transparent);
   box-shadow: inset var(--button-group-divider-x) var(--button-group-divider-y) 0 0 var(--button-group-divider-color);
 
+  &:where(.fui-high-contrast) {
+    --button-group-divider-color: color-mix(in srgb, var(--gray-1) 20%, transparent);
+  }
   &:where(.fui-variant-soft) {
     --button-group-divider-color: var(--accent-a6);
   }
-  &:where(.fui-variant-soft):where([data-disabled], :disabled) {
+  &:where([data-disabled], :disabled),
+  &:where(:is([data-disabled], :disabled) + *, :is([data-disabled], :disabled) + [aria-hidden='true'] + *) {
     --button-group-divider-color: var(--gray-a6);
   }
 }

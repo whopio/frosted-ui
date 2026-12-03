@@ -182,24 +182,6 @@ export const Nested: Story = {
   ),
 };
 
-export const WithSeparator: Story = {
-  args: {
-    variant: 'soft',
-    color: 'gray',
-  },
-  render: (args) => (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} aria-label="Clipboard" {...args} variant={variant}>
-          <Button>Copy</Button>
-          <ButtonGroup.Separator />
-          <Button>Paste</Button>
-        </ButtonGroup.Root>
-      ))}
-    </div>
-  ),
-};
-
 export const SplitButton: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--space-4)' }}>

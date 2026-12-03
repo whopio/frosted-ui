@@ -97,16 +97,4 @@ describe('ButtonGroup', () => {
     expect(trigger.className).toContain('fui-r-size-3');
     expect(trigger.className).toContain('fui-variant-surface');
   });
-
-  it('orients the separator against the group', () => {
-    const { container } = render(
-      <ButtonGroup.Root>
-        <Button>One</Button>
-        <ButtonGroup.Separator />
-        <Button>Two</Button>
-      </ButtonGroup.Root>,
-    );
-    const separator = container.querySelector('.fui-ButtonGroupSeparator');
-    expect(separator?.getAttribute('data-orientation')).toBe('vertical');
-  });
 });
