@@ -7,7 +7,11 @@ import {
   ChevronDown16,
   Copy16,
   Italic16,
+  Link16,
+  Message16,
   Plus16,
+  RotateLeft16,
+  Strikethrough16,
   Trash16,
   Underline16,
 } from '@frosted-ui/icons';
@@ -19,6 +23,7 @@ import {
   buttonPropDefs,
   DropdownMenu,
   IconButton,
+  IconToggle,
   Select,
   selectTriggerPropDefs,
   Text,
@@ -202,6 +207,84 @@ export const SplitButton: Story = {
             </DropdownMenu.Content>
           </DropdownMenu.Root>
         </ButtonGroup>
+      ))}
+    </div>
+  ),
+};
+
+const textStyles = { paragraph: 'Paragraph', heading1: 'Heading 1', heading2: 'Heading 2', quote: 'Quote' };
+
+const EditorToolbar = (props: React.ComponentProps<typeof ButtonGroup>) => {
+  const [textStyle, setTextStyle] = React.useState<keyof typeof textStyles>('paragraph');
+  return (
+    <ButtonGroup aria-label="Text editor toolbar" {...props}>
+      <ButtonGroup aria-label="History">
+        <IconButton aria-label="Undo">
+          <RotateLeft16 />
+        </IconButton>
+        <IconButton aria-label="Redo" disabled>
+          <RotateLeft16 style={{ transform: 'scaleX(-1)' }} />
+        </IconButton>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Text style">
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger>
+            <Button style={{ minWidth: 120, justifyContent: 'space-between' }}>
+              {textStyles[textStyle]}
+              <ChevronDown16 />
+            </Button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="start">
+            <DropdownMenu.RadioGroup
+              value={textStyle}
+              onValueChange={(value) => setTextStyle(value as keyof typeof textStyles)}
+            >
+              {Object.entries(textStyles).map(([value, label]) => (
+                <DropdownMenu.RadioItem key={value} value={value}>
+                  {label}
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Formatting">
+        <IconToggle aria-label="Bold" defaultPressed>
+          <Bold16 />
+        </IconToggle>
+        <IconToggle aria-label="Italic">
+          <Italic16 />
+        </IconToggle>
+        <IconToggle aria-label="Underline" defaultPressed>
+          <Underline16 />
+        </IconToggle>
+        <IconToggle aria-label="Strikethrough">
+          <Strikethrough16 />
+        </IconToggle>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Insert">
+        <IconToggle aria-label="Link">
+          <Link16 />
+        </IconToggle>
+        <Button>
+          <Message16 />
+          Comment
+        </Button>
+      </ButtonGroup>
+    </ButtonGroup>
+  );
+};
+
+export const Toolbar: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', alignItems: 'center', gap: 'var(--space-4)' }}>
+      {buttonGroupPropDefs.variant.values.map((variant) => (
+        <React.Fragment key={variant}>
+          <Text size="2" color="gray">
+            {variant}
+          </Text>
+          <EditorToolbar {...args} variant={variant} />
+        </React.Fragment>
       ))}
     </div>
   ),
