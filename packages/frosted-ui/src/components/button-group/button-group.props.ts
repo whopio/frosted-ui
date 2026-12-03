@@ -5,7 +5,7 @@ import { baseButtonPropDefs } from '../base-button/base-button.props';
 const orientations = ['horizontal', 'vertical'] as const;
 const variants = ['classic', 'solid', 'soft', 'surface'] as const;
 
-const buttonGroupRootPropDefs = {
+const buttonGroupPropDefs = {
   orientation: { type: 'enum', values: orientations, default: 'horizontal' },
   size: { ...baseButtonPropDefs.size, default: undefined },
   variant: { type: 'enum', values: variants, default: undefined },
@@ -19,4 +19,4 @@ const buttonGroupRootPropDefs = {
   highContrast: typeof highContrastProp;
 };
 
-export { buttonGroupRootPropDefs };
+export { buttonGroupPropDefs };

@@ -5,26 +5,26 @@ import * as React from 'react';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { ButtonGroupContext, useButtonGroupContext } from './button-group-context';
-import { buttonGroupRootPropDefs } from './button-group.props';
+import { buttonGroupPropDefs } from './button-group.props';
 
-type ButtonGroupRootOwnProps = GetPropDefTypes<typeof buttonGroupRootPropDefs>;
+type ButtonGroupOwnProps = GetPropDefTypes<typeof buttonGroupPropDefs>;
 
 /**
  * Renders with `role="group"`. Give it an accessible name with `aria-label`, or with `aria-labelledby`
  * pointing at a visible label, so screen readers announce what the group is for.
  */
-interface ButtonGroupRootProps extends PropsWithoutColor<'div'>, ButtonGroupRootOwnProps {}
+interface ButtonGroupProps extends PropsWithoutColor<'div'>, ButtonGroupOwnProps {}
 
-const ButtonGroupRoot = (props: ButtonGroupRootProps) => {
+const ButtonGroup = (props: ButtonGroupProps) => {
   const parentContext = useButtonGroupContext();
   const {
     className,
-    orientation = buttonGroupRootPropDefs.orientation.default,
+    orientation = buttonGroupPropDefs.orientation.default,
     size = parentContext?.size,
     variant = parentContext?.variant,
     color = parentContext?.color,
     highContrast = parentContext?.highContrast,
-    ...rootProps
+    ...groupProps
   } = props;
 
   const contextValue = React.useMemo(
@@ -38,13 +38,13 @@ const ButtonGroupRoot = (props: ButtonGroupRootProps) => {
         role="group"
         aria-orientation={orientation}
         data-orientation={orientation}
-        {...rootProps}
-        className={classNames('fui-ButtonGroupRoot', className)}
+        {...groupProps}
+        className={classNames('fui-ButtonGroup', className)}
       />
     </ButtonGroupContext.Provider>
   );
 };
-ButtonGroupRoot.displayName = 'ButtonGroupRoot';
+ButtonGroup.displayName = 'ButtonGroup';
 
-export { ButtonGroupRoot as Root };
-export type { ButtonGroupRootProps as RootProps };
+export { ButtonGroup };
+export type { ButtonGroupProps };
