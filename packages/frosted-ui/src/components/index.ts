@@ -75,6 +75,7 @@ export * from './empty-state';
 export * from './country-flag';
 
 export * from './icon-button';
+export * from './icon-toggle';
 export * from './link';
 export * from './scroll-area';
 export * from './segmented-control';
@@ -91,6 +92,8 @@ export * from './spinner';
 export * from './table';
 export * from './tabs';
 export * from './tabs-nav';
+export * from './toggle';
+export * from './toggle-group';
 export * from './scroll-gallery';
 export * from './widget-stack';
 

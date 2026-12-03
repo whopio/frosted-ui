@@ -15,7 +15,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
     const group = screen.getByRole('group', { name: 'Actions' });
-    expect(group.getAttribute('aria-orientation')).toBe('vertical');
+    expect(group.hasAttribute('aria-orientation')).toBe(false);
     expect(group.getAttribute('data-orientation')).toBe('vertical');
   });
 
