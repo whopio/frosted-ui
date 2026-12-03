@@ -55,6 +55,23 @@ describe('ToggleGroup', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(['bold', 'italic'], expect.anything());
   });
 
+  it('supports a controlled, typed value', () => {
+    type Alignment = 'left' | 'center';
+    const Controlled = () => {
+      const [value, setValue] = React.useState<Alignment[]>(['left']);
+      return (
+        <ToggleGroup<Alignment> aria-label="Alignment" value={value} onValueChange={setValue}>
+          <Toggle value="left">Left</Toggle>
+          <Toggle value="center">Center</Toggle>
+        </ToggleGroup>
+      );
+    };
+    render(<Controlled />);
+    fireEvent.click(screen.getByRole('button', { name: 'Center' }));
+    expect(isPressed('Left')).toBe(false);
+    expect(isPressed('Center')).toBe(true);
+  });
+
   it('disables every toggle when the group is disabled', () => {
     render(
       <ToggleGroup aria-label="Alignment" disabled defaultValue={['left']}>

@@ -4,7 +4,7 @@ import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group';
 import classNames from 'classnames';
 import * as React from 'react';
 
-import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import type { GetPropDefTypes } from '../../helpers';
 import { ButtonGroupContext, useButtonGroupContextValue } from '../button-group/button-group-context';
 import { buttonGroupPropDefs } from '../button-group/button-group.props';
 
@@ -14,12 +14,16 @@ type ToggleGroupOwnProps = GetPropDefTypes<typeof buttonGroupPropDefs>;
  * A `ButtonGroup` whose `Toggle` and `IconToggle` children share one `value`, with arrow-key navigation between them.
  * Each toggle needs a `value`. Give the group an accessible name with `aria-label` or `aria-labelledby`.
  */
-type ToggleGroupProps = Omit<PropsWithoutColor<typeof BaseToggleGroup>, 'className' | 'orientation'> &
+type ToggleGroupProps<Value extends string = string> = Omit<
+  BaseToggleGroup.Props<Value>,
+  'className' | 'orientation' | 'color'
+> &
+  React.RefAttributes<HTMLDivElement> &
   ToggleGroupOwnProps & {
     className?: string;
   };
 
-const ToggleGroup = (props: ToggleGroupProps) => {
+function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Value>) {
   const {
     className,
     orientation = buttonGroupPropDefs.orientation.default,
@@ -41,7 +45,7 @@ const ToggleGroup = (props: ToggleGroupProps) => {
       />
     </ButtonGroupContext.Provider>
   );
-};
+}
 ToggleGroup.displayName = 'ToggleGroup';
 
 export { ToggleGroup };
