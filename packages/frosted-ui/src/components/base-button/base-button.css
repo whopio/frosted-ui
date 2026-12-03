@@ -27,25 +27,25 @@
   &:where(.fui-r-size-1) {
     --base-button-classic-active-padding-top: 1px;
     --base-button-height: var(--space-5);
-    border-radius: max(6px, var(--radius-full));
+    border-radius: 6px;
     --base-button-spinner-size: 12px;
   }
   &:where(.fui-r-size-2) {
     --base-button-classic-active-padding-top: 2px;
     --base-button-height: var(--space-6);
-    border-radius: max(8px, var(--radius-full));
+    border-radius: 8px;
     --base-button-spinner-size: 16px;
   }
   &:where(.fui-r-size-3) {
     --base-button-classic-active-padding-top: 2px;
     --base-button-height: var(--space-7);
-    border-radius: max(10px, var(--radius-full));
+    border-radius: 10px;
     --base-button-spinner-size: 18px;
   }
   &:where(.fui-r-size-4) {
     --base-button-classic-active-padding-top: 2px;
     --base-button-height: var(--space-8);
-    border-radius: max(14px, var(--radius-full));
+    border-radius: 14px;
     --base-button-spinner-size: 22px;
   }
 }
@@ -57,7 +57,7 @@
  ***************************************************************************************************/
 
 .fui-BaseButton:where(.fui-shape-round) {
-  --radius-full: var(--radius-thumb);
+  border-radius: var(--radius-thumb);
 }
 
 /***************************************************************************************************

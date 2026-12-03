@@ -1,7 +1,7 @@
 .fui-Link {
   cursor: var(--cursor-link);
   color: var(--accent-a11);
-  border-radius: calc(0.07em * var(--radius-factor));
+  border-radius: 0.07em;
 
   &:where(:focus-visible) {
     outline-color: var(--color-focus-root);

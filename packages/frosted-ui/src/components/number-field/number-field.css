@@ -42,25 +42,25 @@
   &:where(.fui-r-size-1) {
     width: var(--space-5);
     height: var(--space-5);
-    border-radius: max(6px, var(--radius-full));
+    border-radius: 6px;
   }
 
   &:where(.fui-r-size-2) {
     width: var(--space-6);
     height: var(--space-6);
-    border-radius: max(8px, var(--radius-full));
+    border-radius: 8px;
   }
 
   &:where(.fui-r-size-3) {
     width: var(--space-7);
     height: var(--space-7);
-    border-radius: max(10px, var(--radius-full));
+    border-radius: 10px;
   }
 
   &:where(.fui-r-size-4) {
     width: var(--space-8);
     height: var(--space-8);
-    border-radius: max(14px, var(--radius-full));
+    border-radius: 14px;
   }
 }
 
@@ -173,16 +173,16 @@
     /* Make sure the focus outline stays on top of the button group */
     z-index: -1;
     &:where(.fui-r-size-1) {
-      border-radius: max(6px, var(--radius-full)) 0 0 max(6px, var(--radius-full));
+      border-radius: 6px 0 0 6px;
     }
     &:where(.fui-r-size-2) {
-      border-radius: max(8px, var(--radius-full)) 0 0 max(8px, var(--radius-full));
+      border-radius: 8px 0 0 8px;
     }
     &:where(.fui-r-size-3) {
-      border-radius: max(10px, var(--radius-full)) 0 0 max(10px, var(--radius-full));
+      border-radius: 10px 0 0 10px;
     }
     &:where(.fui-r-size-4) {
-      border-radius: max(14px, var(--radius-full)) 0 0 max(14px, var(--radius-full));
+      border-radius: 14px 0 0 14px;
     }
   }
 
@@ -192,16 +192,16 @@
     /* Make sure the focus outline stays on top of the button group */
     z-index: -1;
     &:where(.fui-r-size-1) {
-      border-radius: 0 max(6px, var(--radius-full)) max(6px, var(--radius-full)) 0;
+      border-radius: 0 6px 6px 0;
     }
     &:where(.fui-r-size-2) {
-      border-radius: 0 max(8px, var(--radius-full)) max(8px, var(--radius-full)) 0;
+      border-radius: 0 8px 8px 0;
     }
     &:where(.fui-r-size-3) {
-      border-radius: 0 max(10px, var(--radius-full)) max(10px, var(--radius-full)) 0;
+      border-radius: 0 10px 10px 0;
     }
     &:where(.fui-r-size-4) {
-      border-radius: 0 max(14px, var(--radius-full)) max(14px, var(--radius-full)) 0;
+      border-radius: 0 14px 14px 0;
     }
   }
 }
@@ -225,19 +225,19 @@
 
     &:where(.fui-r-size-1) {
       text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
-      border-radius: max(6px, var(--radius-full)) 0 0 max(6px, var(--radius-full));
+      border-radius: 6px 0 0 6px;
     }
     &:where(.fui-r-size-2) {
       text-indent: calc(var(--space-2) - var(--text-field-border-width));
-      border-radius: max(8px, var(--radius-full)) 0 0 max(8px, var(--radius-full));
+      border-radius: 8px 0 0 8px;
     }
     &:where(.fui-r-size-3) {
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(10px, var(--radius-full)) 0 0 max(10px, var(--radius-full));
+      border-radius: 10px 0 0 10px;
     }
     &:where(.fui-r-size-4) {
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(14px, var(--radius-full)) 0 0 max(14px, var(--radius-full));
+      border-radius: 14px 0 0 14px;
     }
   }
 
@@ -252,20 +252,20 @@
       margin-left: -1px;
 
       &:where(.fui-r-size-1) {
-        border-top-right-radius: max(6px, var(--radius-full));
-        border-bottom-right-radius: max(6px, var(--radius-full));
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
       }
       &:where(.fui-r-size-2) {
-        border-top-right-radius: max(8px, var(--radius-full));
-        border-bottom-right-radius: max(8px, var(--radius-full));
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
       }
       &:where(.fui-r-size-3) {
-        border-top-right-radius: max(10px, var(--radius-full));
-        border-bottom-right-radius: max(10px, var(--radius-full));
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
       }
       &:where(.fui-r-size-4) {
-        border-top-right-radius: max(14px, var(--radius-full));
-        border-bottom-right-radius: max(14px, var(--radius-full));
+        border-top-right-radius: 14px;
+        border-bottom-right-radius: 14px;
       }
     }
   }
@@ -290,19 +290,19 @@
 
     &:where(.fui-r-size-1) {
       text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
-      border-radius: max(6px, var(--radius-full));
+      border-radius: 6px;
     }
     &:where(.fui-r-size-2) {
       text-indent: calc(var(--space-2) - var(--text-field-border-width));
-      border-radius: max(8px, var(--radius-full));
+      border-radius: 8px;
     }
     &:where(.fui-r-size-3) {
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(10px, var(--radius-full));
+      border-radius: 10px;
     }
     &:where(.fui-r-size-4) {
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(14px, var(--radius-full));
+      border-radius: 14px;
     }
   }
 }

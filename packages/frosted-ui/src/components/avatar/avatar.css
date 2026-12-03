@@ -12,7 +12,7 @@
   outline-offset: -0.5px;
 
   background-color: var(--accent-a3);
-  border-radius: max(25%, var(--radius-full));
+  border-radius: 25%;
 
   & :where(.fui-AvatarFallback) {
     color: var(--accent-a11);
@@ -21,7 +21,7 @@
     color: var(--accent-12);
   }
   &:where(.fui-shape-round) {
-    --radius-full: var(--radius-thumb);
+    border-radius: var(--radius-thumb);
   }
   &:where(:has(.fui-AvatarImage)) {
     outline: none;

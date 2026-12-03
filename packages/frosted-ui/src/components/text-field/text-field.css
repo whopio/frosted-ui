@@ -59,25 +59,25 @@
 .fui-TextFieldRoot:where(.fui-r-size-1) {
   font-size: var(--font-size-1);
   letter-spacing: var(--letter-spacing-1);
-  --text-field-border-radius: max(6px, var(--radius-full));
+  --text-field-border-radius: 6px;
   --text-field-input-height: var(--space-5);
 }
 .fui-TextFieldRoot:where(.fui-r-size-2) {
   font-size: var(--font-size-2);
   letter-spacing: var(--letter-spacing-2);
-  --text-field-border-radius: max(8px, var(--radius-full));
+  --text-field-border-radius: 8px;
   --text-field-input-height: var(--space-6);
 }
 .fui-TextFieldRoot:where(.fui-r-size-3) {
   font-size: var(--font-size-3);
   letter-spacing: var(--letter-spacing-3);
-  --text-field-border-radius: max(10px, var(--radius-full));
+  --text-field-border-radius: 10px;
   --text-field-input-height: var(--space-7);
 }
 .fui-TextFieldRoot:where(.fui-r-size-4) {
   font-size: var(--font-size-4);
   letter-spacing: var(--letter-spacing-4);
-  --text-field-border-radius: max(14px, var(--radius-full));
+  --text-field-border-radius: 14px;
   --text-field-input-height: var(--space-8);
 }
 
@@ -114,7 +114,7 @@
 
     &:where(:first-child) {
       /* Clip text to the visible border radius */
-      border-radius: max(6px, var(--radius-full));
+      border-radius: 6px;
       /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end. */
       text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
     }
@@ -126,7 +126,7 @@
 
     &:where(:first-child) {
       /* Clip text to the visible border radius */
-      border-radius: max(8px, var(--radius-full));
+      border-radius: 8px;
       /* Equivalent to padding-left, but doesn't cut off long values when ;cursor is at the end */
       text-indent: calc(var(--space-2) - var(--text-field-border-width));
     }
@@ -138,7 +138,7 @@
 
     &:where(:first-child) {
       /* Clip text to the visible border radius */
-      border-radius: max(10px, var(--radius-full));
+      border-radius: 10px;
       /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end */
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
     }
@@ -150,7 +150,7 @@
 
     &:where(:first-child) {
       /* Clip text to the visible border radius */
-      border-radius: max(14px, var(--radius-full));
+      border-radius: 14px;
       /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end */
       text-indent: calc(var(--space-3) - var(--text-field-border-width));
     }
