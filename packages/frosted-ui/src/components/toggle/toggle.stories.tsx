@@ -11,6 +11,12 @@ const meta = {
     disabled: false,
     children: 'Toggle',
   },
+  argTypes: {
+    size: { control: 'inline-radio', options: togglePropDefs.size.values },
+    variant: { control: 'select', options: togglePropDefs.variant.values },
+    color: { control: 'select', options: togglePropDefs.color.values },
+    highContrast: { control: 'boolean' },
+  },
   parameters: {
     layout: 'centered',
   },
@@ -76,13 +82,22 @@ export const HighContrast: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-      <Toggle {...args} disabled>
-        Off
-      </Toggle>
-      <Toggle {...args} disabled defaultPressed>
-        On
-      </Toggle>
+    <div
+      style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', alignItems: 'center', gap: 'var(--space-3)' }}
+    >
+      {togglePropDefs.variant.values.map((variant) => (
+        <React.Fragment key={variant}>
+          <Text size="2" color="gray">
+            {variant}
+          </Text>
+          <Toggle {...args} variant={variant} disabled>
+            Off
+          </Toggle>
+          <Toggle {...args} variant={variant} disabled defaultPressed>
+            On
+          </Toggle>
+        </React.Fragment>
+      ))}
     </div>
   ),
 };

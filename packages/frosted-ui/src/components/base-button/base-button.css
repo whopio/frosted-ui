@@ -137,6 +137,10 @@
     background-image: none;
     filter: none;
     text-shadow: none;
+
+    &:where([data-pressed]) {
+      background-color: var(--gray-4);
+    }
   }
 }
 
@@ -206,6 +210,10 @@
     background-color: var(--gray-a3);
     outline: none;
     filter: none;
+
+    &:where([data-pressed]) {
+      background-color: var(--gray-a4);
+    }
   }
 }
 
@@ -255,6 +263,9 @@
     --base-button-color: var(--gray-a8);
     background-color: var(--gray-a3);
   }
+  &:where([data-disabled][data-pressed]) {
+    background-color: var(--gray-a5);
+  }
 }
 
 .fui-BaseButton:where(.fui-variant-ghost) {
@@ -279,6 +290,10 @@
     cursor: var(--cursor-disabled);
     --base-button-color: var(--gray-a8);
     background-color: transparent;
+
+    &:where([data-pressed]) {
+      background-color: var(--gray-a3);
+    }
   }
 }
 
@@ -323,5 +338,8 @@
     --base-button-color: var(--gray-a8);
     box-shadow: inset 0 0 0 1px var(--gray-a6);
     background-color: var(--gray-2);
+  }
+  &:where([data-disabled][data-pressed]) {
+    background-color: var(--gray-4);
   }
 }

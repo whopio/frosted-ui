@@ -12,6 +12,12 @@ const meta = {
     'aria-label': 'Bold',
     children: <Bold16 />,
   },
+  argTypes: {
+    size: { control: 'inline-radio', options: iconTogglePropDefs.size.values },
+    variant: { control: 'select', options: iconTogglePropDefs.variant.values },
+    color: { control: 'select', options: iconTogglePropDefs.color.values },
+    highContrast: { control: 'boolean' },
+  },
   parameters: {
     layout: 'centered',
   },
@@ -59,9 +65,18 @@ export const Size: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-      <IconToggle {...args} disabled />
-      <IconToggle {...args} disabled defaultPressed />
+    <div
+      style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', alignItems: 'center', gap: 'var(--space-3)' }}
+    >
+      {iconTogglePropDefs.variant.values.map((variant) => (
+        <React.Fragment key={variant}>
+          <Text size="2" color="gray">
+            {variant}
+          </Text>
+          <IconToggle {...args} variant={variant} disabled />
+          <IconToggle {...args} variant={variant} disabled defaultPressed />
+        </React.Fragment>
+      ))}
     </div>
   ),
 };
@@ -72,17 +87,24 @@ export const InButtonGroup: Story = {
       {iconTogglePropDefs.variant.values
         .filter((variant) => variant !== 'ghost')
         .map((variant) => (
-          <ButtonGroup key={variant} variant={variant} size={args.size} aria-label="Text formatting">
-            <IconToggle aria-label="Bold" defaultPressed>
+          <ButtonGroup
+            key={variant}
+            variant={variant}
+            size={args.size}
+            color={args.color}
+            highContrast={args.highContrast}
+            aria-label="Text formatting"
+          >
+            <IconToggle aria-label="Bold" disabled={args.disabled} defaultPressed>
               <Bold16 />
             </IconToggle>
-            <IconToggle aria-label="Italic">
+            <IconToggle aria-label="Italic" disabled={args.disabled}>
               <Italic16 />
             </IconToggle>
-            <IconToggle aria-label="Underline" defaultPressed>
+            <IconToggle aria-label="Underline" disabled={args.disabled} defaultPressed>
               <Underline16 />
             </IconToggle>
-            <IconToggle aria-label="Strikethrough">
+            <IconToggle aria-label="Strikethrough" disabled={args.disabled}>
               <Strikethrough16 />
             </IconToggle>
           </ButtonGroup>
