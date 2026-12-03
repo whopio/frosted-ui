@@ -21,11 +21,12 @@ const ButtonGroup = (props: ButtonGroupProps) => {
     orientation = buttonGroupPropDefs.orientation.default,
     size,
     variant,
+    shape,
     color,
     highContrast,
     ...groupProps
   } = props;
-  const contextValue = useButtonGroupContextValue({ size, variant, color, highContrast });
+  const contextValue = useButtonGroupContextValue({ size, variant, shape, color, highContrast });
 
   return (
     <ButtonGroupContext.Provider value={contextValue}>

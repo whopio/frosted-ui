@@ -15,6 +15,7 @@ const meta = {
   argTypes: {
     size: { control: 'inline-radio', options: iconTogglePropDefs.size.values },
     variant: { control: 'select', options: iconTogglePropDefs.variant.values },
+    shape: { control: 'inline-radio', options: iconTogglePropDefs.shape.values },
     color: { control: 'select', options: iconTogglePropDefs.color.values },
     highContrast: { control: 'boolean' },
   },
@@ -58,6 +59,19 @@ export const Size: Story = {
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
       {iconTogglePropDefs.size.values.map((size) => (
         <IconToggle {...args} key={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+      {iconTogglePropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <IconToggle {...args} shape={shape} />
+          <IconToggle {...args} shape={shape} defaultPressed />
+        </div>
       ))}
     </div>
   ),

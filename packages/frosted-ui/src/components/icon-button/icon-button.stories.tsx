@@ -82,6 +82,22 @@ export const Variant: Story = {
   ),
 };
 
+export const Shape: Story = {
+  args: {
+    children: <ExampleIcon size={16} />,
+    size: buttonPropDefs.size.default,
+    variant: buttonPropDefs.variant.default,
+    color: buttonPropDefs.color.default,
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+      {buttonPropDefs.shape.values.map((shape) => (
+        <IconButton key={shape} {...args} shape={shape} />
+      ))}
+    </div>
+  ),
+};
+
 export const Color: Story = {
   args: {
     children: <ExampleIcon size={16} />,

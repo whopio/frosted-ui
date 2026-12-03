@@ -165,7 +165,7 @@
     font-size: var(--font-size-1);
     line-height: var(--line-height-1);
     letter-spacing: var(--letter-spacing-1);
-    border-radius: 6px;
+    border-radius: max(6px, var(--radius-full));
 
     padding-left: var(--space-2);
     padding-right: var(--space-2);
@@ -181,7 +181,7 @@
     font-size: var(--font-size-2);
     line-height: var(--line-height-2);
     letter-spacing: var(--letter-spacing-2);
-    border-radius: 8px;
+    border-radius: max(8px, var(--radius-full));
 
     padding-left: var(--space-3);
     padding-right: var(--space-3);
@@ -198,7 +198,7 @@
     font-size: var(--font-size-3);
     line-height: var(--line-height-3);
     letter-spacing: var(--letter-spacing-3);
-    border-radius: 10px;
+    border-radius: max(10px, var(--radius-full));
 
     padding-left: var(--space-4);
     padding-right: var(--space-4);
@@ -215,7 +215,7 @@
     font-size: var(--font-size-4);
     line-height: var(--line-height-4);
     letter-spacing: var(--letter-spacing-4);
-    border-radius: 14px;
+    border-radius: max(14px, var(--radius-full));
 
     padding-left: var(--space-4);
     padding-right: var(--space-4);
@@ -334,6 +334,10 @@
  ***************************************************************************************************/
 
 /* surface */
+
+.fui-SelectTrigger:where(.fui-shape-round) {
+  --radius-full: var(--radius-thumb);
+}
 
 .fui-SelectTrigger:where(.fui-variant-surface) {
   color: var(--accent-a11);

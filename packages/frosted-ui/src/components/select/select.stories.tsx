@@ -18,6 +18,10 @@ const meta = {
       control: 'select',
       options: selectTriggerPropDefs.variant.values,
     },
+    shape: {
+      control: 'inline-radio',
+      options: selectTriggerPropDefs.shape.values,
+    },
     color: {
       control: 'select',
       options: selectTriggerPropDefs.color.values,
@@ -103,6 +107,26 @@ export const Size: Story = {
           <Select.Item value="Orange">Orange</Select.Item>
         </Select.Content>
       </Select.Root>
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  args: {
+    variant: selectTriggerPropDefs.variant.default,
+    color: selectTriggerPropDefs.color.default,
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+      {selectTriggerPropDefs.shape.values.map((shape) => (
+        <Select.Root key={shape} defaultValue="Apple">
+          <Select.Trigger {...args} shape={shape} />
+          <Select.Content>
+            <Select.Item value="Apple">Apple</Select.Item>
+            <Select.Item value="Orange">Orange</Select.Item>
+          </Select.Content>
+        </Select.Root>
+      ))}
     </div>
   ),
 };

@@ -13,11 +13,12 @@ type BaseToggleProps = Omit<PropsWithoutColor<typeof Toggle>, 'className' | 'typ
   };
 
 const BaseToggle = (props: BaseToggleProps) => {
-  const { className, size, variant, color, highContrast, ...toggleProps } = props;
+  const { className, size, variant, shape, color, highContrast, ...toggleProps } = props;
   const { accentColor, className: toggleClassName } = useBaseButtonStyles({
     className,
     size,
     variant,
+    shape,
     color,
     highContrast,
   });

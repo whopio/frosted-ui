@@ -21,12 +21,14 @@ const useButtonGroupContext = () => React.useContext(ButtonGroupContext);
 const useButtonGroupContextValue = ({
   size,
   variant,
+  shape,
   color,
   highContrast,
 }: ButtonGroupContextValue): ButtonGroupContextValue => {
   const parentContext = useButtonGroupContext();
   const resolvedSize = size ?? parentContext?.size;
   const resolvedVariant = variant ?? parentContext?.variant;
+  const resolvedShape = shape ?? parentContext?.shape;
   const resolvedColor = color ?? parentContext?.color;
   const resolvedHighContrast = highContrast ?? parentContext?.highContrast;
 
@@ -34,10 +36,11 @@ const useButtonGroupContextValue = ({
     () => ({
       size: resolvedSize,
       variant: resolvedVariant,
+      shape: resolvedShape,
       color: resolvedColor,
       highContrast: resolvedHighContrast,
     }),
-    [resolvedSize, resolvedVariant, resolvedColor, resolvedHighContrast],
+    [resolvedSize, resolvedVariant, resolvedShape, resolvedColor, resolvedHighContrast],
   );
 };
 
