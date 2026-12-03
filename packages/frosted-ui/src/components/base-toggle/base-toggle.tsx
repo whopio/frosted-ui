@@ -7,13 +7,13 @@ import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { baseButtonPropDefs, useBaseButtonStyles } from '../base-button';
 
 type BaseToggleOwnProps = GetPropDefTypes<typeof baseButtonPropDefs>;
-type BaseToggleProps = Omit<PropsWithoutColor<typeof Toggle>, 'className' | 'value'> &
+type BaseToggleProps = Omit<PropsWithoutColor<typeof Toggle>, 'className'> &
   BaseToggleOwnProps & {
     className?: string;
   };
 
 const BaseToggle = (props: BaseToggleProps) => {
-  const { className, size, variant, color, highContrast, disabled, ...toggleProps } = props;
+  const { className, size, variant, color, highContrast, ...toggleProps } = props;
   const { accentColor, className: toggleClassName } = useBaseButtonStyles({
     className,
     size,
@@ -22,15 +22,7 @@ const BaseToggle = (props: BaseToggleProps) => {
     highContrast,
   });
 
-  return (
-    <Toggle
-      data-accent-color={accentColor}
-      {...toggleProps}
-      className={toggleClassName}
-      data-disabled={disabled || undefined}
-      disabled={disabled}
-    />
-  );
+  return <Toggle data-accent-color={accentColor} {...toggleProps} className={toggleClassName} />;
 };
 BaseToggle.displayName = 'BaseToggle';
 

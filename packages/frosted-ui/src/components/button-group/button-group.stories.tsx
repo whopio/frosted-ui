@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import {
+  AlignCenter16,
+  AlignLeft16,
+  AlignRight16,
   ArrowLeft16,
   ArrowRight16,
   Bold16,
@@ -27,6 +30,7 @@ import {
   Select,
   selectTriggerPropDefs,
   Text,
+  ToggleGroup,
 } from '..';
 
 const meta = {
@@ -216,6 +220,7 @@ const textStyles = { paragraph: 'Paragraph', heading1: 'Heading 1', heading2: 'H
 
 const EditorToolbar = (props: React.ComponentProps<typeof ButtonGroup>) => {
   const [textStyle, setTextStyle] = React.useState<keyof typeof textStyles>('paragraph');
+  const [marks, setMarks] = React.useState<string[]>(['bold', 'underline']);
   return (
     <ButtonGroup aria-label="Text editor toolbar" {...props}>
       <ButtonGroup aria-label="History">
@@ -248,20 +253,31 @@ const EditorToolbar = (props: React.ComponentProps<typeof ButtonGroup>) => {
           </DropdownMenu.Content>
         </DropdownMenu.Root>
       </ButtonGroup>
-      <ButtonGroup aria-label="Formatting">
-        <IconToggle aria-label="Bold" defaultPressed>
+      <ToggleGroup aria-label="Formatting" multiple value={marks} onValueChange={setMarks}>
+        <IconToggle value="bold" aria-label="Bold">
           <Bold16 />
         </IconToggle>
-        <IconToggle aria-label="Italic">
+        <IconToggle value="italic" aria-label="Italic">
           <Italic16 />
         </IconToggle>
-        <IconToggle aria-label="Underline" defaultPressed>
+        <IconToggle value="underline" aria-label="Underline">
           <Underline16 />
         </IconToggle>
-        <IconToggle aria-label="Strikethrough">
+        <IconToggle value="strikethrough" aria-label="Strikethrough">
           <Strikethrough16 />
         </IconToggle>
-      </ButtonGroup>
+      </ToggleGroup>
+      <ToggleGroup aria-label="Alignment" defaultValue={['left']}>
+        <IconToggle value="left" aria-label="Align left">
+          <AlignLeft16 />
+        </IconToggle>
+        <IconToggle value="center" aria-label="Align center">
+          <AlignCenter16 />
+        </IconToggle>
+        <IconToggle value="right" aria-label="Align right">
+          <AlignRight16 />
+        </IconToggle>
+      </ToggleGroup>
       <ButtonGroup aria-label="Insert">
         <IconToggle aria-label="Link">
           <Link16 />

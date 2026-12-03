@@ -15,5 +15,31 @@ const ButtonGroupContext = React.createContext<ButtonGroupContextValue | undefin
 
 const useButtonGroupContext = () => React.useContext(ButtonGroupContext);
 
-export { ButtonGroupContext, useButtonGroupContext };
+/**
+ * Merges a group's own defaults with the ones inherited from a parent group, for groups that provide the context.
+ */
+const useButtonGroupContextValue = ({
+  size,
+  variant,
+  color,
+  highContrast,
+}: ButtonGroupContextValue): ButtonGroupContextValue => {
+  const parentContext = useButtonGroupContext();
+  const resolvedSize = size ?? parentContext?.size;
+  const resolvedVariant = variant ?? parentContext?.variant;
+  const resolvedColor = color ?? parentContext?.color;
+  const resolvedHighContrast = highContrast ?? parentContext?.highContrast;
+
+  return React.useMemo(
+    () => ({
+      size: resolvedSize,
+      variant: resolvedVariant,
+      color: resolvedColor,
+      highContrast: resolvedHighContrast,
+    }),
+    [resolvedSize, resolvedVariant, resolvedColor, resolvedHighContrast],
+  );
+};
+
+export { ButtonGroupContext, useButtonGroupContext, useButtonGroupContextValue };
 export type { ButtonGroupContextValue };

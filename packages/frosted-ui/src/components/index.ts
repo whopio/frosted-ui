@@ -93,6 +93,7 @@ export * from './table';
 export * from './tabs';
 export * from './tabs-nav';
 export * from './toggle';
+export * from './toggle-group';
 export * from './scroll-gallery';
 export * from './widget-stack';
 

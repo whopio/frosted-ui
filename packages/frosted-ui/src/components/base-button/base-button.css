@@ -205,7 +205,7 @@
     filter: none;
 
     &:where([data-pressed]) {
-      background-color: var(--gray-a4);
+      background-color: var(--gray-a5);
     }
   }
 }
