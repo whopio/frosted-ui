@@ -8,7 +8,6 @@ import {
   Copy16,
   Italic16,
   Plus16,
-  Star16,
   Trash16,
   Underline16,
 } from '@frosted-ui/icons';
@@ -50,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => (
-    <ButtonGroup.Root {...args}>
+    <ButtonGroup.Root aria-label="Message actions" {...args}>
       <Button>Archive</Button>
       <Button>Report</Button>
       <Button>Snooze</Button>
@@ -71,7 +70,7 @@ export const Variants: Story = {
           <Text size="2" color="gray">
             {variant}
           </Text>
-          <ButtonGroup.Root {...args} variant={variant}>
+          <ButtonGroup.Root aria-label="Message actions" {...args} variant={variant}>
             <Button>Archive</Button>
             <Button>Report</Button>
             <Button>Snooze</Button>
@@ -79,7 +78,7 @@ export const Variants: Story = {
               <ChevronDown16 />
             </IconButton>
           </ButtonGroup.Root>
-          <ButtonGroup.Root {...args} variant={variant} highContrast>
+          <ButtonGroup.Root aria-label="Message actions" {...args} variant={variant} highContrast>
             <Button>Archive</Button>
             <Button>Report</Button>
             <Button>Snooze</Button>
@@ -99,7 +98,7 @@ export const Sizes: Story = {
       {buttonPropDefs.variant.values.map((variant) => (
         <div key={variant} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
           {buttonPropDefs.size.values.map((size) => (
-            <ButtonGroup.Root key={size} {...args} variant={variant} size={size}>
+            <ButtonGroup.Root key={size} aria-label="Pagination" {...args} variant={variant} size={size}>
               <Button>Previous</Button>
               <Button>Next</Button>
               <IconButton aria-label="Add">
@@ -119,7 +118,7 @@ export const Colors: Story = {
       {(['accent', 'gray', 'danger', 'success'] as const).map((color) => (
         <div key={color} style={{ display: 'flex', gap: 'var(--space-4)' }}>
           {buttonPropDefs.variant.values.map((variant) => (
-            <ButtonGroup.Root key={variant} {...args} variant={variant} color={color}>
+            <ButtonGroup.Root key={variant} aria-label="Save" {...args} variant={variant} color={color}>
               <Button>Save</Button>
               <IconButton aria-label="More save options">
                 <ChevronDown16 />
@@ -139,7 +138,7 @@ export const Orientation: Story = {
   render: (args) => (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Text formatting" {...args} variant={variant}>
           <IconButton aria-label="Bold">
             <Bold16 />
           </IconButton>
@@ -152,7 +151,7 @@ export const Orientation: Story = {
         </ButtonGroup.Root>
       ))}
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Position" {...args} variant={variant}>
           <Button>Top</Button>
           <Button>Middle</Button>
           <Button>Bottom</Button>
@@ -164,8 +163,8 @@ export const Orientation: Story = {
 
 export const Nested: Story = {
   render: (args) => (
-    <ButtonGroup.Root {...args}>
-      <ButtonGroup.Root>
+    <ButtonGroup.Root aria-label="Pagination" {...args}>
+      <ButtonGroup.Root aria-label="Previous and next page">
         <IconButton aria-label="Previous">
           <ArrowLeft16 />
         </IconButton>
@@ -173,7 +172,7 @@ export const Nested: Story = {
           <ArrowRight16 />
         </IconButton>
       </ButtonGroup.Root>
-      <ButtonGroup.Root>
+      <ButtonGroup.Root aria-label="Pages">
         <Button>1</Button>
         <Button>2</Button>
         <Button>3</Button>
@@ -190,7 +189,7 @@ export const WithSeparator: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Clipboard" {...args} variant={variant}>
           <Button>Copy</Button>
           <ButtonGroup.Separator />
           <Button>Paste</Button>
@@ -204,7 +203,7 @@ export const SplitButton: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Follow" {...args} variant={variant}>
           <Button>Follow</Button>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
@@ -229,9 +228,9 @@ export const WithSelect: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Currency conversion" {...args} variant={variant}>
           <Select.Root defaultValue="usd" items={{ usd: 'USD', eur: 'EUR', gbp: 'GBP' }}>
-            <Select.Trigger placeholder="Currency" />
+            <Select.Trigger aria-label="Currency" placeholder="Currency" />
             <Select.Content>
               <Select.Item value="usd">USD</Select.Item>
               <Select.Item value="eur">EUR</Select.Item>
@@ -248,18 +247,17 @@ export const WithSelect: Story = {
   ),
 };
 
-export const WithText: Story = {
+export const LabelledByText: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      {buttonPropDefs.size.values.map((size) => (
-        <ButtonGroup.Root key={size} {...args} size={size}>
-          <ButtonGroup.Text>
-            <Star16 />
-            Stars
-          </ButtonGroup.Text>
-          <Button>1.2k</Button>
-        </ButtonGroup.Root>
-      ))}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+      <Text id="alignment-label" size="2" color="gray">
+        Alignment
+      </Text>
+      <ButtonGroup.Root aria-labelledby="alignment-label" {...args}>
+        <Button>Left</Button>
+        <Button>Center</Button>
+        <Button>Right</Button>
+      </ButtonGroup.Root>
     </div>
   ),
 };
@@ -268,7 +266,7 @@ export const States: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
       {buttonPropDefs.variant.values.map((variant) => (
-        <ButtonGroup.Root key={variant} {...args} variant={variant}>
+        <ButtonGroup.Root key={variant} aria-label="Button states" {...args} variant={variant}>
           <Button>Enabled</Button>
           <Button disabled>Disabled</Button>
           <Button loading>Loading</Button>
@@ -284,12 +282,12 @@ export const States: Story = {
 export const MixedVariants: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
-      <ButtonGroup.Root {...args}>
+      <ButtonGroup.Root aria-label="Post actions" {...args}>
         <Button variant="solid">Publish</Button>
         <Button variant="surface">Preview</Button>
         <Button variant="surface">Share</Button>
       </ButtonGroup.Root>
-      <ButtonGroup.Root {...args}>
+      <ButtonGroup.Root aria-label="Publish" {...args}>
         <Button variant="soft">Draft</Button>
         <Button variant="solid">Publish</Button>
         <IconButton variant="solid" aria-label="More publish options">

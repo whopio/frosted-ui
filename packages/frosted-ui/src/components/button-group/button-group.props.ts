@@ -18,10 +18,4 @@ const buttonGroupRootPropDefs = {
   highContrast: typeof highContrastProp;
 };
 
-const buttonGroupTextPropDefs = {
-  size: baseButtonPropDefs.size,
-} satisfies {
-  size: PropDef<(typeof baseButtonPropDefs.size.values)[number]>;
-};
-
-export { buttonGroupRootPropDefs, buttonGroupTextPropDefs };
+export { buttonGroupRootPropDefs };

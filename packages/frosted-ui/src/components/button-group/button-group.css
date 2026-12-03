@@ -1,5 +1,5 @@
 /*
- * Group items are `.fui-BaseButton`, `.fui-SelectTrigger` and `.fui-ButtonGroupText`.
+ * Group items are `.fui-BaseButton` and `.fui-SelectTrigger`.
  * `Select.Root` renders an `aria-hidden` input right after its trigger, so selectors avoid
  * `:first-child` / `:last-child` and skip over `[aria-hidden='true']` siblings when checking adjacency.
  */
@@ -17,62 +17,6 @@
   /* Nested groups are spaced apart instead of joined */
   &:where(:has(> .fui-ButtonGroupRoot)) {
     gap: var(--space-2);
-  }
-}
-
-/***************************************************************************************************
- *                                                                                                 *
- * TEXT                                                                                            *
- *                                                                                                 *
- ***************************************************************************************************/
-
-.fui-ButtonGroupText {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  white-space: nowrap;
-  height: var(--button-group-text-height);
-  color: var(--gray-a11);
-  font-weight: var(--font-weight-medium);
-  background-color: var(--gray-a2);
-  box-shadow: inset 0 0 0 1px var(--gray-a5);
-
-  &:where(.fui-r-size-1) {
-    --button-group-text-height: var(--space-5);
-    gap: 4px;
-    padding-inline: 8px;
-    border-radius: 6px;
-    font-size: var(--font-size-1);
-    line-height: var(--line-height-1);
-    letter-spacing: var(--letter-spacing-1);
-  }
-  &:where(.fui-r-size-2) {
-    --button-group-text-height: var(--space-6);
-    gap: 8px;
-    padding-inline: 12px;
-    border-radius: 8px;
-    font-size: var(--font-size-2);
-    line-height: var(--line-height-2);
-    letter-spacing: var(--letter-spacing-2);
-  }
-  &:where(.fui-r-size-3) {
-    --button-group-text-height: var(--space-7);
-    gap: 10px;
-    padding-inline: 16px;
-    border-radius: 10px;
-    font-size: var(--font-size-3);
-    line-height: var(--line-height-3);
-    letter-spacing: var(--letter-spacing-3);
-  }
-  &:where(.fui-r-size-4) {
-    --button-group-text-height: var(--space-8);
-    gap: 12px;
-    padding-inline: 24px;
-    border-radius: 14px;
-    font-size: var(--font-size-4);
-    line-height: var(--line-height-4);
-    letter-spacing: var(--letter-spacing-4);
   }
 }
 
@@ -109,7 +53,7 @@
  *                                                                                                 *
  ***************************************************************************************************/
 
-.fui-ButtonGroupRoot > :where(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) {
+.fui-ButtonGroupRoot > :where(.fui-BaseButton, .fui-SelectTrigger) {
   position: relative;
 
   /* Keep the hovered item's border and the focus ring above neighbouring items */
@@ -128,25 +72,23 @@
 
 /* Joined corners */
 
-.fui-ButtonGroupRoot:where([data-orientation='horizontal'])
-  > :where(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) {
-  &:where(:is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) ~ *) {
+.fui-ButtonGroupRoot:where([data-orientation='horizontal']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+  &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText))) {
+  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger))) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
 }
 
-.fui-ButtonGroupRoot:where([data-orientation='vertical'])
-  > :where(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) {
-  &:where(:is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) ~ *) {
+.fui-ButtonGroupRoot:where([data-orientation='vertical']) > :where(.fui-BaseButton, .fui-SelectTrigger) {
+  &:where(:is(.fui-BaseButton, .fui-SelectTrigger) ~ *) {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
   }
-  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText))) {
+  &:where(:has(~ :is(.fui-BaseButton, .fui-SelectTrigger))) {
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
@@ -155,17 +97,17 @@
 /* Overlap the 1px borders of adjacent bordered items so they read as a single line */
 
 .fui-ButtonGroupRoot:where([data-orientation='horizontal'])
-  > :where(.fui-variant-surface, .fui-variant-classic, .fui-ButtonGroupText):where(
-    :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) + *,
-    :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) + [aria-hidden='true'] + *
+  > :where(.fui-variant-surface, .fui-variant-classic):where(
+    :is(.fui-BaseButton, .fui-SelectTrigger) + *,
+    :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
   ) {
   margin-inline-start: -1px;
 }
 
 .fui-ButtonGroupRoot:where([data-orientation='vertical'])
-  > :where(.fui-variant-surface, .fui-variant-classic, .fui-ButtonGroupText):where(
-    :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) + *,
-    :is(.fui-BaseButton, .fui-SelectTrigger, .fui-ButtonGroupText) + [aria-hidden='true'] + *
+  > :where(.fui-variant-surface, .fui-variant-classic):where(
+    :is(.fui-BaseButton, .fui-SelectTrigger) + *,
+    :is(.fui-BaseButton, .fui-SelectTrigger) + [aria-hidden='true'] + *
   ) {
   margin-block-start: -1px;
 }

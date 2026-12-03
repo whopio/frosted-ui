@@ -19,6 +19,18 @@ describe('ButtonGroup', () => {
     expect(group.getAttribute('data-orientation')).toBe('vertical');
   });
 
+  it('can be labelled by visible text', () => {
+    render(
+      <>
+        <span id="alignment-label">Alignment</span>
+        <ButtonGroup.Root aria-labelledby="alignment-label">
+          <Button>Left</Button>
+        </ButtonGroup.Root>
+      </>,
+    );
+    expect(screen.getByRole('group', { name: 'Alignment' })).toBeTruthy();
+  });
+
   it('passes size, variant, color and highContrast down to buttons', () => {
     render(
       <ButtonGroup.Root size="3" variant="solid" color="danger" highContrast>

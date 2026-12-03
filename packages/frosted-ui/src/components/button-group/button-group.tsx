@@ -6,10 +6,14 @@ import * as React from 'react';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { ButtonGroupContext, useButtonGroupContext } from './button-group-context';
-import { buttonGroupRootPropDefs, buttonGroupTextPropDefs } from './button-group.props';
+import { buttonGroupRootPropDefs } from './button-group.props';
 
 type ButtonGroupRootOwnProps = GetPropDefTypes<typeof buttonGroupRootPropDefs>;
 
+/**
+ * Renders with `role="group"`. Give it an accessible name with `aria-label`, or with `aria-labelledby`
+ * pointing at a visible label, so screen readers announce what the group is for.
+ */
 interface ButtonGroupRootProps extends PropsWithoutColor<'div'>, ButtonGroupRootOwnProps {}
 
 const ButtonGroupRoot = (props: ButtonGroupRootProps) => {
@@ -62,21 +66,5 @@ const ButtonGroupSeparator = (props: ButtonGroupSeparatorProps) => {
 };
 ButtonGroupSeparator.displayName = 'ButtonGroupSeparator';
 
-type ButtonGroupTextOwnProps = GetPropDefTypes<typeof buttonGroupTextPropDefs>;
-
-interface ButtonGroupTextProps extends PropsWithoutColor<'div'>, ButtonGroupTextOwnProps {}
-
-const ButtonGroupText = (props: ButtonGroupTextProps) => {
-  const context = useButtonGroupContext();
-  const { className, size = context?.size ?? buttonGroupTextPropDefs.size.default, ...textProps } = props;
-
-  return <div {...textProps} className={classNames('fui-ButtonGroupText', className, `fui-r-size-${size}`)} />;
-};
-ButtonGroupText.displayName = 'ButtonGroupText';
-
-export { ButtonGroupRoot as Root, ButtonGroupSeparator as Separator, ButtonGroupText as Text };
-export type {
-  ButtonGroupRootProps as RootProps,
-  ButtonGroupSeparatorProps as SeparatorProps,
-  ButtonGroupTextProps as TextProps,
-};
+export { ButtonGroupRoot as Root, ButtonGroupSeparator as Separator };
+export type { ButtonGroupRootProps as RootProps, ButtonGroupSeparatorProps as SeparatorProps };
