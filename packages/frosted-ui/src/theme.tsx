@@ -3,6 +3,7 @@
 import { DirectionProvider, mergeProps, useRender } from '@base-ui/react';
 import classNames from 'classnames';
 import * as React from 'react';
+import { ButtonGroupContext } from './components/button-group/button-group-context';
 import { getMatchingGrayColor, themePropDefs } from './theme-options';
 
 import type { ThemeOptions } from './theme-options';
@@ -233,10 +234,10 @@ const ThemeImpl = (props: ThemeImplProps) => {
           className,
         ),
         children: (
-          <>
+          <ButtonGroupContext.Provider value={undefined}>
             {isRoot && <WithThemeEvents />}
             {children}
-          </>
+          </ButtonGroupContext.Provider>
         ),
       } as React.ComponentProps<'div'>,
     ),

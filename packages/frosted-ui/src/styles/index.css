@@ -87,6 +87,8 @@ because Autocomplete overrides base-menu content transitions.
  */
 @import '../components/autocomplete/autocomplete.css';
 @import '../components/combobox/combobox.css';
+/* Needs to come after button, icon-button and select because it overrides their corners and spacing */
+@import '../components/button-group/button-group.css';
 
 @import './utilities/font-weight.css';
 @import './utilities/leading-trim.css';

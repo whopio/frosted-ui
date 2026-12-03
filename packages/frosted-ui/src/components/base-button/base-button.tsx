@@ -6,6 +6,7 @@ import { baseButtonPropDefs } from './base-button.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { mapButtonSizeToSpinnerSize } from '../../helpers/map-prop-values';
+import { useButtonGroupContext } from '../button-group/button-group-context';
 import { Spinner } from '../spinner';
 import { VisuallyHidden } from '../visually-hidden';
 
@@ -17,16 +18,17 @@ type BaseButtonProps = Omit<PropsWithoutColor<typeof Button>, 'className'> &
   };
 
 const BaseButton = (props: BaseButtonProps) => {
+  const group = useButtonGroupContext();
   const {
     children,
     loading,
     disabled = props.loading,
     className,
     render,
-    size = baseButtonPropDefs.size.default,
-    variant = baseButtonPropDefs.variant.default,
-    color = baseButtonPropDefs.color.default,
-    highContrast = baseButtonPropDefs.highContrast.default,
+    size = group?.size ?? baseButtonPropDefs.size.default,
+    variant = group?.variant ?? baseButtonPropDefs.variant.default,
+    color = group?.color ?? baseButtonPropDefs.color.default,
+    highContrast = group?.highContrast ?? baseButtonPropDefs.highContrast.default,
     ...baseButtonProps
   } = props;
 
