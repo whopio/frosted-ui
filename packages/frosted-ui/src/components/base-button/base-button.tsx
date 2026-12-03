@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@base-ui/react/button';
 import classNames from 'classnames';
 import * as React from 'react';
