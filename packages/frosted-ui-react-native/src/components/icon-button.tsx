@@ -6,6 +6,7 @@ import {
   getButtonSizeStyle,
   getButtonTextColor,
   getButtonVariantStyle,
+  type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
 } from '@/lib/button-styles';
@@ -17,6 +18,7 @@ import { Platform, Pressable, type StyleProp, type ViewStyle } from 'react-nativ
 type IconButtonProps = Omit<React.ComponentProps<typeof Pressable>, 'style'> & {
   size?: ButtonSize;
   variant?: ButtonVariant;
+  shape?: ButtonShape;
   color?: Color;
   style?: StyleProp<ViewStyle>;
 };
@@ -24,6 +26,7 @@ type IconButtonProps = Omit<React.ComponentProps<typeof Pressable>, 'style'> & {
 function IconButton({
   variant = 'surface',
   size = '3',
+  shape = 'rect',
   color,
   style,
   disabled,
@@ -57,7 +60,7 @@ function IconButton({
   };
 
   // Size styles for IconButton: square (width = height), no horizontal padding
-  const sizeStyle = getButtonSizeStyle(size, true);
+  const sizeStyle = getButtonSizeStyle(size, true, shape);
 
   // Variant background / border, including pressed state
   const variantStyle = getButtonVariantStyle(

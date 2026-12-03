@@ -461,6 +461,21 @@ export default function KitchenSinkScreen() {
               </View>
 
               <View style={s.gap3}>
+                <SectionLabel>Shapes</SectionLabel>
+                <View style={[s.row, s.wrap, s.gap2]}>
+                  <Button shape="rect">
+                    <Text>Rect</Text>
+                  </Button>
+                  <Button shape="round">
+                    <Text>Round</Text>
+                  </Button>
+                  <Button variant="solid" shape="round">
+                    <Text>Round Solid</Text>
+                  </Button>
+                </View>
+              </View>
+
+              <View style={s.gap3}>
                 <SectionLabel>With Icons</SectionLabel>
                 <View style={[s.row, s.wrap, s.gap2]}>
                   <Button variant="solid" color="blue">
@@ -529,6 +544,21 @@ export default function KitchenSinkScreen() {
                   </IconButton>
                   <IconButton size="4">
                     <Icon as={SettingsIcon} size={24} />
+                  </IconButton>
+                </View>
+              </View>
+
+              <View style={s.gap3}>
+                <SectionLabel>Shapes</SectionLabel>
+                <View style={[s.row, s.wrap, s.gap2]}>
+                  <IconButton shape="rect">
+                    <Icon as={SettingsIcon} size={16} />
+                  </IconButton>
+                  <IconButton shape="round">
+                    <Icon as={SettingsIcon} size={16} />
+                  </IconButton>
+                  <IconButton variant="solid" shape="round">
+                    <Icon as={SettingsIcon} size={16} />
                   </IconButton>
                 </View>
               </View>

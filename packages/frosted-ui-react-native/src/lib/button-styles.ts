@@ -4,17 +4,22 @@ import { Platform } from 'react-native';
 
 export type ButtonSize = '1' | '2' | '3' | '4';
 export type ButtonVariant = 'solid' | 'soft' | 'surface' | 'ghost';
+export type ButtonShape = 'rect' | 'round';
 
 // Palette type - the color shades returned from colors.palettes[key]
 type Palette = ReturnType<typeof useThemeTokens>['colors']['palettes']['gray'];
 
-export function getButtonSizeStyle(size: ButtonSize, isIconButton = false): ViewStyle {
+export function getButtonSizeStyle(
+  size: ButtonSize,
+  isIconButton = false,
+  shape: ButtonShape = 'rect'
+): ViewStyle {
   // Based on web CSS:
   // Size 1: height=space-5(24), gap=space-1(4), padding=space-2(8), radius=6
   // Size 2: height=space-6(32), gap=space-1*1.5(6), padding=space-3(12), radius=8
   // Size 3: height=space-7(40), gap=space-2(8), padding=space-4(16), radius=10
   // Size 4: height=space-8(48), gap=space-3(12), padding=space-4(16), radius=14
-  const baseSize =
+  const sizeStyle =
     size === '1'
       ? { height: 24, borderRadius: 6, gap: 4 }
       : size === '2'
@@ -22,6 +27,8 @@ export function getButtonSizeStyle(size: ButtonSize, isIconButton = false): View
         : size === '3'
           ? { height: 40, borderRadius: 10, gap: 8 }
           : { height: 48, borderRadius: 14, gap: 12 };
+  const baseSize =
+    shape === 'round' ? { ...sizeStyle, borderRadius: sizeStyle.height / 2 } : sizeStyle;
 
   if (isIconButton) {
     // IconButton: square (width = height), no horizontal padding

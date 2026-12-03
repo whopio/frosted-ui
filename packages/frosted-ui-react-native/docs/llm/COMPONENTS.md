@@ -102,10 +102,13 @@ Interactive button with variants and sizes.
 | ---------- | ------------------------------------------- | ----------- | -------------- |
 | `variant`  | `'solid' \| 'soft' \| 'surface' \| 'ghost'` | `'surface'` | Visual style   |
 | `size`     | `'1' \| '2' \| '3' \| '4'`                  | `'3'`       | Button size    |
+| `shape`    | `'rect' \| 'round'`                         | `'rect'`    | Corner shape   |
 | `color`    | `Color`                                     | `'accent'`  | Color theme    |
 | `disabled` | `boolean`                                   | `false`     | Disabled state |
 
 **Note**: Child `<Text>` components automatically receive correct styling.
+
+`shape="round"` makes a pill-shaped Button and a circular IconButton.
 
 #### Button Variants Guide
 
@@ -773,6 +776,7 @@ Dropdown selection.
 | Prop | Type | Default |
 |------|------|---------|
 | `variant` | `'surface' \| 'soft' \| 'ghost'` | `'surface'` |
+| `shape` | `'rect' \| 'round'` | `'rect'` |
 | `color` | `Color` | — |
 
 **Select.Content Props:**

@@ -6,6 +6,7 @@ import {
   getButtonSizeStyle,
   getButtonTextColor,
   getButtonVariantStyle,
+  type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
 } from '@/lib/button-styles';
@@ -17,6 +18,7 @@ import { Platform, Pressable, type StyleProp, type ViewStyle } from 'react-nativ
 type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, 'style'> & {
   size?: ButtonSize;
   variant?: ButtonVariant;
+  shape?: ButtonShape;
   color?: Color;
   style?: StyleProp<ViewStyle>;
 };
@@ -24,6 +26,7 @@ type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, 'style'> & {
 function Button({
   variant = 'surface',
   size = '3',
+  shape = 'rect',
   color,
   style,
   disabled,
@@ -57,7 +60,7 @@ function Button({
   };
 
   // Size styles (including gap between children)
-  const sizeStyle = getButtonSizeStyle(size, false);
+  const sizeStyle = getButtonSizeStyle(size, false, shape);
 
   // Variant background / border, including pressed state
   const variantStyle = getButtonVariantStyle(
