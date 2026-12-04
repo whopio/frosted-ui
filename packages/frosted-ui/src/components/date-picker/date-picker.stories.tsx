@@ -10,6 +10,7 @@ const meta = {
   component: DatePicker,
   args: {
     size: datePickerPropDefs.size.default,
+    shape: datePickerPropDefs.shape.default,
     color: datePickerPropDefs.color.default,
     minValue: parseDate('1901-01-03'),
     defaultValue: parseDate('2020-02-03'),
@@ -47,6 +48,21 @@ export const Sizes: Story = {
       <DatePicker {...args} size="2" />
       <DatePicker {...args} size="3" />
       <DatePicker {...args} size="4" />
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  args: {},
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--space-6)' }}>
+      {datePickerPropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+          {datePickerPropDefs.size.values.map((size) => (
+            <DatePicker key={size} {...args} size={size} shape={shape} />
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

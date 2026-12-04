@@ -60,6 +60,25 @@ export const Variant: Story = {
   ),
 };
 
+export const Shape: Story = {
+  args: {
+    children: 'Badge',
+    size: badgePropDefs.size.default,
+    color: badgePropDefs.color.default,
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      {badgePropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          {badgePropDefs.variant.values.map((variant) => (
+            <Badge key={variant} {...args} variant={variant} shape={shape} />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Color: Story = {
   args: {
     children: 'Badge',

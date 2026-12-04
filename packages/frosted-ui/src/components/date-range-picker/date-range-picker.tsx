@@ -33,6 +33,7 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
   const {
     color = datePickerPropDefs.color.default,
     size = datePickerPropDefs.size.default,
+    shape = datePickerPropDefs.shape.default,
     ...datePickerProps
   } = otherProps;
   datePickerProps.onChange;
@@ -56,6 +57,7 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
         {...startFieldProps}
         color={color}
         size={size}
+        shape={shape}
         // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
         onChange={onStartChange}
       />
@@ -63,6 +65,7 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
         {...endFieldProps}
         color={color}
         size={size}
+        shape={shape}
         // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
         onChange={onEndChange}
       />
@@ -82,6 +85,7 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
               }
             }}
             size={size}
+            shape={shape}
           >
             <CalendarIcon size={size} />
           </IconButton>

@@ -461,6 +461,21 @@ export default function KitchenSinkScreen() {
               </View>
 
               <View style={s.gap3}>
+                <SectionLabel>Shapes</SectionLabel>
+                <View style={[s.row, s.wrap, s.gap2]}>
+                  <Button shape="rect">
+                    <Text>Rect</Text>
+                  </Button>
+                  <Button shape="round">
+                    <Text>Round</Text>
+                  </Button>
+                  <Button variant="solid" shape="round">
+                    <Text>Round Solid</Text>
+                  </Button>
+                </View>
+              </View>
+
+              <View style={s.gap3}>
                 <SectionLabel>With Icons</SectionLabel>
                 <View style={[s.row, s.wrap, s.gap2]}>
                   <Button variant="solid" color="blue">
@@ -529,6 +544,21 @@ export default function KitchenSinkScreen() {
                   </IconButton>
                   <IconButton size="4">
                     <Icon as={SettingsIcon} size={24} />
+                  </IconButton>
+                </View>
+              </View>
+
+              <View style={s.gap3}>
+                <SectionLabel>Shapes</SectionLabel>
+                <View style={[s.row, s.wrap, s.gap2]}>
+                  <IconButton shape="rect">
+                    <Icon as={SettingsIcon} size={16} />
+                  </IconButton>
+                  <IconButton shape="round">
+                    <Icon as={SettingsIcon} size={16} />
+                  </IconButton>
+                  <IconButton variant="solid" shape="round">
+                    <Icon as={SettingsIcon} size={16} />
                   </IconButton>
                 </View>
               </View>
@@ -1499,8 +1529,8 @@ export default function KitchenSinkScreen() {
                   Shapes
                 </Text>
                 <View style={[s.row, s.gap3]}>
-                  <Avatar shape="circle" size="4" fallback="Circle" />
-                  <Avatar shape="square" size="4" fallback="Square" />
+                  <Avatar shape="round" size="4" fallback="Round" />
+                  <Avatar shape="rect" size="4" fallback="Rect" />
                 </View>
               </View>
 
@@ -1563,8 +1593,8 @@ export default function KitchenSinkScreen() {
                   Avatar Shapes
                 </Text>
                 <View style={[s.row, s.gap3]}>
-                  <Skeleton.Avatar size="4" shape="circle" />
-                  <Skeleton.Avatar size="4" shape="square" />
+                  <Skeleton.Avatar size="4" shape="round" />
+                  <Skeleton.Avatar size="4" shape="rect" />
                 </View>
               </View>
 

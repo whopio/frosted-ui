@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Image, View, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 const avatarSizes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
-const avatarShapes = ['circle', 'square'] as const;
+const avatarShapes = ['round', 'rect'] as const;
 
 type AvatarSize = (typeof avatarSizes)[number];
 type AvatarShape = (typeof avatarShapes)[number];
@@ -66,7 +66,7 @@ type AvatarProps = {
   color?: Color;
 };
 
-function Avatar({ src, fallback, size = '3', shape = 'circle', color }: AvatarProps) {
+function Avatar({ src, fallback, size = '3', shape = 'round', color }: AvatarProps) {
   const { colors } = useThemeTokens();
   const [imageStatus, setImageStatus] = React.useState<'loading' | 'loaded' | 'error'>('loading');
 
@@ -75,7 +75,7 @@ function Avatar({ src, fallback, size = '3', shape = 'circle', color }: AvatarPr
   const gray = colors.palettes.gray;
 
   const avatarSize = getAvatarSize(size);
-  const borderRadius = shape === 'circle' ? avatarSize / 2 : Math.max(avatarSize * 0.25, 8);
+  const borderRadius = shape === 'round' ? avatarSize / 2 : Math.max(avatarSize * 0.25, 8);
 
   // Process fallback - convert string to initials
   const fallbackContent = React.useMemo(() => {

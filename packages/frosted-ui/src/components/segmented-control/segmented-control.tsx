@@ -3,6 +3,8 @@
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import classNames from 'classnames';
 import * as React from 'react';
+import type { GetPropDefTypes } from '../../helpers';
+import { segmentedControlListPropDefs } from './segmented-control.props';
 
 type SegmentedControlRootProps = Omit<
   React.ComponentProps<typeof TabsPrimitive.Root>,
@@ -16,12 +18,19 @@ const SegmentedControlRoot = (props: SegmentedControlRootProps) => {
 };
 SegmentedControlRoot.displayName = 'SegmentedControlRoot';
 
+type SegmentedControlListOwnProps = GetPropDefTypes<typeof segmentedControlListPropDefs>;
 type SegmentedControlListProps = Omit<React.ComponentProps<typeof TabsPrimitive.List>, 'className' | 'render'> &
-  React.ComponentProps<'div'>;
+  React.ComponentProps<'div'> &
+  SegmentedControlListOwnProps;
 
 const SegmentedControlList = (props: SegmentedControlListProps) => {
-  const { className, ...listProps } = props;
-  return <TabsPrimitive.List {...listProps} className={classNames('fui-BaseSegmentedControlList', className)} />;
+  const { className, shape = segmentedControlListPropDefs.shape.default, ...listProps } = props;
+  return (
+    <TabsPrimitive.List
+      {...listProps}
+      className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`, className)}
+    />
+  );
 };
 SegmentedControlList.displayName = 'SegmentedControlList';
 

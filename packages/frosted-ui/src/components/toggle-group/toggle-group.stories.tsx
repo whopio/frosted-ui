@@ -19,6 +19,7 @@ const meta = {
     orientation: { control: 'inline-radio', options: toggleGroupPropDefs.orientation.values },
     size: { control: 'inline-radio', options: toggleGroupPropDefs.size.values },
     variant: { control: 'select', options: toggleGroupPropDefs.variant.values },
+    shape: { control: 'inline-radio', options: toggleGroupPropDefs.shape.values },
     color: { control: 'select', options: toggleGroupPropDefs.color.values },
     highContrast: { control: 'boolean' },
     multiple: { control: 'boolean' },
@@ -67,6 +68,18 @@ export const Default: Story = {
     <ToggleGroup aria-label="Text alignment" defaultValue={['left']} {...args}>
       <AlignmentToggles />
     </ToggleGroup>
+  ),
+};
+
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+      {toggleGroupPropDefs.shape.values.map((shape) => (
+        <ToggleGroup key={shape} aria-label="Text alignment" defaultValue={['left']} {...args} shape={shape}>
+          <AlignmentToggles />
+        </ToggleGroup>
+      ))}
+    </div>
   ),
 };
 

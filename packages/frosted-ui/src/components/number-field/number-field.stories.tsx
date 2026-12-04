@@ -10,6 +10,7 @@ const meta = {
   args: {
     size: numberFieldPropDefs.size.default,
     variant: numberFieldPropDefs.variant.default,
+    shape: numberFieldPropDefs.shape.default,
     color: numberFieldPropDefs.color.default,
     buttonLayout: numberFieldPropDefs.buttonLayout.default,
   },
@@ -21,6 +22,10 @@ const meta = {
     variant: {
       control: 'select',
       options: numberFieldPropDefs.variant.values,
+    },
+    shape: {
+      control: 'inline-radio',
+      options: numberFieldPropDefs.shape.values,
     },
     color: {
       control: 'select',
@@ -98,6 +103,28 @@ export const Variant: Story = {
           <NumberField.Input />
         </NumberField.Root>
       </div>
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--space-5)' }}>
+      {numberFieldPropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', width: 200 }}>
+          {numberFieldPropDefs.buttonLayout.values.map((buttonLayout) => (
+            <NumberField.Root key={buttonLayout} {...args} shape={shape} buttonLayout={buttonLayout} defaultValue={50}>
+              <NumberField.Input />
+            </NumberField.Root>
+          ))}
+          <NumberField.Root {...args} shape={shape} defaultValue={50}>
+            <NumberField.Slot>
+              <DollarSign16 />
+            </NumberField.Slot>
+            <NumberField.Input />
+          </NumberField.Root>
+        </div>
+      ))}
     </div>
   ),
 };
@@ -318,9 +345,8 @@ export const AllowOutOfRange: Story = {
           allowOutOfRange
         </Text>
         <Text size="1" color="gray">
-          The typed value is <strong>preserved on blur</strong>, letting native{' '}
-          <Code size="1">rangeUnderflow</Code> / <Code size="1">rangeOverflow</Code> validation fire. Buttons and
-          arrow keys still clamp.
+          The typed value is <strong>preserved on blur</strong>, letting native <Code size="1">rangeUnderflow</Code> /{' '}
+          <Code size="1">rangeOverflow</Code> validation fire. Buttons and arrow keys still clamp.
         </Text>
         <Form>
           <Field.Root name="age-unclamped" validationMode="onBlur">

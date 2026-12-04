@@ -59,25 +59,29 @@
 .fui-TextFieldRoot:where(.fui-r-size-1) {
   font-size: var(--font-size-1);
   letter-spacing: var(--letter-spacing-1);
-  --text-field-border-radius: max(6px, var(--radius-full));
+  --text-field-border-radius: 6px;
+  --text-field-text-indent: calc(var(--space-1) * 1.5);
   --text-field-input-height: var(--space-5);
 }
 .fui-TextFieldRoot:where(.fui-r-size-2) {
   font-size: var(--font-size-2);
   letter-spacing: var(--letter-spacing-2);
-  --text-field-border-radius: max(8px, var(--radius-full));
+  --text-field-border-radius: 8px;
+  --text-field-text-indent: var(--space-2);
   --text-field-input-height: var(--space-6);
 }
 .fui-TextFieldRoot:where(.fui-r-size-3) {
   font-size: var(--font-size-3);
   letter-spacing: var(--letter-spacing-3);
-  --text-field-border-radius: max(10px, var(--radius-full));
+  --text-field-border-radius: 10px;
+  --text-field-text-indent: var(--space-3);
   --text-field-input-height: var(--space-7);
 }
 .fui-TextFieldRoot:where(.fui-r-size-4) {
   font-size: var(--font-size-4);
   letter-spacing: var(--letter-spacing-4);
-  --text-field-border-radius: max(14px, var(--radius-full));
+  --text-field-border-radius: 14px;
+  --text-field-text-indent: var(--space-3);
   --text-field-input-height: var(--space-8);
 }
 
@@ -107,53 +111,50 @@
 .fui-TextFieldInput {
   height: var(--text-field-input-height);
 
+  &:where(:first-child) {
+    /* Clip text to the visible border radius */
+    border-radius: var(--text-field-border-radius);
+    /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end. */
+    text-indent: calc(var(--text-field-text-indent) - var(--text-field-border-width));
+  }
+
+  /* Tweak text alignment */
   &:where(.fui-r-size-1) {
-    /* Tweak text alignment */
     padding-top: 0.5px;
     padding-bottom: 1px;
-
-    &:where(:first-child) {
-      /* Clip text to the visible border radius */
-      border-radius: max(6px, var(--radius-full));
-      /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end. */
-      text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
-    }
   }
   &:where(.fui-r-size-2) {
-    /* Tweak text alignment */
     padding-top: 0px;
     padding-bottom: 1px;
-
-    &:where(:first-child) {
-      /* Clip text to the visible border radius */
-      border-radius: max(8px, var(--radius-full));
-      /* Equivalent to padding-left, but doesn't cut off long values when ;cursor is at the end */
-      text-indent: calc(var(--space-2) - var(--text-field-border-width));
-    }
   }
   &:where(.fui-r-size-3) {
-    /* Tweak text alignment */
     padding-top: 0.5px;
     padding-bottom: 1px;
-
-    &:where(:first-child) {
-      /* Clip text to the visible border radius */
-      border-radius: max(10px, var(--radius-full));
-      /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end */
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-    }
   }
   &:where(.fui-r-size-4) {
-    /* Tweak text alignment */
     padding-top: 0.5px;
     padding-bottom: 1px;
+  }
+}
 
-    &:where(:first-child) {
-      /* Clip text to the visible border radius */
-      border-radius: max(14px, var(--radius-full));
-      /* Equivalent to padding-left, but doesn't cut off long values when cursor is at the end */
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-    }
+/***************************************************************************************************
+ *                                                                                                 *
+ * SHAPES                                                                                          *
+ *                                                                                                 *
+ ***************************************************************************************************/
+
+.fui-TextFieldRoot:where(.fui-shape-round) {
+  --text-field-border-radius: var(--radius-thumb);
+  /* Extra room at the rounded ends so text and icons clear the curve */
+  --text-field-text-indent: calc(var(--text-field-input-height) * 0.375);
+}
+
+.fui-TextFieldSlot:where(.fui-shape-round) {
+  &:where(:first-child) {
+    padding-left: var(--text-field-text-indent);
+  }
+  &:where(:last-child) {
+    padding-right: var(--text-field-text-indent);
   }
 }
 

@@ -20,6 +20,7 @@ const meta: Meta<typeof DateRangePicker> = {
   component: DateRangePicker,
   args: {
     size: dateRangePickerPropDefs.size.default,
+    shape: dateRangePickerPropDefs.shape.default,
     color: dateRangePickerPropDefs.color.default,
     defaultValue: {
       start: parseDate('2020-02-03'),
@@ -58,6 +59,21 @@ export const Sizes: Story = {
       <DateRangePicker {...args} size="2" />
       <DateRangePicker {...args} size="3" />
       <DateRangePicker {...args} size="4" />
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  args: {},
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+      {dateRangePickerPropDefs.shape.values.map((shape) => (
+        <div key={shape} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+          {dateRangePickerPropDefs.size.values.map((size) => (
+            <DateRangePicker key={size} {...args} size={size} shape={shape} />
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

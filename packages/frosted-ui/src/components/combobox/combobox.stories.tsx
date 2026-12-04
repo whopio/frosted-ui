@@ -229,9 +229,11 @@ const manyCountries = [
 // Default (single)
 // ============================================================================
 
-const DefaultDemo = ({ size, variant }: { size: '1' | '2' | '3' | '4'; variant: 'surface' | 'soft' }) => (
+type DemoProps = { size: '1' | '2' | '3' | '4'; variant: 'surface' | 'soft'; shape?: 'rect' | 'round' };
+
+const DefaultDemo = ({ size, variant, shape }: DemoProps) => (
   <Combobox.Root items={fruits} defaultValue="Apple" size={size}>
-    <Combobox.InputRoot showClear variant={variant}>
+    <Combobox.InputRoot showClear variant={variant} shape={shape}>
       <Combobox.Input placeholder="Choose a fruit..." />
     </Combobox.InputRoot>
     <Combobox.Content>
@@ -280,9 +282,9 @@ export const Default: Story = {
 // Multiple (chips)
 // ============================================================================
 
-const MultipleDemo = ({ size, variant }: { size: '1' | '2' | '3' | '4'; variant: 'surface' | 'soft' }) => (
+const MultipleDemo = ({ size, variant, shape }: DemoProps) => (
   <Combobox.Root items={fruits} multiple defaultValue={['Apple', 'Orange']} size={size}>
-    <Combobox.Chips variant={variant}>
+    <Combobox.Chips variant={variant} shape={shape}>
       <Combobox.Value>
         {(values: string[]) => (
           <React.Fragment>
@@ -332,6 +334,29 @@ export const Multiple: Story = {
           </div>
         ))}
       </div>
+    </div>
+  ),
+};
+
+// ============================================================================
+// Shape
+// ============================================================================
+
+export const Shape: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 64 }}>
+      {(['rect', 'round'] as const).map((shape) => (
+        <div key={shape} style={{ width: 300, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Text size="1" color="gray">
+            {shape}
+          </Text>
+          {(['1', '2', '3', '4'] as const).map((size) => (
+            <DefaultDemo key={size} size={size} variant="surface" shape={shape} />
+          ))}
+          <MultipleDemo size="2" variant="surface" shape={shape} />
+          <MultipleDemo size="3" variant="soft" shape={shape} />
+        </div>
+      ))}
     </div>
   ),
 };

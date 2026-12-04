@@ -91,6 +91,7 @@ const SelectTrigger = (props: SelectTriggerProps) => {
   const {
     className,
     variant = groupVariant ?? selectTriggerPropDefs.variant.default,
+    shape = group?.shape ?? selectTriggerPropDefs.shape.default,
     color = group?.color ?? selectTriggerPropDefs.color.default,
     placeholder,
     renderValue,
@@ -144,6 +145,7 @@ const SelectTrigger = (props: SelectTriggerProps) => {
         className,
         `fui-r-size-${size}`,
         `fui-variant-${variant}`,
+        `fui-shape-${shape}`,
       )}
     >
       <SelectPrimitive.Value className="fui-SelectTriggerValue">{valueChildren}</SelectPrimitive.Value>
@@ -166,7 +168,8 @@ SelectTrigger.displayName = 'SelectTrigger';
 
 type SelectContentOwnProps = GetPropDefTypes<typeof selectContentPropDefs>;
 interface SelectContentProps
-  extends Omit<React.ComponentProps<typeof SelectPrimitive.Popup>, 'className' | 'render' | 'style'>,
+  extends
+    Omit<React.ComponentProps<typeof SelectPrimitive.Popup>, 'className' | 'render' | 'style'>,
     SelectContentOwnProps {
   className?: string;
   style?: React.CSSProperties;

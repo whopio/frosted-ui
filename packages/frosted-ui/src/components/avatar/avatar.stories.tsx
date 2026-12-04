@@ -49,17 +49,17 @@ export const Shape: Story = {
         <Avatar
           {...args}
           src="https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?&w=256&h=256&q=70&crop=focalpoint&fp-x=0.5&fp-y=0.3&fp-z=1&fit=crop"
-          shape="circle"
+          shape="round"
         />
-        <Avatar {...args} shape="circle" />
+        <Avatar {...args} shape="round" />
       </div>
       <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
         <Avatar
           {...args}
           src="https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?&w=256&h=256&q=70&crop=focalpoint&fp-x=0.5&fp-y=0.3&fp-z=1&fit=crop"
-          shape="square"
+          shape="rect"
         />
-        <Avatar {...args} shape="square" />
+        <Avatar {...args} shape="rect" />
       </div>
     </div>
   ),

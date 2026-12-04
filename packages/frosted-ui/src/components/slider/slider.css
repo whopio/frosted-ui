@@ -63,10 +63,7 @@
   position: relative;
   flex-grow: 1;
 
-  border-radius: max(
-    calc(var(--radius-factor) * var(--slider-track-size) / 3),
-    calc(var(--radius-factor) * var(--radius-thumb))
-  );
+  border-radius: var(--radius-thumb);
 
   &:where([data-orientation='horizontal']) {
     height: var(--slider-track-size);
@@ -112,7 +109,7 @@
     position: absolute;
     inset: calc(-0.25 * var(--slider-track-size) - var(--space-1) / 2);
     background-color: white;
-    border-radius: max(var(--radius-1), var(--radius-thumb));
+    border-radius: var(--radius-thumb);
     box-shadow: var(--slider-thumb-box-shadow);
     cursor: var(--cursor-slider-thumb);
   }

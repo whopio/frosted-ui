@@ -27,6 +27,7 @@ const BaseButton = (props: BaseButtonProps) => {
     render,
     size: sizeProp,
     variant,
+    shape,
     color,
     highContrast,
     ...baseButtonProps
@@ -39,6 +40,7 @@ const BaseButton = (props: BaseButtonProps) => {
     className,
     size: sizeProp,
     variant,
+    shape,
     color,
     highContrast,
   });

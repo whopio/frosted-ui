@@ -50,8 +50,7 @@ function Code({ size = '2', variant = 'soft', weight, color, style, ...props }: 
 
   // Padding for non-ghost variants (matches web: 0.25em horizontal)
   const horizontalPadding = adjustedFontSize * 0.25;
-  // Border radius: calc((0.5px + 0.2em) * var(--radius-factor))
-  // Assuming radius-factor of 1, this is roughly 0.5 + 0.2 * fontSize
+  // Border radius (matches web: calc(0.5px + 0.2em))
   const borderRadius = 0.5 + 0.2 * adjustedFontSize;
 
   switch (variant) {

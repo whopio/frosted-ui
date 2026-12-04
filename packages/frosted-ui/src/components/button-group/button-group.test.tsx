@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import { Theme } from '../../theme';
 import { Button } from '../button';
+import { IconToggle } from '../icon-toggle';
 import * as Select from '../select/select';
+import { ToggleGroup } from '../toggle-group';
 import { ButtonGroup } from './button-group';
 
 describe('ButtonGroup', () => {
@@ -96,5 +98,29 @@ describe('ButtonGroup', () => {
     const trigger = screen.getByRole('combobox', { name: 'Pick' });
     expect(trigger.className).toContain('fui-r-size-3');
     expect(trigger.className).toContain('fui-variant-surface');
+  });
+
+  it('passes shape to buttons, toggles and Select triggers, and lets items override it', () => {
+    render(
+      <ButtonGroup shape="round">
+        <Button>One</Button>
+        <Button shape="rect">Two</Button>
+        <ToggleGroup aria-label="Formatting">
+          <IconToggle value="bold" aria-label="Bold" />
+        </ToggleGroup>
+        <Select.Root defaultValue="a">
+          <Select.Trigger aria-label="Pick" />
+        </Select.Root>
+      </ButtonGroup>,
+    );
+    expect(screen.getByRole('button', { name: 'One' }).className).toContain('fui-shape-round');
+    expect(screen.getByRole('button', { name: 'Two' }).className).toContain('fui-shape-rect');
+    expect(screen.getByRole('button', { name: 'Bold' }).className).toContain('fui-shape-round');
+    expect(screen.getByRole('combobox', { name: 'Pick' }).className).toContain('fui-shape-round');
+  });
+
+  it('defaults to the rect shape', () => {
+    render(<Button>One</Button>);
+    expect(screen.getByRole('button', { name: 'One' }).className).toContain('fui-shape-rect');
   });
 });

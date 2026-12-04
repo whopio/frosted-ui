@@ -18,6 +18,7 @@ const TextFieldRoot = (props: TextFieldRootProps) => {
     className,
     size = textFieldPropDefs.size.default,
     variant = textFieldPropDefs.variant.default,
+    shape = textFieldPropDefs.shape.default,
     color = textFieldPropDefs.color.default,
     ...rootProps
   } = props;
@@ -25,7 +26,13 @@ const TextFieldRoot = (props: TextFieldRootProps) => {
     <div
       data-accent-color={color}
       {...rootProps}
-      className={classNames('fui-TextFieldRoot', `fui-r-size-${size}`, `fui-variant-${variant}`, className)}
+      className={classNames(
+        'fui-TextFieldRoot',
+        `fui-r-size-${size}`,
+        `fui-variant-${variant}`,
+        `fui-shape-${shape}`,
+        className,
+      )}
       onPointerDown={composeEventHandlers(rootProps.onPointerDown, (event) => {
         const target = event.target as HTMLElement;
         if (target.closest('input, button, a, select')) return;
@@ -46,7 +53,7 @@ const TextFieldRoot = (props: TextFieldRootProps) => {
         });
       })}
     >
-      <TextFieldContext.Provider value={{ size, variant, color }}>{children}</TextFieldContext.Provider>
+      <TextFieldContext.Provider value={{ size, variant, shape, color }}>{children}</TextFieldContext.Provider>
     </div>
   );
 };
@@ -63,7 +70,12 @@ const TextFieldSlot = React.forwardRef<TextFieldSlotElement, TextFieldSlotProps>
       data-accent-color={color}
       {...slotProps}
       ref={forwardedRef}
-      className={classNames('fui-TextFieldSlot', className, `fui-r-size-${context?.size}`)}
+      className={classNames(
+        'fui-TextFieldSlot',
+        className,
+        `fui-r-size-${context?.size}`,
+        `fui-shape-${context?.shape}`,
+      )}
     />
   );
 });
@@ -82,6 +94,7 @@ const TextFieldInput = React.forwardRef<TextFieldInputElement, TextFieldInputPro
     className,
     size = context?.size ?? textFieldPropDefs.size.default,
     variant = context?.variant ?? textFieldPropDefs.variant.default,
+    shape = context?.shape ?? textFieldPropDefs.shape.default,
     color = context?.color ?? textFieldPropDefs.color.default,
     ...inputProps
   } = props;
@@ -98,7 +111,7 @@ const TextFieldInput = React.forwardRef<TextFieldInputElement, TextFieldInputPro
   return hasRoot ? (
     input
   ) : (
-    <TextFieldRoot size={size} variant={variant} color={color}>
+    <TextFieldRoot size={size} variant={variant} shape={shape} color={color}>
       {input}
     </TextFieldRoot>
   );

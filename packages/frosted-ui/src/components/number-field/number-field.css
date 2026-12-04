@@ -42,25 +42,25 @@
   &:where(.fui-r-size-1) {
     width: var(--space-5);
     height: var(--space-5);
-    border-radius: max(6px, var(--radius-full));
+    border-radius: var(--text-field-border-radius);
   }
 
   &:where(.fui-r-size-2) {
     width: var(--space-6);
     height: var(--space-6);
-    border-radius: max(8px, var(--radius-full));
+    border-radius: var(--text-field-border-radius);
   }
 
   &:where(.fui-r-size-3) {
     width: var(--space-7);
     height: var(--space-7);
-    border-radius: max(10px, var(--radius-full));
+    border-radius: var(--text-field-border-radius);
   }
 
   &:where(.fui-r-size-4) {
     width: var(--space-8);
     height: var(--space-8);
-    border-radius: max(14px, var(--radius-full));
+    border-radius: var(--text-field-border-radius);
   }
 }
 
@@ -148,6 +148,16 @@
   }
 }
 
+/* Extra room at the rounded ends so icons clear the curve */
+.fui-NumberFieldSlot:where(.fui-shape-round) {
+  &:where(:first-child) {
+    padding-left: var(--text-field-text-indent);
+  }
+  &:where(:last-child) {
+    padding-right: var(--text-field-text-indent);
+  }
+}
+
 /***************************************************************************************************
  * SPLIT LAYOUT - Buttons on either side of input: [-] [input] [+]
  ***************************************************************************************************/
@@ -172,18 +182,7 @@
     position: relative;
     /* Make sure the focus outline stays on top of the button group */
     z-index: -1;
-    &:where(.fui-r-size-1) {
-      border-radius: max(6px, var(--radius-full)) 0 0 max(6px, var(--radius-full));
-    }
-    &:where(.fui-r-size-2) {
-      border-radius: max(8px, var(--radius-full)) 0 0 max(8px, var(--radius-full));
-    }
-    &:where(.fui-r-size-3) {
-      border-radius: max(10px, var(--radius-full)) 0 0 max(10px, var(--radius-full));
-    }
-    &:where(.fui-r-size-4) {
-      border-radius: max(14px, var(--radius-full)) 0 0 max(14px, var(--radius-full));
-    }
+    border-radius: var(--text-field-border-radius) 0 0 var(--text-field-border-radius);
   }
 
   /* Increment border radius (right side) */
@@ -191,18 +190,7 @@
     position: relative;
     /* Make sure the focus outline stays on top of the button group */
     z-index: -1;
-    &:where(.fui-r-size-1) {
-      border-radius: 0 max(6px, var(--radius-full)) max(6px, var(--radius-full)) 0;
-    }
-    &:where(.fui-r-size-2) {
-      border-radius: 0 max(8px, var(--radius-full)) max(8px, var(--radius-full)) 0;
-    }
-    &:where(.fui-r-size-3) {
-      border-radius: 0 max(10px, var(--radius-full)) max(10px, var(--radius-full)) 0;
-    }
-    &:where(.fui-r-size-4) {
-      border-radius: 0 max(14px, var(--radius-full)) max(14px, var(--radius-full)) 0;
-    }
+    border-radius: 0 var(--text-field-border-radius) var(--text-field-border-radius) 0;
   }
 }
 
@@ -223,22 +211,8 @@
   & > .fui-NumberFieldInput {
     text-align: left;
 
-    &:where(.fui-r-size-1) {
-      text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
-      border-radius: max(6px, var(--radius-full)) 0 0 max(6px, var(--radius-full));
-    }
-    &:where(.fui-r-size-2) {
-      text-indent: calc(var(--space-2) - var(--text-field-border-width));
-      border-radius: max(8px, var(--radius-full)) 0 0 max(8px, var(--radius-full));
-    }
-    &:where(.fui-r-size-3) {
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(10px, var(--radius-full)) 0 0 max(10px, var(--radius-full));
-    }
-    &:where(.fui-r-size-4) {
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(14px, var(--radius-full)) 0 0 max(14px, var(--radius-full));
-    }
+    text-indent: calc(var(--text-field-text-indent) - var(--text-field-border-width));
+    border-radius: var(--text-field-border-radius) 0 0 var(--text-field-border-radius);
   }
 
   /* Button group styling */
@@ -251,22 +225,8 @@
     & .fui-NumberFieldIncrement {
       margin-left: -1px;
 
-      &:where(.fui-r-size-1) {
-        border-top-right-radius: max(6px, var(--radius-full));
-        border-bottom-right-radius: max(6px, var(--radius-full));
-      }
-      &:where(.fui-r-size-2) {
-        border-top-right-radius: max(8px, var(--radius-full));
-        border-bottom-right-radius: max(8px, var(--radius-full));
-      }
-      &:where(.fui-r-size-3) {
-        border-top-right-radius: max(10px, var(--radius-full));
-        border-bottom-right-radius: max(10px, var(--radius-full));
-      }
-      &:where(.fui-r-size-4) {
-        border-top-right-radius: max(14px, var(--radius-full));
-        border-bottom-right-radius: max(14px, var(--radius-full));
-      }
+      border-top-right-radius: var(--text-field-border-radius);
+      border-bottom-right-radius: var(--text-field-border-radius);
     }
   }
 
@@ -288,22 +248,8 @@
   & > .fui-NumberFieldInput {
     text-align: left;
 
-    &:where(.fui-r-size-1) {
-      text-indent: calc(var(--space-1) * 1.5 - var(--text-field-border-width));
-      border-radius: max(6px, var(--radius-full));
-    }
-    &:where(.fui-r-size-2) {
-      text-indent: calc(var(--space-2) - var(--text-field-border-width));
-      border-radius: max(8px, var(--radius-full));
-    }
-    &:where(.fui-r-size-3) {
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(10px, var(--radius-full));
-    }
-    &:where(.fui-r-size-4) {
-      text-indent: calc(var(--space-3) - var(--text-field-border-width));
-      border-radius: max(14px, var(--radius-full));
-    }
+    text-indent: calc(var(--text-field-text-indent) - var(--text-field-border-width));
+    border-radius: var(--text-field-border-radius);
   }
 }
 

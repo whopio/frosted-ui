@@ -20,7 +20,7 @@
   padding-right: 0.5em;
   padding-bottom: 0.05em;
   word-spacing: -0.1em;
-  border-radius: calc(var(--radius-factor) * 0.35em);
+  border-radius: 0.35em;
   letter-spacing: var(--letter-spacing, var(--default-letter-spacing));
 
   color: var(--gray-a11);

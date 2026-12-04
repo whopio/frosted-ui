@@ -1,13 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import React from 'react';
-import { Code, SegmentedControlNav, Text } from '..';
+import { Code, SegmentedControlNav, Text, segmentedControlNavRootPropDefs } from '..';
 
 // More on how to set up stories at: https://storybook.js.org/docs/react/writing-stories/introduction#default-export
 const meta = {
   title: 'Components/SegmentedControlNav',
   component: SegmentedControlNav.Root,
-  args: {},
+  args: {
+    shape: segmentedControlNavRootPropDefs.shape.default,
+  },
+  argTypes: {
+    shape: {
+      control: 'inline-radio',
+      options: segmentedControlNavRootPropDefs.shape.values,
+    },
+  },
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/react/configure/story-layout
     layout: 'centered',
@@ -31,6 +39,22 @@ export const Default: Story = {
         <SegmentedControlNav.Link href="#">Documents</SegmentedControlNav.Link>
         <SegmentedControlNav.Link href="#">Settings</SegmentedControlNav.Link>
       </SegmentedControlNav.Root>
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: 600 }}>
+      {segmentedControlNavRootPropDefs.shape.values.map((shape) => (
+        <SegmentedControlNav.Root key={shape} {...args} shape={shape}>
+          <SegmentedControlNav.Link active={true} href="#">
+            Account
+          </SegmentedControlNav.Link>
+          <SegmentedControlNav.Link href="#">Documents</SegmentedControlNav.Link>
+          <SegmentedControlNav.Link href="#">Settings</SegmentedControlNav.Link>
+        </SegmentedControlNav.Root>
+      ))}
     </div>
   ),
 };

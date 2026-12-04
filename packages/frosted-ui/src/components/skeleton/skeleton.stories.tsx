@@ -66,6 +66,21 @@ export const AvatarSizes: Story = {
   ),
 };
 
+export const AvatarShape: Story = {
+  name: 'Avatar shape',
+  args: {
+    size: '5',
+    color: skeletonAvatarPropDefs.color.default,
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'row', gap: 'var(--space-3)' }}>
+      {skeletonAvatarPropDefs.shape.values.map((shape) => (
+        <Skeleton.Avatar key={shape} {...args} shape={shape} />
+      ))}
+    </div>
+  ),
+};
+
 export const AvatarColors: Story = {
   name: 'Avatar colors',
   args: {
@@ -256,7 +271,7 @@ const SYNC_DEMO_VARIANTS: Array<{ label: string; render: (args: React.ComponentP
     label: 'List item',
     render: (args) => (
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-        <Skeleton.Avatar {...args} size="1" shape="square" />
+        <Skeleton.Avatar {...args} size="1" shape="rect" />
         <Skeleton.Text {...args} size="1" style={{ width: 220, flex: 1 }} />
       </div>
     ),

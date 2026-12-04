@@ -102,10 +102,13 @@ Interactive button with variants and sizes.
 | ---------- | ------------------------------------------- | ----------- | -------------- |
 | `variant`  | `'solid' \| 'soft' \| 'surface' \| 'ghost'` | `'surface'` | Visual style   |
 | `size`     | `'1' \| '2' \| '3' \| '4'`                  | `'3'`       | Button size    |
+| `shape`    | `'rect' \| 'round'`                         | `'rect'`    | Corner shape   |
 | `color`    | `Color`                                     | `'accent'`  | Color theme    |
 | `disabled` | `boolean`                                   | `false`     | Disabled state |
 
 **Note**: Child `<Text>` components automatically receive correct styling.
+
+`shape="round"` makes a pill-shaped Button and a circular IconButton.
 
 #### Button Variants Guide
 
@@ -250,7 +253,7 @@ Pressable text link with accent color.
 User avatar with image or fallback initials.
 
 ```tsx
-<Avatar src="https://example.com/photo.jpg" fallback="John Doe" size="3" shape="circle" />
+<Avatar src="https://example.com/photo.jpg" fallback="John Doe" size="3" shape="round" />
 ```
 
 | Prop       | Type                   | Default    | Description                  |
@@ -258,7 +261,7 @@ User avatar with image or fallback initials.
 | `src`      | `string`               | —          | Image URL                    |
 | `fallback` | `string \| ReactNode`  | required   | Initials or fallback content |
 | `size`     | `'0'-'9'`              | `'3'`      | Avatar size (16px to 160px)  |
-| `shape`    | `'circle' \| 'square'` | `'circle'` | Avatar shape                 |
+| `shape`    | `'round' \| 'rect'`    | `'round'`  | Avatar shape                 |
 | `color`    | `Color`                | `'gray'`   | Fallback background color    |
 
 ---
@@ -773,6 +776,7 @@ Dropdown selection.
 | Prop | Type | Default |
 |------|------|---------|
 | `variant` | `'surface' \| 'soft' \| 'ghost'` | `'surface'` |
+| `shape` | `'rect' \| 'round'` | `'rect'` |
 | `color` | `Color` | — |
 
 **Select.Content Props:**
@@ -1083,8 +1087,8 @@ Loading placeholder that matches actual component dimensions.
 
 ```tsx
 {/* These have identical dimensions */}
-<Avatar fallback="JD" size="3" shape="circle" />
-<Skeleton.Avatar size="3" shape="circle" />
+<Avatar fallback="JD" size="3" shape="round" />
+<Skeleton.Avatar size="3" shape="round" />
 ```
 
 **Skeleton.Text** — Uses the same `size` scale as `<Text>` and `<Heading>`. The skeleton height matches the text's `lineHeight`, and the inner bar matches the `fontSize`.

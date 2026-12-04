@@ -13,6 +13,7 @@ const Badge = (props: BadgeProps) => {
     className,
     size = badgePropDefs.size.default,
     variant = badgePropDefs.variant.default,
+    shape = badgePropDefs.shape.default,
     color = badgePropDefs.color.default,
     highContrast = badgePropDefs.highContrast.default,
     ...badgeProps
@@ -21,9 +22,16 @@ const Badge = (props: BadgeProps) => {
     <span
       data-accent-color={color}
       {...badgeProps}
-      className={classNames('fui-Badge', className, `fui-r-size-${size}`, `fui-variant-${variant}`, {
-        'fui-high-contrast': highContrast,
-      })}
+      className={classNames(
+        'fui-Badge',
+        className,
+        `fui-r-size-${size}`,
+        `fui-variant-${variant}`,
+        `fui-shape-${shape}`,
+        {
+          'fui-high-contrast': highContrast,
+        },
+      )}
     />
   );
 };

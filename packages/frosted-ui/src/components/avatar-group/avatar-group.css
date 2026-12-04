@@ -19,13 +19,13 @@
   --base-size-int: tan(atan2(var(--space-7), 1px));
   --avatar-group-inner-scale: calc((var(--size-int) - var(--avatar-group-inner-inset) * 2) / var(--base-size-int));
 
-  border-radius: max(25%, var(--radius-full));
+  border-radius: 25%;
 
   &:where(.fui-high-contrast) :where(.fui-AvatarFallback) {
     color: var(--accent-12);
   }
-  &:where(.fui-shape-circle) {
-    --radius-full: var(--radius-thumb);
+  &:where(.fui-shape-round) {
+    border-radius: var(--radius-thumb);
   }
 }
 

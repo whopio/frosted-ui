@@ -11,13 +11,14 @@ type BaseButtonStyleOptions = GetPropDefTypes<typeof baseButtonPropDefs> & {
 };
 
 /**
- * Resolves the shared button look (size, variant, color, high contrast and ButtonGroup defaults)
+ * Resolves the shared button look (size, variant, shape, color, high contrast and ButtonGroup defaults)
  * so any Base UI primitive that should look like a button can render it.
  */
 const useBaseButtonStyles = (options: BaseButtonStyleOptions) => {
   const group = useButtonGroupContext();
   const size = options.size ?? group?.size ?? baseButtonPropDefs.size.default;
   const variant = options.variant ?? group?.variant ?? baseButtonPropDefs.variant.default;
+  const shape = options.shape ?? group?.shape ?? baseButtonPropDefs.shape.default;
   const color = options.color ?? group?.color ?? baseButtonPropDefs.color.default;
   const highContrast = options.highContrast ?? group?.highContrast ?? baseButtonPropDefs.highContrast.default;
 
@@ -30,6 +31,7 @@ const useBaseButtonStyles = (options: BaseButtonStyleOptions) => {
       options.className,
       `fui-r-size-${size}`,
       `fui-variant-${variant}`,
+      `fui-shape-${shape}`,
       { 'fui-high-contrast': highContrast },
     ),
   };

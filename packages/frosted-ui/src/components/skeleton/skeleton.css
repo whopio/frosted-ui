@@ -22,10 +22,10 @@
  ***************************************************************************************************/
 
 .fui-SkeletonAvatar {
-  &:where(.fui-shape-circle) {
+  &:where(.fui-shape-round) {
     border-radius: 50%;
   }
-  &:where(.fui-shape-square) {
+  &:where(.fui-shape-rect) {
     border-radius: 25%;
   }
 

@@ -7,6 +7,7 @@ import {
   getButtonShadowStyle,
   getButtonSizeStyle,
   getButtonVariantStyle,
+  type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
 } from '@/lib/button-styles';
@@ -226,12 +227,14 @@ function SelectValue({ placeholder, ...props }: SelectValueProps) {
 
 type SelectTriggerProps = Omit<SelectPrimitive.TriggerProps, 'asChild'> & {
   variant?: SelectTriggerVariant;
+  shape?: ButtonShape;
   color?: Color;
   style?: StyleProp<ViewStyle>;
 };
 
 function SelectTrigger({
   variant = 'surface',
+  shape = 'rect',
   color = 'gray',
   style,
   disabled,
@@ -250,7 +253,7 @@ function SelectTrigger({
   // When select is open, apply pressed styles (matching web [data-state='open'])
   const isPressed = pressed || open;
 
-  const sizeStyle = getButtonSizeStyle(size);
+  const sizeStyle = getButtonSizeStyle(size, false, shape);
   const variantStyle = getButtonVariantStyle(
     variant as ButtonVariant,
     colors,

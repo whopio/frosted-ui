@@ -45,6 +45,7 @@ const meta = {
     orientation: { control: 'inline-radio', options: buttonGroupPropDefs.orientation.values },
     size: { control: 'inline-radio', options: buttonGroupPropDefs.size.values },
     variant: { control: 'select', options: buttonGroupPropDefs.variant.values },
+    shape: { control: 'inline-radio', options: buttonGroupPropDefs.shape.values },
     color: { control: 'select', options: buttonGroupPropDefs.color.values },
     highContrast: { control: 'boolean' },
   },
@@ -327,6 +328,61 @@ export const WithSelect: Story = {
             </IconButton>
           </ButtonGroup>
         ))}
+    </div>
+  ),
+};
+
+export const Shape: Story = {
+  args: { shape: 'round' },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
+      {buttonGroupPropDefs.variant.values.map((variant) => (
+        <div key={variant} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+          <ButtonGroup aria-label="Message actions" {...args} variant={variant}>
+            <Button>Archive</Button>
+            <Button>Snooze</Button>
+            <IconButton aria-label="More options">
+              <ChevronDown16 />
+            </IconButton>
+          </ButtonGroup>
+          <ToggleGroup
+            aria-label="Alignment"
+            orientation={args.orientation}
+            size={args.size}
+            variant={variant}
+            shape={args.shape}
+            color={args.color}
+            highContrast={args.highContrast}
+            defaultValue={['left']}
+          >
+            <IconToggle value="left" aria-label="Align left">
+              <AlignLeft16 />
+            </IconToggle>
+            <IconToggle value="center" aria-label="Align center">
+              <AlignCenter16 />
+            </IconToggle>
+            <IconToggle value="right" aria-label="Align right">
+              <AlignRight16 />
+            </IconToggle>
+          </ToggleGroup>
+          {(selectTriggerPropDefs.variant.values as readonly string[]).includes(variant) && (
+            <ButtonGroup aria-label="Currency conversion" {...args} variant={variant}>
+              <Select.Root defaultValue="usd" items={{ usd: 'USD', eur: 'EUR', gbp: 'GBP' }}>
+                <Select.Trigger aria-label="Currency" placeholder="Currency" />
+                <Select.Content>
+                  <Select.Item value="usd">USD</Select.Item>
+                  <Select.Item value="eur">EUR</Select.Item>
+                  <Select.Item value="gbp">GBP</Select.Item>
+                </Select.Content>
+              </Select.Root>
+              <Button>Convert</Button>
+            </ButtonGroup>
+          )}
+          <IconButton aria-label="Add" shape={args.shape} variant={variant}>
+            <Plus16 />
+          </IconButton>
+        </div>
+      ))}
     </div>
   ),
 };

@@ -335,6 +335,10 @@
 
 /* surface */
 
+.fui-SelectTrigger:where(.fui-shape-round) {
+  border-radius: var(--radius-thumb);
+}
+
 .fui-SelectTrigger:where(.fui-variant-surface) {
   color: var(--accent-a11);
   &:where([data-accent-color='gray']) {
