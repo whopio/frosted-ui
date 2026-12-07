@@ -352,22 +352,22 @@
 
 .dark,
 .dark-theme {
-  --gray-2-translucent: #1c1c1cd9;
-  --mauve-2-translucent: #1d1c1dd9;
-  --slate-2-translucent: #1a1c1dd9;
-  --sage-2-translucent: #191b1ad9;
-  --olive-2-translucent: #1a1b19d9;
-  --sand-2-translucent: #1c1c1ad9;
+  --gray-2-translucent: #171717d9;
+  --mauve-2-translucent: #181818d9;
+  --slate-2-translucent: #161718d9;
+  --sage-2-translucent: #151615d9;
+  --olive-2-translucent: #151615d9;
+  --sand-2-translucent: #171716d9;
 
   @supports (color: color(display-p3 1 1 1)) {
     @media (color-gamut: p3) {
       & {
-        --gray-2-translucent: color(display-p3 0.1098 0.1098 0.1098 / 0.85);
-        --mauve-2-translucent: color(display-p3 0.1137 0.1098 0.1137 / 0.85);
-        --slate-2-translucent: color(display-p3 0.102 0.1098 0.1137 / 0.85);
-        --sage-2-translucent: color(display-p3 0.098 0.1098 0.102 / 0.85);
-        --olive-2-translucent: color(display-p3 0.102 0.1098 0.098 / 0.85);
-        --sand-2-translucent: color(display-p3 0.1098 0.1098 0.102 / 0.85);
+        --gray-2-translucent: color(display-p3 0.0941 0.0941 0.0941 / 0.85);
+        --mauve-2-translucent: color(display-p3 0.098 0.0941 0.098 / 0.85);
+        --slate-2-translucent: color(display-p3 0.0863 0.0941 0.098 / 0.85);
+        --sage-2-translucent: color(display-p3 0.0824 0.0941 0.0863 / 0.85);
+        --olive-2-translucent: color(display-p3 0.0863 0.0941 0.0824 / 0.85);
+        --sand-2-translucent: color(display-p3 0.0941 0.0941 0.0863 / 0.85);
       }
     }
   }
@@ -465,82 +465,82 @@
 
 .dark,
 .dark-theme {
-  --gray-surface: #24242480;
-  --mauve-surface: #26242880;
-  --slate-surface: #22242880;
-  --sage-surface: #20242280;
-  --olive-surface: #22242080;
-  --sand-surface: #24242280;
-  --tomato-surface: #301c1880;
-  --red-surface: #36161280;
-  --ruby-surface: #2e1c2080;
-  --crimson-surface: #32182280;
-  --pink-surface: #34162c80;
-  --plum-surface: #32183280;
-  --purple-surface: #2e1c3880;
-  --violet-surface: #281c3c80;
-  --iris-surface: #201e3c80;
-  --cyan-surface: #12283280;
-  --teal-surface: #142a2880;
-  --jade-surface: #162a2280;
-  --green-surface: #16282080;
-  --grass-surface: #1a261c80;
-  --brown-surface: #2a221e80;
-  --bronze-surface: #2a242080;
-  --gold-surface: #28262080;
-  --sky-surface: #14264080;
-  --mint-surface: #10282880;
-  --yellow-surface: #28221080;
-  --amber-surface: #2c221080;
+  --gray-surface: #1c1c1c80;
+  --mauve-surface: #1e1e2080;
+  --slate-surface: #1c1c2080;
+  --sage-surface: #1a1c1a80;
+  --olive-surface: #1a1c1a80;
+  --sand-surface: #1c1c1c80;
+  --tomato-surface: #28141280;
+  --red-surface: #2e0e0c80;
+  --ruby-surface: #26141880;
+  --crimson-surface: #2a101a80;
+  --pink-surface: #2c0e2480;
+  --plum-surface: #2a122a80;
+  --purple-surface: #26163080;
+  --violet-surface: #20143480;
+  --iris-surface: #1a163480;
+  --cyan-surface: #0c202a80;
+  --teal-surface: #0e222080;
+  --jade-surface: #10221c80;
+  --green-surface: #10201a80;
+  --grass-surface: #141e1680;
+  --brown-surface: #221c1880;
+  --bronze-surface: #221e1a80;
+  --gold-surface: #22201a80;
+  --sky-surface: #0e1e3880;
+  --mint-surface: #0b202080;
+  --yellow-surface: #201a0b80;
+  --amber-surface: #241a0b80;
 
   /* Whop Brand Colors */
-  --blue-surface: #10204280;
-  --orange-surface: #301a1680;
-  --indigo-surface: #1e1a4880;
-  --magenta-surface: #34162080;
+  --blue-surface: #0b183a80;
+  --orange-surface: #28121080;
+  --indigo-surface: #18124080;
+  --magenta-surface: #2c0e1880;
 
-  --lemon-surface: #20241080;
-  --lime-surface: #16281480;
+  --lemon-surface: #181c0b80;
+  --lime-surface: #10200e80;
 
   @supports (color: color(display-p3 1 1 1)) {
     @media (color-gamut: p3) {
       & {
-        --gray-surface: color(display-p3 0.1412 0.1412 0.1412 / 0.5);
-        --mauve-surface: color(display-p3 0.149 0.1412 0.1569 / 0.5);
-        --slate-surface: color(display-p3 0.1333 0.1412 0.1569 / 0.5);
-        --sage-surface: color(display-p3 0.1255 0.1412 0.1333 / 0.5);
-        --olive-surface: color(display-p3 0.1333 0.1412 0.1255 / 0.5);
-        --sand-surface: color(display-p3 0.1412 0.1412 0.1333 / 0.5);
-        --tomato-surface: color(display-p3 0.1725 0.1176 0.102 / 0.5);
-        --red-surface: color(display-p3 0.1961 0.0941 0.0784 / 0.5);
-        --ruby-surface: color(display-p3 0.1725 0.1098 0.1255 / 0.5);
-        --crimson-surface: color(display-p3 0.1804 0.102 0.1333 / 0.5);
-        --pink-surface: color(display-p3 0.1882 0.0941 0.1647 / 0.5);
-        --plum-surface: color(display-p3 0.1804 0.102 0.1882 / 0.5);
-        --purple-surface: color(display-p3 0.1725 0.1098 0.2118 / 0.5);
-        --violet-surface: color(display-p3 0.149 0.1176 0.2275 / 0.5);
-        --iris-surface: color(display-p3 0.1255 0.1176 0.2275 / 0.5);
-        --cyan-surface: color(display-p3 0.0863 0.1569 0.1882 / 0.5);
-        --teal-surface: color(display-p3 0.0941 0.1647 0.1569 / 0.5);
-        --jade-surface: color(display-p3 0.102 0.1647 0.1333 / 0.5);
-        --green-surface: color(display-p3 0.102 0.1569 0.1255 / 0.5);
-        --grass-surface: color(display-p3 0.1098 0.149 0.1098 / 0.5);
-        --brown-surface: color(display-p3 0.1569 0.1333 0.1176 / 0.5);
-        --bronze-surface: color(display-p3 0.1569 0.1412 0.1255 / 0.5);
-        --gold-surface: color(display-p3 0.1569 0.149 0.1255 / 0.5);
-        --sky-surface: color(display-p3 0.0941 0.149 0.2431 / 0.5);
-        --mint-surface: color(display-p3 0.0784 0.1569 0.1569 / 0.5);
-        --yellow-surface: color(display-p3 0.149 0.1333 0.0706 / 0.5);
-        --amber-surface: color(display-p3 0.1647 0.1333 0.0706 / 0.5);
+        --gray-surface: color(display-p3 0.1098 0.1098 0.1098 / 0.5);
+        --mauve-surface: color(display-p3 0.1176 0.1176 0.1255 / 0.5);
+        --slate-surface: color(display-p3 0.1098 0.1098 0.1255 / 0.5);
+        --sage-surface: color(display-p3 0.102 0.1098 0.102 / 0.5);
+        --olive-surface: color(display-p3 0.1098 0.1098 0.102 / 0.5);
+        --sand-surface: color(display-p3 0.1098 0.1098 0.102 / 0.5);
+        --tomato-surface: color(display-p3 0.149 0.0863 0.0706 / 0.5);
+        --red-surface: color(display-p3 0.1647 0.0627 0.0471 / 0.5);
+        --ruby-surface: color(display-p3 0.1412 0.0863 0.0941 / 0.5);
+        --crimson-surface: color(display-p3 0.149 0.0706 0.1098 / 0.5);
+        --pink-surface: color(display-p3 0.1569 0.0627 0.1333 / 0.5);
+        --plum-surface: color(display-p3 0.149 0.0706 0.1569 / 0.5);
+        --purple-surface: color(display-p3 0.1412 0.0784 0.1804 / 0.5);
+        --violet-surface: color(display-p3 0.1176 0.0863 0.1961 / 0.5);
+        --iris-surface: color(display-p3 0.0941 0.0863 0.1961 / 0.5);
+        --cyan-surface: color(display-p3 0.0627 0.1255 0.1569 / 0.5);
+        --teal-surface: color(display-p3 0.0706 0.1412 0.1333 / 0.5);
+        --jade-surface: color(display-p3 0.0706 0.1333 0.1098 / 0.5);
+        --green-surface: color(display-p3 0.0784 0.1255 0.0941 / 0.5);
+        --grass-surface: color(display-p3 0.0863 0.1255 0.0863 / 0.5);
+        --brown-surface: color(display-p3 0.1333 0.1098 0.0941 / 0.5);
+        --bronze-surface: color(display-p3 0.1255 0.1098 0.102 / 0.5);
+        --gold-surface: color(display-p3 0.1255 0.1176 0.102 / 0.5);
+        --sky-surface: color(display-p3 0.0706 0.1176 0.2118 / 0.5);
+        --mint-surface: color(display-p3 0.0549 0.1255 0.1255 / 0.5);
+        --yellow-surface: color(display-p3 0.1255 0.102 0.0471 / 0.5);
+        --amber-surface: color(display-p3 0.1412 0.102 0.0471 / 0.5);
 
         /* Whop Brand Colors */
-        --blue-surface: color(display-p3 0.0784 0.1255 0.251 / 0.5);
-        --orange-surface: color(display-p3 0.1804 0.1098 0.0863 / 0.5);
-        --indigo-surface: color(display-p3 0.1098 0.102 0.2745 / 0.5);
-        --magenta-surface: color(display-p3 0.1882 0.0941 0.1255 / 0.5);
+        --blue-surface: color(display-p3 0.0471 0.0941 0.2196 / 0.5);
+        --orange-surface: color(display-p3 0.149 0.0784 0.0627 / 0.5);
+        --indigo-surface: color(display-p3 0.0863 0.0706 0.2353 / 0.5);
+        --magenta-surface: color(display-p3 0.1569 0.0627 0.0941 / 0.5);
 
-        --lemon-surface: color(display-p3 0.1255 0.1412 0.0706 / 0.5);
-        --lime-surface: color(display-p3 0.102 0.1569 0.0863 / 0.5);
+        --lemon-surface: color(display-p3 0.102 0.1098 0.0392 / 0.5);
+        --lime-surface: color(display-p3 0.0706 0.1255 0.0549 / 0.5);
       }
     }
   }

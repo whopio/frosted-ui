@@ -22,9 +22,9 @@
       "color" : {
         "color-space" : "display-p3",
         "components" : {
-          "alpha" : "0.498",
-          "blue" : "0.608",
-          "green" : "0.318",
+          "alpha" : "0.494",
+          "blue" : "0.604",
+          "green" : "0.302",
           "red" : "1.000"
         }
       },

@@ -216,8 +216,8 @@ export const themeTokens = {
       palettes: { ...darkPalettes, ...blackAndWhitePalettes() },
       background: grayDark?.gray1 ?? '#0C0C0C',
       overlay: blackA?.blackA8 ?? 'rgba(0, 0, 0, 0.5)',
-      panelSolid: grayDark?.gray2 ?? '#181818',
-      panelTranslucent: '#1C1C1CD9', // --gray-2-translucent
+      panelSolid: grayDark?.gray2 ?? '#141414',
+      panelTranslucent: '#171717D9', // --gray-2-translucent
       surface: 'rgba(0, 0, 0, 0.25)',
       stroke: darkPalettes.gray.a4,
     },
