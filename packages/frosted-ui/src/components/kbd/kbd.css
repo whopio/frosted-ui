@@ -18,7 +18,6 @@
   line-height: 1.7em;
   padding-left: 0.5em;
   padding-right: 0.5em;
-  padding-bottom: 0.05em;
   word-spacing: -0.1em;
   border-radius: 0.35em;
   letter-spacing: var(--letter-spacing, var(--default-letter-spacing));
