@@ -25,25 +25,25 @@
 
 .fui-BaseButton {
   &:where(.fui-r-size-1) {
-    --base-button-classic-active-padding-top: 1px;
+    --base-button-classic-depth: 2px;
     --base-button-height: var(--space-5);
     border-radius: 6px;
     --base-button-spinner-size: 12px;
   }
   &:where(.fui-r-size-2) {
-    --base-button-classic-active-padding-top: 2px;
+    --base-button-classic-depth: 3px;
     --base-button-height: var(--space-6);
     border-radius: 8px;
     --base-button-spinner-size: 16px;
   }
   &:where(.fui-r-size-3) {
-    --base-button-classic-active-padding-top: 2px;
+    --base-button-classic-depth: 4px;
     --base-button-height: var(--space-7);
     border-radius: 10px;
     --base-button-spinner-size: 18px;
   }
   &:where(.fui-r-size-4) {
-    --base-button-classic-active-padding-top: 2px;
+    --base-button-classic-depth: 4px;
     --base-button-height: var(--space-8);
     border-radius: 14px;
     --base-button-spinner-size: 22px;
@@ -70,34 +70,62 @@
 
 /* prettier-ignore */
 :where(.frosted-ui) {
-  --base-button-classic-active-filter: brightness(0.92) saturate(1.1);
+  --base-button-classic-edge-mix: 28%;
   --base-button-classic-high-contrast-hover-filter: contrast(0.88) saturate(1.1) brightness(1.1);
-  --base-button-classic-high-contrast-active-filter: contrast(0.82) saturate(1.2) brightness(1.16);
 }
 /* prettier-ignore */
 .dark,
 .dark-theme,
 .dark :where(.frosted-ui:not(.light, .light-theme)),
 .dark-theme :where(.frosted-ui:not(.light, .light-theme)) {
-  --base-button-classic-active-filter: brightness(1.08);
+  --base-button-classic-edge-mix: 40%;
   --base-button-classic-high-contrast-hover-filter: contrast(0.88) saturate(1.3) brightness(1.14);
-  --base-button-classic-high-contrast-active-filter: brightness(0.95) saturate(1.2);
 }
 
+/* ::before is the face and ::after the static ledge under it, both within the button's height. Pressing slides only the face and the label down. */
 .fui-BaseButton:where(.fui-variant-classic) {
-  background: var(--accent-9);
+  --base-button-classic-face: var(--accent-9);
+  --base-button-classic-edge: color-mix(in oklab, var(--accent-9), black var(--base-button-classic-edge-mix));
+  --base-button-classic-offset: 0px;
+  --base-button-classic-transition: 120ms cubic-bezier(0.3, 0, 0.2, 1);
   --base-button-color: var(--accent-9-contrast);
   position: relative;
   z-index: 0;
-  text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.32);
+  padding-top: var(--base-button-classic-offset);
+  padding-bottom: calc(var(--base-button-classic-depth) - var(--base-button-classic-offset));
+  transition:
+    padding-top var(--base-button-classic-transition),
+    padding-bottom var(--base-button-classic-transition);
 
-  box-shadow:
-    0 0 0 1px var(--accent-9) inset,
-    0px 1px 2px 0px rgba(0, 0, 0, 0.15),
-    0px -1px 1px 1px rgba(0, 0, 0, 0.08) inset,
-    0px 1px 1px 1px rgba(255, 255, 255, 0.25) inset;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(100% - var(--base-button-classic-depth));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  &::before {
+    top: 0;
+    z-index: -1;
+    background-color: var(--base-button-classic-face);
+    box-shadow:
+      inset 0 0 0 1px var(--base-button-classic-edge),
+      inset 0 2px 0 -1px var(--white-a4);
+    transform: translateY(var(--base-button-classic-offset));
+    transition: transform var(--base-button-classic-transition);
+  }
+  &::after {
+    bottom: 0;
+    z-index: -2;
+    background-color: var(--base-button-classic-edge);
+  }
+
   &:where(.fui-high-contrast) {
-    background-color: var(--accent-12);
+    --base-button-classic-face: var(--accent-12);
+    --base-button-classic-edge: color-mix(in oklab, var(--accent-12), black var(--base-button-classic-edge-mix));
     --base-button-color: var(--gray-1);
   }
   &:where(:focus-visible) {
@@ -106,42 +134,35 @@
   }
   @media (hover: hover) {
     &:where(:hover) {
-      background-color: var(--accent-10);
+      --base-button-classic-face: var(--accent-10);
       &:where(.fui-high-contrast) {
-        background-color: var(--accent-12);
+        --base-button-classic-face: var(--accent-12);
         filter: var(--base-button-classic-high-contrast-hover-filter);
       }
     }
   }
 
   &:where(:active, [data-pressed]):where(:not([data-disabled])) {
-    background: var(--accent-9) linear-gradient(to bottom, transparent, var(--white-a4));
-    padding-top: var(--base-button-classic-active-padding-top);
-
-    box-shadow: 0px 3px 4px 0px rgba(0, 0, 0, 0.2) inset;
-
-    &:where(.fui-high-contrast) {
-      background-color: var(--accent-12);
-      filter: var(--base-button-classic-high-contrast-active-filter);
-    }
+    --base-button-classic-offset: var(--base-button-classic-depth);
+    --base-button-classic-transition: 40ms ease-out;
   }
   &:where([data-disabled]) {
     cursor: var(--cursor-disabled);
     --base-button-color: var(--gray-a8);
-    background-color: var(--gray-3);
-
-    box-shadow:
-      0 0 0 1px var(--gray-a4) inset,
-      0px 1px 2px 0px rgba(0, 0, 0, 0.15),
-      0px -1px 1px 1px rgba(0, 0, 0, 0.08) inset,
-      0px 1px 1px 1px rgba(255, 255, 255, 0.25) inset;
-    background-image: none;
+    --base-button-classic-face: var(--gray-3);
+    --base-button-classic-edge: var(--gray-6);
     filter: none;
-    text-shadow: none;
 
     &:where([data-pressed]) {
-      background-color: var(--gray-4);
+      --base-button-classic-offset: var(--base-button-classic-depth);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fui-BaseButton:where(.fui-variant-classic),
+  .fui-BaseButton:where(.fui-variant-classic)::before {
+    transition: none;
   }
 }
 
