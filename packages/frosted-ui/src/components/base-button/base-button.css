@@ -85,7 +85,7 @@
 /* ::before is the face and ::after the static ledge under it, both within the button's height. Pressing slides only the face and the label down. */
 .fui-BaseButton:where(.fui-variant-classic) {
   --base-button-classic-face: var(--accent-9);
-  --base-button-classic-edge: color-mix(in oklab, var(--accent-9), black var(--base-button-classic-edge-mix));
+  --base-button-classic-edge: color-mix(in oklab, var(--accent-9), black var(--base-button-classic-edge-mix, 28%));
   --base-button-classic-offset: 0px;
   --base-button-classic-transition: 120ms cubic-bezier(0.3, 0, 0.2, 1);
   --base-button-color: var(--accent-9-contrast);
@@ -125,7 +125,7 @@
 
   &:where(.fui-high-contrast) {
     --base-button-classic-face: var(--accent-12);
-    --base-button-classic-edge: color-mix(in oklab, var(--accent-12), black var(--base-button-classic-edge-mix));
+    --base-button-classic-edge: color-mix(in oklab, var(--accent-12), black var(--base-button-classic-edge-mix, 28%));
     --base-button-color: var(--gray-1);
   }
   &:where(:focus-visible) {
