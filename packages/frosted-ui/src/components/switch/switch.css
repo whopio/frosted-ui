@@ -111,8 +111,6 @@
  *                                                                                                 *
  ***************************************************************************************************/
 
-/* classic */
-
 :where(.frosted-ui) {
   --switch-button-surface-checked-active-filter: brightness(0.92) saturate(1.1);
 }
