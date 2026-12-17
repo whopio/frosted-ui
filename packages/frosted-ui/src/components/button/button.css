@@ -8,8 +8,8 @@
 
 .fui-Button {
   font-weight: var(--font-weight-medium);
-  padding-left: var(--button-padding-x);
-  padding-right: var(--button-padding-x);
+  padding-left: var(--base-button-padding-x);
+  padding-right: var(--base-button-padding-x);
 
   &:where(.fui-r-size-1) {
     gap: 4px;
@@ -17,7 +17,7 @@
     line-height: var(--line-height-1);
     letter-spacing: var(--letter-spacing-1);
 
-    --button-padding-x: 8px;
+    --base-button-padding-x: 8px;
   }
   &:where(.fui-r-size-2) {
     gap: 8px;
@@ -25,7 +25,7 @@
     line-height: var(--line-height-2);
     letter-spacing: var(--letter-spacing-2);
 
-    --button-padding-x: 12px;
+    --base-button-padding-x: 12px;
   }
   &:where(.fui-r-size-3) {
     gap: 10px;
@@ -33,7 +33,7 @@
     line-height: var(--line-height-3);
     letter-spacing: var(--letter-spacing-3);
 
-    --button-padding-x: 16px;
+    --base-button-padding-x: 16px;
   }
   &:where(.fui-r-size-4) {
     gap: 12px;
@@ -41,6 +41,6 @@
     line-height: var(--line-height-4);
     letter-spacing: var(--letter-spacing-4);
 
-    --button-padding-x: 24px;
+    --base-button-padding-x: 24px;
   }
 }

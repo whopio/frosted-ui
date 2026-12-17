@@ -84,6 +84,12 @@
   margin-inline-start: -1px;
 }
 
+/* Classic items in a vertical group keep their ledge on the right (see below), so they drop the lift above the box */
+.fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
+  > :where(.fui-variant-classic) {
+  margin-block-start: 0;
+}
+
 .fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
   > :where(.fui-variant-surface, .fui-variant-classic):where(
     :is(.fui-BaseButton, .fui-SelectTrigger) + *,
@@ -99,15 +105,19 @@
 
 .fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
   > .fui-BaseButton:where(.fui-variant-classic) {
+  height: var(--base-button-height);
   padding-top: 0;
   padding-bottom: 0;
-  padding-left: calc(var(--button-padding-x, 0px) + var(--base-button-classic-offset));
+  padding-left: calc(var(--base-button-padding-x, 0px) + var(--base-button-classic-offset));
   padding-right: calc(
-    var(--button-padding-x, 0px) + var(--base-button-classic-depth) - var(--base-button-classic-offset)
+    var(--base-button-padding-x, 0px) + var(--base-button-classic-depth) - var(--base-button-classic-offset)
   );
-  transition:
-    padding-left var(--base-button-classic-transition),
-    padding-right var(--base-button-classic-transition);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      padding-left var(--base-button-classic-transition),
+      padding-right var(--base-button-classic-transition);
+  }
 
   &:where(.fui-IconButton) {
     width: calc(var(--base-button-height) + var(--base-button-classic-depth));
@@ -130,13 +140,6 @@
     right: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .fui-ButtonGroup:where([data-orientation='vertical']) > .fui-BaseButton:where(.fui-variant-classic) {
-    transition: none;
-  }
-}
-
 /*
  * Solid and soft items have no border (and no box-shadow), so an inset shadow draws the divider between adjacent ones.
  * Solid uses its enabled text colour because no accent step contrasts with every `--accent-9` fill.

@@ -68,12 +68,10 @@
 
 /* classic */
 
-/* prettier-ignore */
 :where(.frosted-ui) {
   --base-button-classic-edge-mix: 28%;
   --base-button-classic-high-contrast-hover-filter: contrast(0.88) saturate(1.1) brightness(1.1);
 }
-/* prettier-ignore */
 .dark,
 .dark-theme,
 .dark :where(.frosted-ui:not(.light, .light-theme)),
@@ -83,8 +81,9 @@
 }
 
 /*
- * ::before is the face and ::after the static ledge under it, both as tall as the button. The ledge fills the button's
- * box and the face rests above it by the depth, so a pressed face lands where any other button sits.
+ * ::before is the face and ::after the static ledge under it, each as tall as any other button. The box is taller by
+ * the depth and pulled up by the same amount, so it still takes the normal height in layout while covering the face
+ * for clicks and the focus ring, and a pressed face lands where any other button sits.
  * Pressing slides only the face and the label down.
  */
 .fui-BaseButton:where(.fui-variant-classic) {
@@ -95,9 +94,16 @@
   --base-button-color: var(--accent-9-contrast);
   position: relative;
   z-index: 0;
-  padding-top: 0;
-  padding-bottom: calc(2 * (var(--base-button-classic-depth) - var(--base-button-classic-offset)));
-  transition: padding-bottom var(--base-button-classic-transition);
+  height: calc(var(--base-button-height) + var(--base-button-classic-depth));
+  margin-block-start: calc(-1 * var(--base-button-classic-depth));
+  padding-top: var(--base-button-classic-offset);
+  padding-bottom: calc(var(--base-button-classic-depth) - var(--base-button-classic-offset));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      padding-top var(--base-button-classic-transition),
+      padding-bottom var(--base-button-classic-transition);
+  }
 
   &::before,
   &::after {
@@ -105,19 +111,22 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: 100%;
+    height: calc(100% - var(--base-button-classic-depth));
     border-radius: inherit;
     pointer-events: none;
   }
   &::before {
-    top: calc(-1 * var(--base-button-classic-depth));
+    top: 0;
     z-index: -1;
     background-color: var(--base-button-classic-face);
     box-shadow:
       inset 0 0 0 1px var(--base-button-classic-edge),
       inset 0 2px 0 -1px var(--white-a4);
     transform: translateY(var(--base-button-classic-offset));
-    transition: transform var(--base-button-classic-transition);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--base-button-classic-transition);
+    }
   }
   &::after {
     bottom: 0;
@@ -158,13 +167,6 @@
     &:where([data-pressed]) {
       --base-button-classic-offset: var(--base-button-classic-depth);
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fui-BaseButton:where(.fui-variant-classic),
-  .fui-BaseButton:where(.fui-variant-classic)::before {
-    transition: none;
   }
 }
 

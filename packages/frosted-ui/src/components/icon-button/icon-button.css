@@ -7,7 +7,6 @@
  ***************************************************************************************************/
 
 .fui-IconButton {
-  --button-padding-x: 0px;
-  height: var(--base-button-height);
+  --base-button-padding-x: 0px;
   width: var(--base-button-height);
 }
