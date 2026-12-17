@@ -11,3 +11,8 @@
   height: var(--base-button-height);
   width: var(--base-button-height);
 }
+
+/* The classic face is shorter than the button by the ledge depth, so drop the same width to keep a round face circular */
+.fui-IconButton:where(.fui-variant-classic.fui-shape-round) {
+  width: calc(var(--base-button-height) - var(--base-button-classic-depth));
+}
