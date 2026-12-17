@@ -139,6 +139,11 @@
     --base-button-classic-edge: color-mix(in oklab, var(--accent-12), black var(--base-button-classic-edge-mix, 28%));
     --base-button-color: var(--gray-1);
   }
+  &:where([data-accent-color='gray']:not(.fui-high-contrast)) {
+    --base-button-classic-face: var(--gray-3);
+    --base-button-classic-edge: var(--gray-7);
+    --base-button-color: var(--gray-12);
+  }
   &:where(:focus-visible) {
     outline: 2px solid var(--color-focus-root);
     outline-offset: 2px;
@@ -146,6 +151,9 @@
   @media (hover: hover) {
     &:where(:hover) {
       --base-button-classic-face: var(--accent-10);
+      &:where([data-accent-color='gray']:not(.fui-high-contrast)) {
+        --base-button-classic-face: var(--gray-4);
+      }
       &:where(.fui-high-contrast) {
         --base-button-classic-face: var(--accent-12);
         filter: var(--base-button-classic-high-contrast-hover-filter);
