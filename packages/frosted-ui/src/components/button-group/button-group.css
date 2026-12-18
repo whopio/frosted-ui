@@ -93,6 +93,43 @@
 }
 
 /*
+ * Stacked classic items would each show their ledge between neighbours, so a vertical group puts the ledge on the
+ * right instead: the items' ledges join into one edge, like a horizontal group's, and a pressed face slides right.
+ */
+
+.fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
+  > .fui-BaseButton:where(.fui-variant-classic) {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: calc(var(--base-button-padding-x, 0px) + var(--base-button-classic-offset));
+  padding-right: calc(
+    var(--base-button-padding-x, 0px) + var(--base-button-classic-depth) - var(--base-button-classic-offset)
+  );
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      padding-left var(--base-button-classic-transition),
+      padding-right var(--base-button-classic-transition);
+  }
+
+  &:where(.fui-IconButton) {
+    width: calc(var(--base-button-height) + var(--base-button-classic-depth));
+  }
+
+  &::before,
+  &::after {
+    top: 0;
+  }
+  &::before {
+    right: auto;
+    width: calc(100% - var(--base-button-classic-depth));
+    transform: translateX(var(--base-button-classic-offset));
+  }
+  &::after {
+    background-image: linear-gradient(to right, transparent 50%, var(--base-button-classic-edge) 50%);
+  }
+}
+/*
  * Solid and soft items have no border (and no box-shadow), so an inset shadow draws the divider between adjacent ones.
  * Solid uses its enabled text colour because no accent step contrasts with every `--accent-9` fill.
  * A divider next to a disabled item on either side uses the disabled colour.

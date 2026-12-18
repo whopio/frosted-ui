@@ -66,6 +66,8 @@ const BaseButton = (props: BaseButtonProps) => {
           alignItems: 'center',
           justifyContent: 'center',
           inset: '0',
+          // Centre on the same content box as the label, e.g. the classic face rather than face plus ledge
+          padding: 'inherit',
         }}
       >
         <Spinner size={mapButtonSizeToSpinnerSize(size)} />
