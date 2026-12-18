@@ -81,9 +81,9 @@
 }
 
 /*
- * ::before is the face and ::after the static ledge under it, each as tall as any other button. The box is taller by
- * the depth and pulled up by the same amount, so it still takes the normal height in layout while covering the face
- * for clicks and the focus ring, and a pressed face lands where any other button sits.
+ * ::before is the face, as tall as the button and raised above it by the depth; pressed, it sits where any other
+ * button sits. ::after is static and spans the raised face and the button, so the raised strip still takes clicks,
+ * hover and the focus ring. Its lower half draws the ledge, which only shows below the face.
  * Pressing slides only the face and the label down.
  */
 .fui-BaseButton:where(.fui-variant-classic) {
@@ -94,15 +94,11 @@
   --base-button-color: var(--accent-9-contrast);
   position: relative;
   z-index: 0;
-  height: calc(var(--base-button-height) + var(--base-button-classic-depth));
-  margin-block-start: calc(-1 * var(--base-button-classic-depth));
-  padding-top: var(--base-button-classic-offset);
-  padding-bottom: calc(var(--base-button-classic-depth) - var(--base-button-classic-offset));
+  padding-top: 0;
+  padding-bottom: calc(2 * (var(--base-button-classic-depth) - var(--base-button-classic-offset)));
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      padding-top var(--base-button-classic-transition),
-      padding-bottom var(--base-button-classic-transition);
+    transition: padding-bottom var(--base-button-classic-transition);
   }
 
   &::before,
@@ -111,13 +107,13 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: calc(100% - var(--base-button-classic-depth));
+    top: calc(-1 * var(--base-button-classic-depth));
     border-radius: inherit;
-    pointer-events: none;
   }
   &::before {
-    top: 0;
+    height: 100%;
     z-index: -1;
+    pointer-events: none;
     background-color: var(--base-button-classic-face);
     box-shadow:
       inset 0 0 0 1px var(--base-button-classic-edge),
@@ -131,7 +127,7 @@
   &::after {
     bottom: 0;
     z-index: -2;
-    background-color: var(--base-button-classic-edge);
+    background-image: linear-gradient(transparent 50%, var(--base-button-classic-edge) 50%);
   }
 
   &:where(.fui-high-contrast) {
@@ -145,8 +141,12 @@
     --base-button-color: var(--gray-12);
   }
   &:where(:focus-visible) {
-    outline: 2px solid var(--color-focus-root);
-    outline-offset: 2px;
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--color-focus-root);
+      outline-offset: 2px;
+    }
   }
   @media (hover: hover) {
     &:where(:hover) {

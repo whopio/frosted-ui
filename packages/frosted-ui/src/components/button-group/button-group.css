@@ -84,12 +84,6 @@
   margin-inline-start: -1px;
 }
 
-/* Classic items in a vertical group keep their ledge on the right (see below), so they drop the lift above the box */
-.fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
-  > :where(.fui-variant-classic) {
-  margin-block-start: 0;
-}
-
 .fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
   > :where(.fui-variant-surface, .fui-variant-classic):where(
     :is(.fui-BaseButton, .fui-SelectTrigger) + *,
@@ -105,7 +99,6 @@
 
 .fui-ButtonGroup:where([data-orientation='vertical']):where(:not(:has(> .fui-ButtonGroup)))
   > .fui-BaseButton:where(.fui-variant-classic) {
-  height: var(--base-button-height);
   padding-top: 0;
   padding-bottom: 0;
   padding-left: calc(var(--base-button-padding-x, 0px) + var(--base-button-classic-offset));
@@ -126,18 +119,14 @@
   &::before,
   &::after {
     top: 0;
-    bottom: auto;
-    height: 100%;
-    width: calc(100% - var(--base-button-classic-depth));
   }
   &::before {
-    left: 0;
     right: auto;
+    width: calc(100% - var(--base-button-classic-depth));
     transform: translateX(var(--base-button-classic-offset));
   }
   &::after {
-    left: auto;
-    right: 0;
+    background-image: linear-gradient(to right, transparent 50%, var(--base-button-classic-edge) 50%);
   }
 }
 /*
