@@ -27,7 +27,7 @@
  * SOFTWARE.
  */
 
-import * as RadixColors from "@radix-ui/colors";
+import * as RadixColors from "@frosted-ui/colors";
 import Color from "colorjs.io";
 import BezierEasing from "bezier-easing";
 
@@ -40,7 +40,7 @@ const grayScaleNames = ['gray', 'mauve', 'slate', 'sage', 'olive', 'sand'] as co
 // prettier-ignore
 const scaleNames = [...grayScaleNames, 'tomato', 'red', 'ruby', 'crimson', 'pink',
 'plum', 'purple', 'violet', 'iris', 'indigo', 'blue', 'cyan', 'teal', 'jade', 'green',
-'grass', 'brown', 'orange', 'sky', 'mint', 'lime', 'yellow', 'amber'] as const;
+'grass', 'brown', 'orange', 'sky', 'mint', 'lime', 'yellow', 'amber', 'lemon', 'magenta'] as const;
 
 const lightColors = Object.fromEntries(
 	scaleNames.map((scaleName) => [
@@ -316,7 +316,8 @@ function getScaleFromColor(
 	// The ratio of the tangents corresponds to the ratio of the distances AD to BD
 	// In the end, it means how much of scale B we want to mix into scale A.
 	// If it’s "0" or less, this is an obtuse triangle from case 2, and we use just scale A.
-	const ratio = Math.max(0, tanC1 / tanC2) * 0.5;
+	// A source that lands exactly on a reference step makes the triangle degenerate (NaN), so use scale A as-is
+	const ratio = Number.isFinite(tanC1 / tanC2) ? Math.max(0, tanC1 / tanC2) * 0.5 : 0;
 
 	// The base scale is going to be a mix of the two closest scales, with the mix ratio we determined before
 	const scaleA = scales[colorA.scale];
@@ -329,7 +330,8 @@ function getScaleFromColor(
 	const baseColor = scale.slice().sort((a, b) => source.deltaEOK(a) - source.deltaEOK(b))[0];
 
 	// Note the chroma difference between the source color and the base color
-	const ratioC = source.coords[1] / baseColor.coords[1];
+	// Achromatic references (pure gray hex values) have zero chroma
+	const ratioC = baseColor.coords[1] > 0 ? source.coords[1] / baseColor.coords[1] : 1;
 
 	// Modify hue and chroma of the scale to match the source color
 	scale.forEach((color) => {
@@ -377,7 +379,10 @@ function getScaleFromColor(
 
 	const lightnessScale = scale.map(({ coords }) => coords[0]);
 	const backgroundL = backgroundColor.coords[0];
-	const newLightnessScale = transposeProgressionStart(backgroundL, lightnessScale, ease);
+	const newLightnessScale =
+		ratioL > 1
+			? transposeProgressionStart(backgroundL, lightnessScale, ease)
+			: shiftDarkProgression(backgroundL, lightnessScale);
 
 	newLightnessScale.forEach((lightness, i) => {
 		scale[i].coords[0] = lightness;
@@ -584,6 +589,28 @@ export function transposeProgressionStart(
 		const fn = BezierEasing(...curve);
 		return n - diff * fn(1 - i / lastIndex);
 	});
+}
+
+// A darker background moves steps 1-2 (page and panel) by the full amount so panels keep their
+// contrast against the page, then fades linearly to zero at step 9 so solids and text stay put.
+// The shift happens in toe-corrected lightness (Lr) because OKLCH L collapses near black.
+export function shiftDarkProgression(to: number, arr: number[]) {
+	const diff = toeLightness(arr[0]) - toeLightness(to);
+	return arr.map((n, i) =>
+		untoeLightness(Math.max(0, toeLightness(n) - diff * Math.min(1, Math.max(0, (8 - i) / 7)))),
+	);
+}
+
+const toeK1 = 0.206;
+const toeK2 = 0.03;
+const toeK3 = (1 + toeK1) / (1 + toeK2);
+
+export function toeLightness(l: number) {
+	return 0.5 * (toeK3 * l - toeK1 + Math.sqrt((toeK3 * l - toeK1) ** 2 + 4 * toeK2 * toeK3 * l));
+}
+
+export function untoeLightness(lr: number) {
+	return (lr * lr + toeK1 * lr) / (toeK3 * (lr + toeK2));
 }
 
 export function transposeProgressionEnd(

@@ -22,10 +22,10 @@
       "color" : {
         "color-space" : "display-p3",
         "components" : {
-          "alpha" : "0.114",
-          "blue" : "0.655",
+          "alpha" : "0.116",
+          "blue" : "0.659",
           "green" : "0.996",
-          "red" : "0.376"
+          "red" : "0.388"
         }
       },
       "idiom" : "universal"
