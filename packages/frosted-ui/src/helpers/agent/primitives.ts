@@ -82,6 +82,59 @@ const agentSelect = definePrimitive({
   agent: { actions: ['setValue', 'clear'], closed: true, items: (api) => api.items() },
 });
 
+type TabsOptions = {
+  value?: string | null;
+  items?: AgentItem[];
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+};
+
+// `reveals` lets the agent open each closed tab or section by itself to find what's inside.
+const agentTabs = definePrimitive({
+  name: 'tabs',
+  options: { value: 'value', items: 'value', onValueChange: 'callback' },
+  controlled: ['value'],
+  state: (options: TabsOptions) => ({ value: options.value ?? null }),
+  sync: (options) => (options.value === undefined ? {} : { value: options.value }),
+  api: (context) => {
+    const change = createChange(context);
+    return {
+      setValue: (value: string | null) => change('value', value, { reason: 'imperative' }),
+      items: () => context.options().items ?? [],
+    };
+  },
+  slots: (slot) => ({ root: slot({}) }),
+  agent: { actions: ['setValue'], closed: true, reveals: true, items: (api) => api.items() },
+});
+
+type AccordionOptions = {
+  value?: string[];
+  multiple?: boolean;
+  items?: AgentItem[];
+  onValueChange?: (value: string[], details: ChangeDetails) => void;
+};
+
+const agentAccordion = definePrimitive({
+  name: 'accordion',
+  options: { value: 'value', multiple: 'boolean', items: 'value', onValueChange: 'callback' },
+  controlled: ['value'],
+  state: (options: AccordionOptions) => ({ value: options.value ?? [] }),
+  sync: (options) => (options.value === undefined ? {} : { value: options.value }),
+  api: (context) => {
+    const change = createChange(context);
+    const setValue = (value: string[]) => change('value', value, { reason: 'imperative' });
+    const current = () => (context.store.get().value as string[]) ?? [];
+    return {
+      setValue,
+      open: (key: string) =>
+        setValue(context.options().multiple ? [...current().filter((open) => open !== key), key] : [key]),
+      close: (key: string) => setValue(current().filter((open) => open !== key)),
+      items: () => context.options().items ?? [],
+    };
+  },
+  slots: (slot) => ({ root: slot({}) }),
+  agent: { actions: ['setValue', 'open', 'close'], closed: true, reveals: true, items: (api) => api.items() },
+});
+
 const agentButton = definePrimitive({
   name: 'button',
   state: () => ({}),
@@ -95,7 +148,7 @@ type OpenOptions = {
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
 };
 
-const openable = (name: string) =>
+const openable = (name: string, reveals = false) =>
   definePrimitive({
     name,
     options: { open: 'boolean', onOpenChange: 'callback' },
@@ -109,12 +162,26 @@ const openable = (name: string) =>
       };
     },
     slots: (slot) => ({ trigger: slot({}), content: slot({}) }),
-    agent: { actions: ['setOpen'] },
+    agent: { actions: ['setOpen'], reveals },
   });
 
 const agentDialog = openable('dialog');
+const agentAlertDialog = openable('alert-dialog');
 const agentMenu = openable('menu');
-const agentPopover = openable('popover');
+// Filters often sit in a popover, so the agent may open one to find a field inside.
+const agentPopover = openable('popover', true);
 
-export { agentButton, agentCheckbox, agentDialog, agentInput, agentMenu, agentPopover, agentSelect, agentSwitch };
+export {
+  agentAccordion,
+  agentAlertDialog,
+  agentButton,
+  agentCheckbox,
+  agentDialog,
+  agentInput,
+  agentMenu,
+  agentPopover,
+  agentSelect,
+  agentSwitch,
+  agentTabs,
+};
 export type { AgentItem };

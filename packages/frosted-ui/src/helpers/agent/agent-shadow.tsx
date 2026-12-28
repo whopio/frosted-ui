@@ -83,6 +83,44 @@ function BoundAgentShadow<P extends AnyPrimitive>({ primitive, options, children
   );
 }
 
+// The agent names values with strings, so other values travel as JSON.
+const agentKey = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
+
+type RegisterItem = (value: unknown, label: string) => () => void;
+
+// Tabs and sections tell the agent what they hold from the triggers that render.
+function useAgentItems() {
+  const [entries, setEntries] = React.useState<Map<string, { raw: unknown; label: string }>>(() => new Map());
+  const register = React.useCallback<RegisterItem>((raw, label) => {
+    const key = agentKey(raw);
+    setEntries((current) => {
+      if (current.get(key)?.label === label) return current;
+      return new Map(current).set(key, { raw, label });
+    });
+    return () =>
+      setEntries((current) => {
+        const next = new Map(current);
+        next.delete(key);
+        return next;
+      });
+  }, []);
+  const items = React.useMemo(() => [...entries].map(([value, { label }]) => ({ value, label })), [entries]);
+  const rawOf = (key: string) => {
+    const entry = entries.get(key);
+    return entry ? entry.raw : key;
+  };
+  return { items, register, rawOf };
+}
+
+function useRegisterAgentItem(register: RegisterItem | undefined, value: unknown, label: React.ReactNode) {
+  const ref = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    if (!register || value === undefined || !ref.current) return;
+    return register(value, ref.current.textContent?.trim() ?? '');
+  }, [register, value, label]);
+  return ref;
+}
+
 // Popups keep `open` here too, so the agent's change reaches base-ui as a controlled prop.
 function useAgentOpen<D>(
   primitive: AnyPrimitive,
@@ -120,4 +158,15 @@ function useAgentChecked<D>(
   return { checked, onCheckedChange: handleCheckedChange, handle };
 }
 
-export { AgentPart, AgentShadow, mergeRefs, useAgentChecked, useAgentHandle, useAgentOpen };
+export {
+  agentKey,
+  AgentPart,
+  AgentShadow,
+  mergeRefs,
+  useAgentChecked,
+  useAgentHandle,
+  useAgentItems,
+  useAgentOpen,
+  useRegisterAgentItem,
+};
+export type { RegisterItem };
