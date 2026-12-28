@@ -4,6 +4,8 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import classNames from 'classnames';
 import * as React from 'react';
 
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentCheckbox } from '../../helpers/agent/primitives';
 import { checkboxPropDefs } from './checkbox.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -80,30 +82,53 @@ const Checkbox = (props: CheckboxProps) => {
     color = checkboxPropDefs.color.default,
     highContrast = checkboxPropDefs.highContrast.default,
     indeterminate,
+    checked: checkedProp,
+    defaultChecked,
+    onCheckedChange,
     ...checkboxProps
   } = props;
+
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState(defaultChecked ?? false);
+  const checked = checkedProp ?? uncontrolledChecked;
+  const handleCheckedChange = (
+    next: boolean,
+    details: Parameters<NonNullable<CheckboxProps['onCheckedChange']>>[1],
+  ) => {
+    onCheckedChange?.(next, details);
+    if (checkedProp === undefined) setUncontrolledChecked(next);
+  };
 
   const Comp = children ? 'label' : 'span';
 
   return (
     <Comp className={classNames('fui-CheckboxRoot', className, `fui-r-size-${size}`)} style={style}>
-      <CheckboxPrimitive.Root
-        data-accent-color={color}
-        data-indeterminate={indeterminate || undefined}
-        indeterminate={indeterminate}
-        {...checkboxProps}
-        className={classNames('fui-reset', 'fui-CheckboxButton', {
-          'fui-high-contrast': highContrast,
-        })}
+      <AgentShadow
+        primitive={agentCheckbox}
+        options={{ checked, onCheckedChange: (next: boolean, details: unknown) => handleCheckedChange(next, details as never) }}
       >
-        <CheckboxPrimitive.Indicator className="fui-CheckboxIndicator">
-          {indeterminate ? (
-            <CheckboxIndeterminateIcon size={size} className="fui-CheckboxIndicatorIcon" />
-          ) : (
-            <CheckboxCheckmarkIcon size={size} className="fui-CheckboxIndicatorIcon" />
-          )}
-        </CheckboxPrimitive.Indicator>
-      </CheckboxPrimitive.Root>
+        {(ref) => (
+          <CheckboxPrimitive.Root
+            data-accent-color={color}
+            data-indeterminate={indeterminate || undefined}
+            indeterminate={indeterminate}
+            {...checkboxProps}
+            ref={mergeRefs(ref, checkboxProps.ref)}
+            checked={checked}
+            onCheckedChange={handleCheckedChange}
+            className={classNames('fui-reset', 'fui-CheckboxButton', {
+              'fui-high-contrast': highContrast,
+            })}
+          >
+            <CheckboxPrimitive.Indicator className="fui-CheckboxIndicator">
+              {indeterminate ? (
+                <CheckboxIndeterminateIcon size={size} className="fui-CheckboxIndicatorIcon" />
+              ) : (
+                <CheckboxCheckmarkIcon size={size} className="fui-CheckboxIndicatorIcon" />
+              )}
+            </CheckboxPrimitive.Indicator>
+          </CheckboxPrimitive.Root>
+        )}
+      </AgentShadow>
 
       {children}
     </Comp>

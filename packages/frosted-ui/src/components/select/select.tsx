@@ -11,6 +11,8 @@ import { useButtonGroupContext } from '../button-group/button-group-context';
 import { selectContentPropDefs, selectRootPropDefs, selectTriggerPropDefs } from './select.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import { AgentPart, mergeRefs, useAgentHandle } from '../../helpers/agent/agent-shadow';
+import { agentSelect, type AgentItem } from '../../helpers/agent/primitives';
 
 type SelectRootOwnProps = GetPropDefTypes<typeof selectRootPropDefs>;
 
@@ -21,8 +23,36 @@ interface SelectContextValue extends SelectRootOwnProps {
   itemsForLabelLookup?: SelectPrimitive.Root.Props<unknown>['items'];
   // Store itemToStringLabel for label lookup when items is not provided
   valueLabelFormatter?: (value: unknown) => string;
+  agentHandle?: ReturnType<typeof useAgentHandle>;
 }
 const SelectContext = React.createContext<SelectContextValue>({});
+
+type AgentSelectItem = AgentItem & { raw: unknown };
+
+function toAgentItems(
+  items: SelectPrimitive.Root.Props<unknown>['items'],
+  itemToStringLabel?: (value: unknown) => string,
+): AgentSelectItem[] {
+  if (!items) return [];
+  const entries: Array<{ value: unknown; label?: React.ReactNode }> = Array.isArray(items)
+    ? (items as Array<{ value: unknown; label?: React.ReactNode; items?: unknown }>).flatMap((item) =>
+        Array.isArray(item.items) ? (item.items as Array<{ value: unknown; label: React.ReactNode }>) : [item],
+      )
+    : Object.entries(items as Record<string, React.ReactNode>).map(([value, label]) => ({ value, label }));
+  return entries
+    .filter((entry) => entry.value != null)
+    .map((entry) => ({
+      value: typeof entry.value === 'string' ? entry.value : JSON.stringify(entry.value),
+      label:
+        typeof entry.label === 'string' ? entry.label : (itemToStringLabel?.(entry.value) ?? String(entry.value)),
+      raw: entry.value,
+    }));
+}
+
+function agentKeyOf(value: unknown, items: AgentSelectItem[]) {
+  if (value == null) return null;
+  return items.find((item) => Object.is(item.raw, value))?.value ?? (typeof value === 'string' ? value : null);
+}
 
 // Re-export Base UI types for consumers
 type SelectRootChangeEventDetails = SelectPrimitive.Root.ChangeEventDetails;
@@ -49,13 +79,39 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     size = group?.size ?? selectRootPropDefs.size.default,
     items,
     itemToStringLabel,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
     ...rootProps
   } = props;
+
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? null);
+  const value = valueProp !== undefined ? valueProp : uncontrolledValue;
+  const handleValueChange = (next: unknown, details: SelectRootChangeEventDetails) => {
+    (onValueChange as ((value: unknown, details: SelectRootChangeEventDetails) => void) | undefined)?.(next, details);
+    if (valueProp === undefined) setUncontrolledValue(next as typeof uncontrolledValue);
+  };
+
+  const agentItems = React.useMemo(
+    () => toAgentItems(items, itemToStringLabel as ((value: unknown) => string) | undefined),
+    [items, itemToStringLabel],
+  );
+  const agentHandle = useAgentHandle(agentSelect, {
+    value: props.multiple ? null : agentKeyOf(value, agentItems),
+    items: agentItems.map(({ value, label }) => ({ value, label })),
+    onValueChange: (key: string | null, details: unknown) => {
+      const item = agentItems.find((entry) => entry.value === key);
+      handleValueChange(item ? item.raw : null, details as SelectRootChangeEventDetails);
+    },
+  });
+
   return (
     <SelectPrimitive.Root
       items={items}
       itemToStringLabel={itemToStringLabel}
       {...(rootProps as SelectPrimitive.Root.Props<Value, Multiple>)}
+      value={value as SelectPrimitive.Root.Props<Value, Multiple>['value']}
+      onValueChange={handleValueChange as SelectPrimitive.Root.Props<Value, Multiple>['onValueChange']}
     >
       <SelectContext.Provider
         value={React.useMemo(
@@ -63,8 +119,9 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
             size,
             itemsForLabelLookup: items,
             valueLabelFormatter: itemToStringLabel as ((value: unknown) => string) | undefined,
+            agentHandle: props.multiple ? undefined : agentHandle,
           }),
-          [size, items, itemToStringLabel],
+          [size, items, itemToStringLabel, agentHandle, props.multiple],
         )}
       >
         {children}
@@ -97,7 +154,7 @@ const SelectTrigger = (props: SelectTriggerProps) => {
     renderValue,
     ...triggerProps
   } = props;
-  const { size, itemsForLabelLookup, valueLabelFormatter } = React.useContext(SelectContext);
+  const { size, itemsForLabelLookup, valueLabelFormatter, agentHandle } = React.useContext(SelectContext);
 
   // Handle placeholder and renderValue: Base UI's Select.Value uses children as a render function
   // Per Base UI docs: placeholder is overridden by children if specified
@@ -136,32 +193,37 @@ const SelectTrigger = (props: SelectTriggerProps) => {
   }, [renderValue, placeholder, itemsForLabelLookup, valueLabelFormatter]);
 
   return (
-    <SelectPrimitive.Trigger
-      data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
-      {...triggerProps}
-      className={classNames(
-        'fui-reset',
-        'fui-SelectTrigger',
-        className,
-        `fui-r-size-${size}`,
-        `fui-variant-${variant}`,
-        `fui-shape-${shape}`,
-      )}
-    >
-      <SelectPrimitive.Value className="fui-SelectTriggerValue">{valueChildren}</SelectPrimitive.Value>
+    <AgentPart handle={agentHandle} slot="root">
+      {(agentRef) => (
+        <SelectPrimitive.Trigger
+          data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
+          {...triggerProps}
+          ref={mergeRefs(agentRef, triggerProps.ref)}
+          className={classNames(
+            'fui-reset',
+            'fui-SelectTrigger',
+            className,
+            `fui-r-size-${size}`,
+            `fui-variant-${variant}`,
+            `fui-shape-${shape}`,
+          )}
+        >
+          <SelectPrimitive.Value className="fui-SelectTriggerValue">{valueChildren}</SelectPrimitive.Value>
 
-      <SelectPrimitive.Icon>
-        <svg className="fui-SelectIcon" xmlns="http://www.w3.org/2000/svg" viewBox="3.25 5.25 9.5 5.5" fill="none">
-          <path
-            d="M4 6L8 10L12 6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+          <SelectPrimitive.Icon>
+            <svg className="fui-SelectIcon" xmlns="http://www.w3.org/2000/svg" viewBox="3.25 5.25 9.5 5.5" fill="none">
+              <path
+                d="M4 6L8 10L12 6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+      )}
+    </AgentPart>
   );
 };
 SelectTrigger.displayName = 'SelectTrigger';

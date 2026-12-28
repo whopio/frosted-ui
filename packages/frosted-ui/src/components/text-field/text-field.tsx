@@ -6,6 +6,8 @@ import * as React from 'react';
 import { textFieldPropDefs, textFieldSlotPropDefs } from './text-field.props';
 
 import { composeEventHandlers, type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentInput } from '../../helpers/agent/primitives';
 
 type TextFieldContextValue = GetPropDefTypes<typeof textFieldPropDefs>;
 const TextFieldContext = React.createContext<TextFieldContextValue | undefined>(undefined);
@@ -99,13 +101,17 @@ const TextFieldInput = React.forwardRef<TextFieldInputElement, TextFieldInputPro
     ...inputProps
   } = props;
   const input = (
-    <Input
-      data-accent-color={color}
-      spellCheck="false"
-      {...inputProps}
-      ref={forwardedRef}
-      className={classNames('fui-TextFieldInput', className, `fui-r-size-${size}`, `fui-variant-${variant}`)}
-    />
+    <AgentShadow primitive={agentInput} options={{}}>
+      {(agentRef) => (
+        <Input
+          data-accent-color={color}
+          spellCheck="false"
+          {...inputProps}
+          ref={mergeRefs(agentRef, forwardedRef)}
+          className={classNames('fui-TextFieldInput', className, `fui-r-size-${size}`, `fui-variant-${variant}`)}
+        />
+      )}
+    </AgentShadow>
   );
 
   return hasRoot ? (

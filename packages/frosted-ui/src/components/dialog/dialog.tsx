@@ -9,6 +9,8 @@ import { Text } from '../text';
 import { dialogContentPropDefs } from './dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentPart, mergeRefs, useAgentHandle } from '../../helpers/agent/agent-shadow';
+import { agentDialog } from '../../helpers/agent/primitives';
 import type { TextProps } from '../text';
 
 // Re-export createHandle for detached triggers
@@ -27,8 +29,25 @@ interface DialogRootProps<T = unknown> extends Omit<RootProps, 'modal' | 'childr
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: DialogHandle<T>;
 }
+const DialogAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
+
 function DialogRoot<T = unknown>(props: DialogRootProps<T>) {
-  return <DialogPrimitive.Root {...(props as RootProps)} modal />;
+  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
+  const open = openProp ?? uncontrolledOpen;
+  const handleOpenChange = (next: boolean, details: Parameters<NonNullable<RootProps['onOpenChange']>>[1]) => {
+    onOpenChange?.(next, details);
+    if (openProp === undefined) setUncontrolledOpen(next);
+  };
+  const agentHandle = useAgentHandle(agentDialog, {
+    open,
+    onOpenChange: (next: boolean, details: unknown) => handleOpenChange(next, details as never),
+  });
+  return (
+    <DialogAgentContext.Provider value={props.handle ? undefined : agentHandle}>
+      <DialogPrimitive.Root {...(rootProps as RootProps)} open={open} onOpenChange={handleOpenChange} modal />
+    </DialogAgentContext.Provider>
+  );
 }
 DialogRoot.displayName = 'DialogRoot';
 
@@ -43,11 +62,17 @@ interface DialogTriggerProps<T = unknown> extends Omit<
   payload?: T;
 }
 function DialogTrigger<T = unknown>({ children, ...props }: DialogTriggerProps<T>) {
+  const agentHandle = React.useContext(DialogAgentContext);
   return (
-    <DialogPrimitive.Trigger
-      {...(props as React.ComponentProps<typeof DialogPrimitive.Trigger>)}
-      render={children as React.ReactElement}
-    />
+    <AgentPart handle={props.handle ? undefined : agentHandle} slot="trigger">
+      {(agentRef) => (
+        <DialogPrimitive.Trigger
+          {...(props as React.ComponentProps<typeof DialogPrimitive.Trigger>)}
+          ref={mergeRefs(agentRef, props.ref)}
+          render={children as React.ReactElement}
+        />
+      )}
+    </AgentPart>
   );
 }
 DialogTrigger.displayName = 'DialogTrigger';
@@ -83,20 +108,25 @@ const DialogContent = (props: DialogContentProps) => {
     event.stopPropagation();
   }, []);
 
+  const agentHandle = React.useContext(DialogAgentContext);
+  const contextValue = React.useMemo(() => ({ size }), [size]);
+
   return (
     <DialogPrimitive.Portal container={container} keepMounted={keepMounted}>
       <DialogPrimitive.Backdrop className="fui-DialogBackdrop" />
-      <DialogPrimitive.Viewport className="fui-DialogOverlay" onKeyDown={handleKeyDown}>
-        <Theme
-          render={<DialogPrimitive.Popup />}
-          {...popupProps}
-          className={classNames('fui-DialogContent', className, `fui-r-size-${size}`)}
-        >
-          <DialogContentContext.Provider value={React.useMemo(() => ({ size }), [size])}>
-            {children}
-          </DialogContentContext.Provider>
-        </Theme>
-      </DialogPrimitive.Viewport>
+      <AgentPart handle={agentHandle} slot="content">
+        {(agentRef) => (
+          <DialogPrimitive.Viewport ref={agentRef as React.Ref<HTMLDivElement>} className="fui-DialogOverlay" onKeyDown={handleKeyDown}>
+            <Theme
+              render={<DialogPrimitive.Popup />}
+              {...popupProps}
+              className={classNames('fui-DialogContent', className, `fui-r-size-${size}`)}
+            >
+              <DialogContentContext.Provider value={contextValue}>{children}</DialogContentContext.Provider>
+            </Theme>
+          </DialogPrimitive.Viewport>
+        )}
+      </AgentPart>
     </DialogPrimitive.Portal>
   );
 };

@@ -7,6 +7,8 @@ import { baseButtonPropDefs } from './base-button.props';
 import { useBaseButtonStyles } from './use-base-button-styles';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentButton } from '../../helpers/agent/primitives';
 import { mapButtonSizeToSpinnerSize } from '../../helpers/map-prop-values';
 import { Spinner } from '../spinner';
 import { VisuallyHidden } from '../visually-hidden';
@@ -78,18 +80,23 @@ const BaseButton = (props: BaseButtonProps) => {
   );
 
   return (
-    <Button
-      render={render}
-      data-accent-color={accentColor}
-      {...baseButtonProps}
-      className={buttonClassName}
-      aria-busy={loading || undefined}
-      // The `data-disabled` attribute enables correct styles when doing `<Button render={<a />} disabled>`
-      data-disabled={disabled || undefined}
-      disabled={disabled}
-    >
-      {content}
-    </Button>
+    <AgentShadow primitive={agentButton} options={{}}>
+      {(agentRef) => (
+        <Button
+          render={render}
+          data-accent-color={accentColor}
+          {...baseButtonProps}
+          ref={mergeRefs(agentRef, baseButtonProps.ref)}
+          className={buttonClassName}
+          aria-busy={loading || undefined}
+          // The `data-disabled` attribute enables correct styles when doing `<Button render={<a />} disabled>`
+          data-disabled={disabled || undefined}
+          disabled={disabled}
+        >
+          {content}
+        </Button>
+      )}
+    </AgentShadow>
   );
 };
 BaseButton.displayName = 'BaseButton';

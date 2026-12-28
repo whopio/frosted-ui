@@ -87,6 +87,8 @@
     "@react-aria/utils": "^3.25.3",
     "@react-stately/calendar": "^3.5.5",
     "@react-stately/datepicker": "^3.10.3",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "classnames": "^2.5.1",
     "credit-card-type": "^10.1.2",
     "input-otp": "^1.2.4",
