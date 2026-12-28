@@ -170,7 +170,6 @@ describe('agent bridge on frosted-ui (Option A spike)', () => {
     const onSave = vi.fn();
     const onDelete = vi.fn();
     render(<ProjectSettings onSave={onSave} onDelete={onDelete} />);
-    console.log(JSON.stringify(live(), null, 2));
 
     const result = await run([
       { ref: 'Project name', action: 'setValue', args: ['Atlas'] },

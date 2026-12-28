@@ -8,6 +8,14 @@ import * as React from 'react';
 import { radioGroupPropDefs } from './radio-group.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import {
+  AgentPart,
+  mergeRefs,
+  useAgentChoice,
+  useRegisterAgentItem,
+  type RegisterItem,
+} from '../../helpers/agent/agent-shadow';
+import { agentRadio } from '../../helpers/agent/primitives';
 
 type RadioGroupOwnProps = GetPropDefTypes<typeof radioGroupPropDefs>;
 
@@ -17,22 +25,45 @@ interface RadioGroupRootProps<Value = unknown>
   style?: React.CSSProperties;
 }
 
+const RadioGroupAgentContext = React.createContext<RegisterItem | undefined>(undefined);
+
 function RadioGroupRoot<Value = unknown>(props: RadioGroupRootProps<Value>) {
   const {
     className,
     size = radioGroupPropDefs.size.default,
     color = radioGroupPropDefs.color.default,
     highContrast = radioGroupPropDefs.highContrast.default,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
     ...rootProps
   } = props;
+  const agent = useAgentChoice<Value | null, RadioGroupPrimitive.ChangeEventDetails>(
+    agentRadio,
+    {
+      value: valueProp,
+      defaultValue,
+      onValueChange: onValueChange as (value: Value | null, details: RadioGroupPrimitive.ChangeEventDetails) => void,
+    },
+    null,
+  );
   return (
-    <RadioGroupPrimitive
-      data-accent-color={color}
-      {...(rootProps as RadioGroupPrimitive.Props<Value>)}
-      className={classNames('fui-RadioGroupRoot', className, `fui-r-size-${size}`, {
-        'fui-high-contrast': highContrast,
-      })}
-    />
+    <RadioGroupAgentContext.Provider value={agent.register}>
+      <AgentPart handle={agent.handle} slot="root">
+        {(agentRef) => (
+          <RadioGroupPrimitive
+            data-accent-color={color}
+            {...(rootProps as RadioGroupPrimitive.Props<Value>)}
+            ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
+            value={agent.value as Value}
+            onValueChange={agent.onValueChange as RadioGroupPrimitive.Props<Value>['onValueChange']}
+            className={classNames('fui-RadioGroupRoot', className, `fui-r-size-${size}`, {
+              'fui-high-contrast': highContrast,
+            })}
+          />
+        )}
+      </AgentPart>
+    </RadioGroupAgentContext.Provider>
   );
 }
 RadioGroupRoot.displayName = 'RadioGroupRoot';
@@ -49,11 +80,17 @@ interface RadioGroupItemProps extends Omit<
 
 const RadioGroupItem = (props: RadioGroupItemProps) => {
   const { children, className, style, ...itemProps } = props;
+  const register = React.useContext(RadioGroupAgentContext);
+  const itemRef = useRegisterAgentItem(register, itemProps.value, children);
 
   const Comp = children ? 'label' : 'span';
 
   return (
-    <Comp className={classNames('fui-RadioGroupItem', className)} style={style}>
+    <Comp
+      ref={itemRef as React.Ref<HTMLLabelElement & HTMLSpanElement>}
+      className={classNames('fui-RadioGroupItem', className)}
+      style={style}
+    >
       <RadioPrimitive.Root {...itemProps} className={classNames('fui-reset', 'fui-RadioGroupButton')}>
         <RadioPrimitive.Indicator className="fui-RadioGroupIndicator" />
       </RadioPrimitive.Root>

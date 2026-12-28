@@ -6,6 +6,8 @@ import * as React from 'react';
 import { otpFieldPropDefs } from './otp-field.props';
 
 import { type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentInput } from '../../helpers/agent/primitives';
 
 // TODO: margin props, variant and size support
 
@@ -17,7 +19,15 @@ type OTPFieldRootProps = OTPFieldRootOwnProps & OTPFieldContextValue;
 
 const OTPFieldRoot = ({ containerClassName, color = otpFieldPropDefs.color.default, ...props }: OTPFieldRootProps) => (
   <OTPFieldContext.Provider value={{ color }}>
-    <OTPInput containerClassName={classNames('fui-OTPFieldRoot', containerClassName)} {...props} />
+    <AgentShadow primitive={agentInput} options={{}}>
+      {(agentRef) => (
+        <OTPInput
+          containerClassName={classNames('fui-OTPFieldRoot', containerClassName)}
+          {...props}
+          ref={mergeRefs(agentRef as React.Ref<HTMLInputElement>, props.ref)}
+        />
+      )}
+    </AgentShadow>
   </OTPFieldContext.Provider>
 );
 

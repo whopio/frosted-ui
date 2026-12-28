@@ -16,6 +16,9 @@ import {
 } from './combobox.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentPart, HiddenFromAgent, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
+import { agentKeyOf, toAgentItems } from '../../helpers/agent/items';
+import { agentCombobox } from '../../helpers/agent/primitives';
 
 // Re-export useFilter from Base UI (useFilteredItems may be added in a later Base UI version)
 const { useFilter } = ComboboxPrimitive;
@@ -42,6 +45,7 @@ type ComboboxValue<Value, Multiple extends boolean | undefined> = Multiple exten
 
 interface ComboboxContextValue extends ComboboxRootOwnProps {
   inputAnchorRef?: React.RefObject<HTMLDivElement | null>;
+  agentHandle?: ReturnType<typeof useAgentHandle>;
 }
 const ComboboxContext = React.createContext<ComboboxContextValue>({});
 
@@ -70,15 +74,48 @@ type ComboboxRootProps<Value = unknown, Multiple extends boolean | undefined = f
 function ComboboxRoot<Value = unknown, Multiple extends boolean | undefined = false>(
   props: ComboboxRootProps<Value, Multiple>,
 ) {
-  const { children, size = comboboxRootPropDefs.size.default, items, itemToStringLabel, ...rootProps } = props;
+  const {
+    children,
+    size = comboboxRootPropDefs.size.default,
+    items,
+    itemToStringLabel,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    ...rootProps
+  } = props;
   const inputAnchorRef = React.useRef<HTMLDivElement | null>(null);
+  const [value, handleValueChange] = useMirror<unknown, ComboboxRootChangeEventDetails>(
+    valueProp,
+    defaultValue,
+    onValueChange as ((value: unknown, details: ComboboxRootChangeEventDetails) => void) | undefined,
+    rootProps.multiple ? [] : null,
+  );
+  const agentItems = React.useMemo(
+    () => toAgentItems(items, itemToStringLabel as ((value: unknown) => string) | undefined),
+    [items, itemToStringLabel],
+  );
+  const agentHandle = useAgentHandle(agentCombobox, {
+    value: rootProps.multiple ? null : agentKeyOf(value, agentItems),
+    items: agentItems.map(({ value, label }) => ({ value, label })),
+    onValueChange: (key: string | null, details: unknown) => {
+      const item = agentItems.find((entry) => entry.value === key);
+      handleValueChange(item ? item.raw : null, details as ComboboxRootChangeEventDetails);
+    },
+  });
+  // A multiple combobox or one without `items` has no list the agent can read, so it isn't listed.
+  const exposed = rootProps.multiple || !agentItems.length ? undefined : agentHandle;
   return (
     <ComboboxPrimitive.Root
       items={items}
       itemToStringLabel={itemToStringLabel}
       {...(rootProps as ComboboxPrimitive.Root.Props<Value, Multiple>)}
+      value={value as ComboboxPrimitive.Root.Props<Value, Multiple>['value']}
+      onValueChange={handleValueChange as ComboboxPrimitive.Root.Props<Value, Multiple>['onValueChange']}
     >
-      <ComboboxContext.Provider value={React.useMemo(() => ({ size, inputAnchorRef }), [size])}>
+      <ComboboxContext.Provider
+        value={React.useMemo(() => ({ size, inputAnchorRef, agentHandle: exposed }), [size, exposed])}
+      >
         {children}
       </ComboboxContext.Provider>
     </ComboboxPrimitive.Root>
@@ -193,9 +230,23 @@ interface ComboboxInputProps extends Omit<
  */
 const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>((props, forwardedRef) => {
   const hasRoot = React.useContext(ComboboxInputRootContext);
+  const { agentHandle } = React.useContext(ComboboxContext);
   const { className, ...rest } = props;
 
-  const input = (
+  // The agent picks an item here; typing would only filter the list.
+  const input = agentHandle ? (
+    <AgentPart handle={agentHandle} slot="root">
+      {(agentRef) => (
+        <HiddenFromAgent>
+          <ComboboxPrimitive.Input
+            {...rest}
+            ref={mergeRefs(agentRef as React.Ref<HTMLInputElement>, forwardedRef)}
+            render={<TextFieldInput className={classNames('fui-ComboboxInput', className)} />}
+          />
+        </HiddenFromAgent>
+      )}
+    </AgentPart>
+  ) : (
     <ComboboxPrimitive.Input
       {...rest}
       ref={forwardedRef}
@@ -303,7 +354,8 @@ ComboboxClear.displayName = 'ComboboxClear';
 // ============================================================================
 
 interface ComboboxContentProps
-  extends Omit<React.ComponentProps<typeof ComboboxPrimitive.Popup>, 'className' | 'render' | 'style'>,
+  extends
+    Omit<React.ComponentProps<typeof ComboboxPrimitive.Popup>, 'className' | 'render' | 'style'>,
     ComboboxContentOwnProps {
   className?: string;
   style?: React.CSSProperties;

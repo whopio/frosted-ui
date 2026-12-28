@@ -13,14 +13,24 @@ import {
 } from './context-menu.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { agentContextMenu } from '../../helpers/agent/primitives';
 
 // Types from Base UI
 type RootProps = React.ComponentProps<typeof ContextMenuPrimitive.Root>;
 
 // Root
 interface ContextMenuRootProps extends Omit<RootProps, 'className' | 'render'> {}
+const ContextMenuAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
+
 function ContextMenuRoot(props: ContextMenuRootProps) {
-  return <ContextMenuPrimitive.Root {...props} />;
+  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
+  const agent = useAgentOpen(agentContextMenu, { open: openProp, defaultOpen, onOpenChange });
+  return (
+    <ContextMenuAgentContext.Provider value={agent.handle}>
+      <ContextMenuPrimitive.Root {...rootProps} open={agent.open} onOpenChange={agent.onOpenChange} />
+    </ContextMenuAgentContext.Provider>
+  );
 }
 ContextMenuRoot.displayName = 'ContextMenuRoot';
 
@@ -32,7 +42,18 @@ interface ContextMenuTriggerProps extends Omit<
   className?: string;
 }
 function ContextMenuTrigger({ children, ...props }: ContextMenuTriggerProps) {
-  return <ContextMenuPrimitive.Trigger {...props} render={children as React.ReactElement} />;
+  const agentHandle = React.useContext(ContextMenuAgentContext);
+  return (
+    <AgentPart handle={agentHandle} slot="trigger" area>
+      {(agentRef) => (
+        <ContextMenuPrimitive.Trigger
+          {...props}
+          ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, props.ref)}
+          render={children as React.ReactElement}
+        />
+      )}
+    </AgentPart>
+  );
 }
 ContextMenuTrigger.displayName = 'ContextMenuTrigger';
 
@@ -76,39 +97,47 @@ const ContextMenuContent = (props: ContextMenuContentProps) => {
     ...popupProps
   } = props;
   const resolvedColor = color ?? themeContext.accentColor;
+  const agentHandle = React.useContext(ContextMenuAgentContext);
+  const contentContextValue = React.useMemo(
+    () => ({ size, color: resolvedColor, variant }),
+    [size, resolvedColor, variant],
+  );
   return (
     <ContextMenuPrimitive.Portal container={container} keepMounted={keepMounted}>
-      <ContextMenuPrimitive.Positioner
-        className="fui-ContextMenuPositioner"
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        collisionPadding={collisionPadding}
-      >
-        <Theme
-          render={<ContextMenuPrimitive.Popup />}
-          data-accent-color={resolvedColor}
-          {...popupProps}
-          className={classNames(
-            'fui-BaseMenuContent',
-            'fui-ContextMenuContent',
-            `fui-variant-${variant}`,
-            className,
-            `fui-r-size-${size}`,
-          )}
-        >
-          <ScrollArea type="auto">
-            <div className={classNames('fui-BaseMenuViewport', 'fui-ContextMenuViewport')}>
-              <ContextMenuContentContext.Provider
-                value={React.useMemo(() => ({ size, color: resolvedColor, variant }), [size, resolvedColor, variant])}
-              >
-                {children}
-              </ContextMenuContentContext.Provider>
-            </div>
-          </ScrollArea>
-        </Theme>
-      </ContextMenuPrimitive.Positioner>
+      <AgentPart handle={agentHandle} slot="content">
+        {(agentRef) => (
+          <ContextMenuPrimitive.Positioner
+            ref={agentRef as React.Ref<HTMLDivElement>}
+            className="fui-ContextMenuPositioner"
+            side={side}
+            sideOffset={sideOffset}
+            align={align}
+            alignOffset={alignOffset}
+            collisionPadding={collisionPadding}
+          >
+            <Theme
+              render={<ContextMenuPrimitive.Popup />}
+              data-accent-color={resolvedColor}
+              {...popupProps}
+              className={classNames(
+                'fui-BaseMenuContent',
+                'fui-ContextMenuContent',
+                `fui-variant-${variant}`,
+                className,
+                `fui-r-size-${size}`,
+              )}
+            >
+              <ScrollArea type="auto">
+                <div className={classNames('fui-BaseMenuViewport', 'fui-ContextMenuViewport')}>
+                  <ContextMenuContentContext.Provider value={contentContextValue}>
+                    {children}
+                  </ContextMenuContentContext.Provider>
+                </div>
+              </ScrollArea>
+            </Theme>
+          </ContextMenuPrimitive.Positioner>
+        )}
+      </AgentPart>
     </ContextMenuPrimitive.Portal>
   );
 };

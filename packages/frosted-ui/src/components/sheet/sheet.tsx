@@ -4,6 +4,8 @@ import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul-base';
 
 import classNames from 'classnames';
+import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { agentDrawer } from '../../helpers/agent/primitives';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 import { Text, type TextProps } from '../text';
@@ -18,7 +20,16 @@ type SheetRootProps = Omit<
   | 'activeSnapPoint'
 >;
 
-const SheetRoot = ({ ...props }: SheetRootProps) => <DrawerPrimitive.Root {...props} />;
+const SheetAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
+
+const SheetRoot = ({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetRootProps) => {
+  const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange });
+  return (
+    <SheetAgentContext.Provider value={agent.handle}>
+      <DrawerPrimitive.Root {...props} open={agent.open} onOpenChange={(open) => agent.onOpenChange(open, undefined)} />
+    </SheetAgentContext.Provider>
+  );
+};
 SheetRoot.displayName = 'SheetRoot';
 
 type SheetNestedRootProps = Omit<
@@ -31,16 +42,25 @@ type SheetNestedRootProps = Omit<
   | 'activeSnapPoint'
 >;
 
-const SheetNestedRoot = ({ ...props }: SheetNestedRootProps) => <DrawerPrimitive.NestedRoot {...props} />;
+const SheetNestedRoot = ({ ...props }: SheetNestedRootProps) => (
+  <SheetAgentContext.Provider value={undefined}>
+    <DrawerPrimitive.NestedRoot {...props} />
+  </SheetAgentContext.Provider>
+);
 SheetNestedRoot.displayName = 'SheetNestedRoot';
 
 interface SheetTriggerProps extends Omit<React.ComponentProps<typeof DrawerPrimitive.Trigger>, 'render' | 'className'> {
   className?: string;
   children: React.ReactElement;
 }
-const SheetTrigger = ({ children, ...props }: SheetTriggerProps) => (
-  <DrawerPrimitive.Trigger {...props} render={children} />
-);
+const SheetTrigger = ({ children, ...props }: SheetTriggerProps) => {
+  const agentHandle = React.useContext(SheetAgentContext);
+  return (
+    <AgentPart handle={agentHandle} slot="trigger">
+      {(agentRef) => <DrawerPrimitive.Trigger {...props} ref={mergeRefs(agentRef, props.ref)} render={children} />}
+    </AgentPart>
+  );
+};
 SheetTrigger.displayName = 'SheetTrigger';
 
 interface SheetCloseProps extends Omit<React.ComponentProps<typeof DrawerPrimitive.Close>, 'render' | 'className'> {
@@ -59,8 +79,10 @@ const SheetOverlay = ({ className, ...props }: SheetOverlayProps) => (
 );
 SheetOverlay.displayName = 'SheetOverlay';
 
-interface SheetContentProps
-  extends Omit<React.ComponentProps<typeof DrawerPrimitive.Content>, 'className' | 'render' | 'style'> {
+interface SheetContentProps extends Omit<
+  React.ComponentProps<typeof DrawerPrimitive.Content>,
+  'className' | 'render' | 'style'
+> {
   className?: string;
   style?: React.CSSProperties;
 }
@@ -71,20 +93,25 @@ const SheetContent = ({ className, children, ...props }: SheetContentProps) => {
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
     event.stopPropagation();
   }, []);
+  const agentHandle = React.useContext(SheetAgentContext);
 
   return (
     <SheetPortal>
       <>
         <Theme render={<SheetOverlay />} />
-        <Theme
-          render={<DrawerPrimitive.Content />}
-          className={classNames('fui-SheetContent', className)}
-          onKeyDownCapture={handleKeyDown}
-          {...props}
-        >
-          <div className="fui-SheetContentHandle" />
-          {children}
-        </Theme>
+        <AgentPart handle={agentHandle} slot="content">
+          {(agentRef) => (
+            <Theme
+              render={<DrawerPrimitive.Content ref={agentRef as React.Ref<HTMLDivElement>} />}
+              className={classNames('fui-SheetContent', className)}
+              onKeyDownCapture={handleKeyDown}
+              {...props}
+            >
+              <div className="fui-SheetContentHandle" />
+              {children}
+            </Theme>
+          )}
+        </AgentPart>
       </>
     </SheetPortal>
   );

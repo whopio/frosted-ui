@@ -4,6 +4,8 @@ import { Autocomplete as AutocompletePrimitive } from '@base-ui/react/autocomple
 import classNames from 'classnames';
 import * as React from 'react';
 import { type GetPropDefTypes } from '../../helpers';
+import { AgentShadow, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentInput } from '../../helpers/agent/primitives';
 import { Theme, useThemeContext } from '../../theme';
 import { autocompleteContentPropDefs, autocompleteItemPropDefs } from './autocomplete.props';
 
@@ -47,7 +49,18 @@ AutocompleteRoot.displayName = 'AutocompleteRoot';
 interface AutocompleteInputProps extends React.ComponentProps<typeof AutocompletePrimitive.Input> {}
 
 const AutocompleteInput = React.forwardRef<HTMLInputElement, AutocompleteInputProps>((props, forwardedRef) => {
-  return <AutocompletePrimitive.Input {...props} ref={forwardedRef} />;
+  return (
+    <AgentShadow primitive={agentInput} options={{}}>
+      {(agentRef) => (
+        <HiddenFromAgent>
+          <AutocompletePrimitive.Input
+            {...props}
+            ref={mergeRefs(agentRef as React.Ref<HTMLInputElement>, forwardedRef)}
+          />
+        </HiddenFromAgent>
+      )}
+    </AgentShadow>
+  );
 });
 AutocompleteInput.displayName = 'AutocompleteInput';
 
