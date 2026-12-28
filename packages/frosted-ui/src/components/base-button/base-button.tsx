@@ -8,7 +8,7 @@ import { useBaseButtonStyles } from './use-base-button-styles';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentButton } from '../../helpers/agent/primitives';
+import { agentButton } from '../../helpers/agent/kinds';
 import { mapButtonSizeToSpinnerSize } from '../../helpers/map-prop-values';
 import { Spinner } from '../spinner';
 import { VisuallyHidden } from '../visually-hidden';

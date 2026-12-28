@@ -7,7 +7,7 @@ import { textFieldPropDefs, textFieldSlotPropDefs } from './text-field.props';
 
 import { composeEventHandlers, type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentInput } from '../../helpers/agent/primitives';
+import { agentInput } from '../../helpers/agent/kinds';
 
 type TextFieldContextValue = GetPropDefTypes<typeof textFieldPropDefs>;
 const TextFieldContext = React.createContext<TextFieldContextValue | undefined>(undefined);

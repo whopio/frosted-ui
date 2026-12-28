@@ -5,15 +5,14 @@ import classNames from 'classnames';
 import * as React from 'react';
 import type { PropsWithoutColor } from '../../helpers';
 import {
-  agentKey,
   AgentPart,
   mergeRefs,
-  useAgentHandle,
-  useAgentItems,
+  useAgentEnabled,
+  useAgentMany,
   useRegisterAgentItem,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentAccordion } from '../../helpers/agent/primitives';
+import { agentAccordion } from '../../helpers/agent/kinds';
 
 type BaseAccordionRootProps = React.ComponentProps<typeof AccordionPrimitive.Root>;
 interface AccordionRootProps extends Omit<BaseAccordionRootProps, 'multiple'> {
@@ -32,32 +31,24 @@ const AccordionRoot = (props: AccordionRootProps) => {
   const { className, type, multiple, value: valueProp, defaultValue, onValueChange, ...accordionRootProps } = props;
   // Support radix-ui's `type` prop for backwards compatibility
   const isMultiple = multiple ?? type === 'multiple';
-  const [uncontrolledValue, setUncontrolledValue] = React.useState<AccordionValue>(defaultValue ?? []);
-  const value = valueProp ?? uncontrolledValue;
-  const handleValueChange: AccordionValueChange = (next, details) => {
-    onValueChange?.(next, details);
-    if (valueProp === undefined) setUncontrolledValue(next);
-  };
-  const items = useAgentItems();
-  const handle = useAgentHandle(agentAccordion, {
-    value: value.map(agentKey),
-    multiple: isMultiple,
-    items: items.items,
-    onValueChange: (keys: string[], details: unknown) =>
-      handleValueChange(keys.map(items.rawOf), details as Parameters<AccordionValueChange>[1]),
-  });
+  const agent = useAgentMany<AccordionValue[number], Parameters<AccordionValueChange>[1]>(
+    agentAccordion,
+    { value: valueProp, defaultValue, onValueChange },
+    isMultiple,
+  );
 
   return (
-    <AccordionAgentContext.Provider value={items.register}>
-      <AgentPart handle={handle} slot="root">
+    <AccordionAgentContext.Provider value={agent.register}>
+      <AgentPart handle={agent.handle} slot="root">
         {(agentRef) => (
           <AccordionPrimitive.Root
             className={classNames('fui-AccordionRoot', className)}
             multiple={isMultiple}
             {...accordionRootProps}
             ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, accordionRootProps.ref)}
-            value={value}
-            onValueChange={handleValueChange}
+            value={agent.value}
+            defaultValue={agent.defaultValue}
+            onValueChange={agent.onValueChange}
           />
         )}
       </AgentPart>
@@ -72,7 +63,8 @@ const AccordionItem = (props: AccordionItemProps) => {
   const { className, value: valueProp, ...accordionItemProps } = props;
   // The agent opens a section by its value, so every item gets one.
   const fallbackValue = React.useId();
-  const value = valueProp ?? fallbackValue;
+  const agentEnabled = useAgentEnabled();
+  const value = valueProp ?? (agentEnabled ? fallbackValue : undefined);
 
   return (
     <AccordionItemValueContext.Provider value={value}>

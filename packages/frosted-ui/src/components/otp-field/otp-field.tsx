@@ -7,7 +7,7 @@ import { otpFieldPropDefs } from './otp-field.props';
 
 import { type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentInput } from '../../helpers/agent/primitives';
+import { agentInput } from '../../helpers/agent/kinds';
 
 // TODO: margin props, variant and size support
 

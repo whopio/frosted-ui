@@ -4,8 +4,8 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import classNames from 'classnames';
 import * as React from 'react';
 
-import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentCheckbox } from '../../helpers/agent/primitives';
+import { AgentShadow, mergeRefs, useMirror } from '../../helpers/agent/agent-shadow';
+import { agentCheckbox } from '../../helpers/agent/kinds';
 import { checkboxPropDefs } from './checkbox.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -88,15 +88,12 @@ const Checkbox = (props: CheckboxProps) => {
     ...checkboxProps
   } = props;
 
-  const [uncontrolledChecked, setUncontrolledChecked] = React.useState(defaultChecked ?? false);
-  const checked = checkedProp ?? uncontrolledChecked;
-  const handleCheckedChange = (
-    next: boolean,
-    details: Parameters<NonNullable<CheckboxProps['onCheckedChange']>>[1],
-  ) => {
-    onCheckedChange?.(next, details);
-    if (checkedProp === undefined) setUncontrolledChecked(next);
-  };
+  const mirror = useMirror<boolean, Parameters<NonNullable<CheckboxProps['onCheckedChange']>>[1]>(
+    checkedProp,
+    defaultChecked,
+    onCheckedChange,
+    false,
+  );
 
   const Comp = children ? 'label' : 'span';
 
@@ -104,7 +101,10 @@ const Checkbox = (props: CheckboxProps) => {
     <Comp className={classNames('fui-CheckboxRoot', className, `fui-r-size-${size}`)} style={style}>
       <AgentShadow
         primitive={agentCheckbox}
-        options={{ checked, onCheckedChange: (next: boolean, details: unknown) => handleCheckedChange(next, details as never) }}
+        options={{
+          checked: mirror.current,
+          onCheckedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as never),
+        }}
       >
         {(ref) => (
           <CheckboxPrimitive.Root
@@ -113,8 +113,9 @@ const Checkbox = (props: CheckboxProps) => {
             indeterminate={indeterminate}
             {...checkboxProps}
             ref={mergeRefs(ref, checkboxProps.ref)}
-            checked={checked}
-            onCheckedChange={handleCheckedChange}
+            checked={mirror.value}
+            defaultChecked={mirror.defaultValue}
+            onCheckedChange={mirror.onChange}
             className={classNames('fui-reset', 'fui-CheckboxButton', {
               'fui-high-contrast': highContrast,
             })}

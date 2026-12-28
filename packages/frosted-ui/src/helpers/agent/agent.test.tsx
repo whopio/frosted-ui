@@ -1,6 +1,8 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as renderPlain, screen } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import * as React from 'react';
+
+import { AgentProvider } from '../../agent';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../components/button';
@@ -10,6 +12,8 @@ import { Select } from '../../components/select';
 import { TextField } from '../../components/text-field';
 
 let approve = false;
+const render = (ui: React.ReactElement) => renderPlain(ui, { wrapper: AgentProvider });
+
 const agent = createAgent({ allow: (step) => !step.confirm || approve });
 
 beforeAll(() => {
@@ -88,6 +92,27 @@ function ProjectSettings({ onSave, onDelete }: { onSave: (data: unknown) => void
     </form>
   );
 }
+
+describe('without AgentProvider', () => {
+  it('lists nothing, and uncontrolled defaults still reach base-ui', () => {
+    renderPlain(
+      <>
+        <Checkbox defaultChecked>Weekly digest</Checkbox>
+        <Select.Root items={visibility} defaultValue="internal">
+          <Select.Trigger aria-label="Visibility" />
+        </Select.Root>
+      </>,
+    );
+    expect(live()).toEqual([]);
+    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('combobox', { name: 'Visibility' })).toHaveTextContent('Internal');
+
+    act(() => {
+      fireEvent.click(screen.getByRole('checkbox'));
+    });
+    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
+  });
+});
 
 describe('agent bridge on frosted-ui (Option A spike)', () => {
   it('Checkbox: lists, checks, and sees a person', async () => {

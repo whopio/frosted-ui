@@ -5,7 +5,7 @@ import { Drawer as DrawerPrimitive } from 'vaul-base';
 
 import classNames from 'classnames';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentDrawer } from '../../helpers/agent/primitives';
+import { agentDrawer } from '../../helpers/agent/kinds';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 import { Text, type TextProps } from '../text';
@@ -26,7 +26,12 @@ const SheetRoot = ({ open: openProp, defaultOpen, onOpenChange, ...props }: Shee
   const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange });
   return (
     <SheetAgentContext.Provider value={agent.handle}>
-      <DrawerPrimitive.Root {...props} open={agent.open} onOpenChange={(open) => agent.onOpenChange(open, undefined)} />
+      <DrawerPrimitive.Root
+        {...props}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange && ((open) => agent.onOpenChange?.(open, undefined))}
+      />
     </SheetAgentContext.Provider>
   );
 };

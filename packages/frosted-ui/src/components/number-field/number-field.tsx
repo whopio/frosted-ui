@@ -8,7 +8,7 @@ import { numberFieldPropDefs, numberFieldSlotPropDefs } from './number-field.pro
 
 import { composeEventHandlers, type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
-import { agentNumberInput } from '../../helpers/agent/primitives';
+import { agentNumberInput } from '../../helpers/agent/kinds';
 
 type NumberFieldOwnProps = GetPropDefTypes<typeof numberFieldPropDefs>;
 
@@ -39,19 +39,19 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
     ...rootProps
   } = props;
 
-  const [value, handleValueChange] = useMirror<number | null, NumberFieldRootChangeEventDetails>(
+  const mirror = useMirror<number | null, NumberFieldRootChangeEventDetails>(
     valueProp,
     defaultValue,
     onValueChange,
     null,
   );
   const agentHandle = useAgentHandle(agentNumberInput, {
-    value,
+    value: mirror.current,
     min: rootProps.min,
     max: rootProps.max,
     step: typeof rootProps.step === 'number' ? rootProps.step : undefined,
     onValueChange: (next: number | null, details: unknown) =>
-      handleValueChange(next, details as NumberFieldRootChangeEventDetails),
+      mirror.onChange?.(next, details as NumberFieldRootChangeEventDetails),
   });
 
   const hasButtons = buttonLayout !== 'none';
@@ -79,8 +79,9 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
   return (
     <NumberFieldPrimitive.Root
       {...rootProps}
-      value={value}
-      onValueChange={handleValueChange}
+      value={mirror.value}
+      defaultValue={mirror.defaultValue ?? undefined}
+      onValueChange={mirror.onChange}
       render={(primitiveProps) => (
         <div
           data-accent-color={color}

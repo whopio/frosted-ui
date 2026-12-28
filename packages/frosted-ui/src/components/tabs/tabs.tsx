@@ -5,15 +5,14 @@ import classNames from 'classnames';
 import * as React from 'react';
 
 import {
-  agentKey,
   AgentPart,
   mergeRefs,
-  useAgentHandle,
-  useAgentItems,
+  useAgentChoice,
   useRegisterAgentItem,
+  type AgentHandle,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentTabs } from '../../helpers/agent/primitives';
+import { agentTabs } from '../../helpers/agent/kinds';
 import { tabsListPropDefs } from './tabs.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -23,31 +22,27 @@ type TabsRootProps = Omit<PropsWithoutColor<typeof TabsPrimitive.Root>, 'classNa
 type TabsValueChange = NonNullable<React.ComponentProps<typeof TabsPrimitive.Root>['onValueChange']>;
 
 const TabsAgentContext = React.createContext<
-  { handle: ReturnType<typeof useAgentHandle>; register: RegisterItem } | undefined
+  { handle: AgentHandle | undefined; register: RegisterItem | undefined } | undefined
 >(undefined);
 
 const TabsRoot = (props: TabsRootProps) => {
   const { className, value: valueProp, defaultValue, onValueChange, ...rootProps } = props;
-  const [uncontrolledValue, setUncontrolledValue] = React.useState<unknown>(defaultValue ?? 0);
-  const value = valueProp !== undefined ? valueProp : uncontrolledValue;
-  const handleValueChange: TabsValueChange = (next, details) => {
-    onValueChange?.(next, details);
-    if (valueProp === undefined) setUncontrolledValue(next);
-  };
-  const items = useAgentItems();
-  const handle = useAgentHandle(agentTabs, {
-    value: value === null ? null : agentKey(value),
-    items: items.items,
-    onValueChange: (key: string | null, details: unknown) =>
-      handleValueChange(key === null ? null : items.rawOf(key), details as Parameters<TabsValueChange>[1]),
-  });
-  const agent = React.useMemo(() => ({ handle, register: items.register }), [handle, items.register]);
+  const agent = useAgentChoice<unknown, Parameters<TabsValueChange>[1]>(
+    agentTabs,
+    { value: valueProp, defaultValue, onValueChange },
+    0,
+  );
+  const context = React.useMemo(
+    () => ({ handle: agent.handle, register: agent.register }),
+    [agent.handle, agent.register],
+  );
   return (
-    <TabsAgentContext.Provider value={agent}>
+    <TabsAgentContext.Provider value={context}>
       <TabsPrimitive.Root
         {...rootProps}
-        value={value}
-        onValueChange={handleValueChange}
+        value={agent.value}
+        defaultValue={agent.defaultValue}
+        onValueChange={agent.onValueChange}
         className={classNames('fui-TabsRoot', className)}
       />
     </TabsAgentContext.Provider>

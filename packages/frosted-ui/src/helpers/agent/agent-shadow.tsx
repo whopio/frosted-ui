@@ -1,10 +1,24 @@
 'use client';
 
-import { usePart, usePrimitive, type PrimitiveHandle } from '@ui-sdk/react/primitive';
 import * as React from 'react';
 
-type AnyPrimitive = Parameters<typeof usePrimitive>[0];
-type AnyHandle = PrimitiveHandle<AnyPrimitive>;
+import type { AgentKind } from './kinds';
+
+// An opaque ui-sdk primitive handle. Only `frosted-ui/agent` knows its shape.
+type AgentHandle = { readonly agentHandle: true };
+type AgentRender = (ref: React.Ref<HTMLElement> | undefined) => React.ReactElement;
+
+interface AgentAdapter {
+  useHandle: (kind: AgentKind, options: object) => AgentHandle;
+  usePart: (handle: AgentHandle, slot: string, render: AgentRender) => React.ReactElement | null;
+}
+
+// Set by `frosted-ui/agent`'s `AgentProvider`. Without it, components render as if the agent
+// code didn't exist: their props reach base-ui untouched. It must be there from the first
+// render, or not at all, since it decides which hooks run.
+const AgentAdapterContext = React.createContext<AgentAdapter | null>(null);
+
+const useAgentEnabled = () => React.useContext(AgentAdapterContext) !== null;
 
 function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
   return (value) => {
@@ -26,16 +40,20 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallba
   };
 }
 
-function useAgentHandle<P extends AnyPrimitive>(primitive: P, options: Parameters<typeof usePrimitive<P>>[1]) {
-  return usePrimitive(primitive, options) as unknown as AnyHandle;
+const useNoHandle = (): AgentHandle | undefined => undefined;
+
+function useAgentHandle(kind: AgentKind, options: object): AgentHandle | undefined {
+  const adapter = React.useContext(AgentAdapterContext);
+  const useHandle = adapter?.useHandle ?? useNoHandle;
+  return useHandle(kind, options);
 }
 
 interface AgentPartProps {
-  handle: AnyHandle | undefined;
+  handle: AgentHandle | undefined;
   slot: string;
   // A context menu's trigger is an area, like a row, whose fields the agent still needs.
   area?: boolean;
-  children: (ref: React.Ref<HTMLElement> | undefined) => React.ReactElement;
+  children: AgentRender;
 }
 
 // Binds one slot of an invisible ui-sdk primitive to an element base-ui already renders,
@@ -59,29 +77,29 @@ function HiddenFromAgent({ children }: { children: React.ReactNode }) {
   return <AgentHidden.Provider value>{children}</AgentHidden.Provider>;
 }
 
-function BoundAgentPart({ handle, slot, children }: AgentPartProps & { handle: AnyHandle }) {
-  return usePart(
-    handle,
-    slot as never,
-    {} as never,
-    {
-      render: (props: { ref?: React.Ref<HTMLElement> }) => children(props.ref),
-    } as never,
-  );
+function BoundAgentPart({ handle, slot, children }: AgentPartProps & { handle: AgentHandle }) {
+  const adapter = React.useContext(AgentAdapterContext);
+  if (!adapter) return children(undefined);
+  return <AdapterPart adapter={adapter} handle={handle} slot={slot} render={children} />;
 }
 
-interface AgentShadowProps<P extends AnyPrimitive> {
-  primitive: P;
-  options: Parameters<typeof usePrimitive<P>>[1];
-  children: (ref: React.Ref<HTMLElement> | undefined) => React.ReactElement;
+function AdapterPart(props: { adapter: AgentAdapter; handle: AgentHandle; slot: string; render: AgentRender }) {
+  return props.adapter.usePart(props.handle, props.slot, props.render);
 }
 
-function AgentShadow<P extends AnyPrimitive>(props: AgentShadowProps<P>) {
+interface AgentShadowProps {
+  primitive: AgentKind;
+  options: object;
+  children: AgentRender;
+}
+
+function AgentShadow(props: AgentShadowProps) {
   const hidden = React.useContext(AgentHidden);
-  return hidden ? props.children(undefined) : <BoundAgentShadow {...props} />;
+  const enabled = useAgentEnabled();
+  return hidden || !enabled ? props.children(undefined) : <BoundAgentShadow {...props} />;
 }
 
-function BoundAgentShadow<P extends AnyPrimitive>({ primitive, options, children }: AgentShadowProps<P>) {
+function BoundAgentShadow({ primitive, options, children }: AgentShadowProps) {
   const handle = useAgentHandle(primitive, options);
   return (
     <AgentPart handle={handle} slot="root">
@@ -97,6 +115,7 @@ type RegisterItem = (value: unknown, label: string) => () => void;
 
 // Tabs and sections tell the agent what they hold from the triggers that render.
 function useAgentItems() {
+  const enabled = useAgentEnabled();
   const [entries, setEntries] = React.useState<Map<string, { raw: unknown; label: string }>>(() => new Map());
   const register = React.useCallback<RegisterItem>((raw, label) => {
     const key = agentKey(raw);
@@ -116,7 +135,7 @@ function useAgentItems() {
     const entry = entries.get(key);
     return entry ? entry.raw : key;
   };
-  return { items, register, rawOf };
+  return { items, register: enabled ? register : undefined, rawOf };
 }
 
 function useRegisterAgentItem(register: RegisterItem | undefined, value: unknown, label: React.ReactNode) {
@@ -132,94 +151,114 @@ function useRegisterAgentItem(register: RegisterItem | undefined, value: unknown
   return ref;
 }
 
-// Components keep their value here too, so the agent's change reaches base-ui as a controlled
-// prop. Uncontrolled use still works: the mirror holds the value instead.
+// With an agent, components keep their value here too, so the agent's change reaches base-ui
+// as a controlled prop. Without one, the props pass through as they came.
 function useMirror<V, D>(
   valueProp: V | undefined,
   defaultValue: V | undefined,
   onChange: ((value: V, details: D) => void) | undefined,
   fallback: V,
 ) {
+  const enabled = useAgentEnabled();
   const [uncontrolled, setUncontrolled] = React.useState<V>(defaultValue !== undefined ? defaultValue : fallback);
-  const value = valueProp !== undefined ? valueProp : uncontrolled;
+  const current = valueProp !== undefined ? valueProp : uncontrolled;
   const handleChange = (next: V, details: D) => {
     onChange?.(next, details);
     if (valueProp === undefined) setUncontrolled(next);
   };
-  return [value, handleChange] as const;
+  if (!enabled) {
+    const initial = valueProp !== undefined ? valueProp : defaultValue !== undefined ? defaultValue : fallback;
+    return { value: valueProp, defaultValue, onChange, current: initial };
+  }
+  return { value: current as V | undefined, defaultValue: undefined, onChange: handleChange, current };
 }
 
-function useAgentOpen<D>(
-  primitive: AnyPrimitive,
+type Details = unknown;
+
+function useAgentOpen<D = Details>(
+  primitive: AgentKind,
   props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details: D) => void },
 ) {
-  const [open, onOpenChange] = useMirror(props.open, props.defaultOpen, props.onOpenChange, false);
+  const mirror = useMirror(props.open, props.defaultOpen, props.onOpenChange, false);
   const handle = useAgentHandle(primitive, {
-    open,
-    onOpenChange: (next: boolean, details: unknown) => onOpenChange(next, details as D),
+    open: mirror.current,
+    onOpenChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
   });
-  return { open, onOpenChange, handle };
+  return { open: mirror.value, defaultOpen: mirror.defaultValue, onOpenChange: mirror.onChange, handle };
 }
 
-function useAgentChecked<D>(
-  primitive: AnyPrimitive,
+function useAgentChecked<D = Details>(
+  primitive: AgentKind,
   props: { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean, details: D) => void },
 ) {
-  const [checked, onCheckedChange] = useMirror(props.checked, props.defaultChecked, props.onCheckedChange, false);
+  const mirror = useMirror(props.checked, props.defaultChecked, props.onCheckedChange, false);
   const handle = useAgentHandle(primitive, {
-    checked,
-    onCheckedChange: (next: boolean, details: unknown) => onCheckedChange(next, details as D),
+    checked: mirror.current,
+    onCheckedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
   });
-  return { checked, onCheckedChange, handle };
+  return { checked: mirror.value, defaultChecked: mirror.defaultValue, onCheckedChange: mirror.onChange, handle };
 }
 
-function useAgentPressed<D>(
-  primitive: AnyPrimitive,
+function useAgentPressed<D = Details>(
+  primitive: AgentKind,
   props: { pressed?: boolean; defaultPressed?: boolean; onPressedChange?: (pressed: boolean, details: D) => void },
 ) {
-  const [pressed, onPressedChange] = useMirror(props.pressed, props.defaultPressed, props.onPressedChange, false);
+  const mirror = useMirror(props.pressed, props.defaultPressed, props.onPressedChange, false);
   const handle = useAgentHandle(primitive, {
-    pressed,
-    onPressedChange: (next: boolean, details: unknown) => onPressedChange(next, details as D),
+    pressed: mirror.current,
+    onPressedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
   });
-  return { pressed, onPressedChange, handle };
+  return { pressed: mirror.value, defaultPressed: mirror.defaultValue, onPressedChange: mirror.onChange, handle };
 }
 
 // One value picked from items the component's own children render, like radios or tabs.
 function useAgentChoice<V, D>(
-  primitive: AnyPrimitive,
+  primitive: AgentKind,
   props: { value?: V; defaultValue?: V; onValueChange?: (value: V, details: D) => void },
   fallback: V,
 ) {
-  const [value, onValueChange] = useMirror(props.value, props.defaultValue, props.onValueChange, fallback);
+  const mirror = useMirror(props.value, props.defaultValue, props.onValueChange, fallback);
   const items = useAgentItems();
   const handle = useAgentHandle(primitive, {
-    value: value == null ? null : agentKey(value),
+    value: mirror.current == null ? null : agentKey(mirror.current),
     items: items.items,
     onValueChange: (key: string | null, details: unknown) =>
-      onValueChange((key === null ? null : items.rawOf(key)) as V, details as D),
+      mirror.onChange?.((key === null ? null : items.rawOf(key)) as V, details as D),
   });
-  return { value, onValueChange, handle, register: items.register };
+  return {
+    value: mirror.value,
+    defaultValue: mirror.defaultValue,
+    onValueChange: mirror.onChange,
+    handle,
+    register: items.register,
+  };
 }
 
 // Several values picked from items the component's own children render, like toggle groups.
 function useAgentMany<V, D>(
-  primitive: AnyPrimitive,
+  primitive: AgentKind,
   props: { value?: V[]; defaultValue?: V[]; onValueChange?: (value: V[], details: D) => void },
   multiple: boolean,
 ) {
-  const [value, onValueChange] = useMirror<V[], D>(props.value, props.defaultValue, props.onValueChange, []);
+  const mirror = useMirror<V[], D>(props.value, props.defaultValue, props.onValueChange, []);
   const items = useAgentItems();
   const handle = useAgentHandle(primitive, {
-    value: value.map(agentKey),
+    value: mirror.current.map(agentKey),
     multiple,
     items: items.items,
-    onValueChange: (keys: string[], details: unknown) => onValueChange(keys.map(items.rawOf) as V[], details as D),
+    onValueChange: (keys: string[], details: unknown) => mirror.onChange?.(keys.map(items.rawOf) as V[], details as D),
   });
-  return { value, onValueChange, handle, register: items.register };
+  return {
+    value: mirror.value,
+    defaultValue: mirror.defaultValue,
+    onValueChange: mirror.onChange,
+    handle,
+    register: items.register,
+  };
 }
 
 export {
+  AgentAdapterContext,
   agentKey,
   AgentPart,
   AgentShadow,
@@ -227,6 +266,7 @@ export {
   mergeRefs,
   useAgentChecked,
   useAgentChoice,
+  useAgentEnabled,
   useAgentHandle,
   useAgentItems,
   useAgentMany,
@@ -235,4 +275,4 @@ export {
   useMirror,
   useRegisterAgentItem,
 };
-export type { RegisterItem };
+export type { AgentAdapter, AgentHandle, AgentRender, RegisterItem };

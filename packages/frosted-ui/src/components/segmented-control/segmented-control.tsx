@@ -8,11 +8,11 @@ import {
   AgentPart,
   mergeRefs,
   useAgentChoice,
-  useAgentHandle,
   useRegisterAgentItem,
+  type AgentHandle,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentSegmentedControl } from '../../helpers/agent/primitives';
+import { agentSegmentedControl } from '../../helpers/agent/kinds';
 import { segmentedControlListPropDefs } from './segmented-control.props';
 
 type SegmentedControlRootProps = Omit<
@@ -23,7 +23,7 @@ type SegmentedControlRootProps = Omit<
 type SegmentedControlValueChange = NonNullable<React.ComponentProps<typeof TabsPrimitive.Root>['onValueChange']>;
 
 const SegmentedControlAgentContext = React.createContext<
-  { handle: ReturnType<typeof useAgentHandle>; register: RegisterItem } | undefined
+  { handle: AgentHandle | undefined; register: RegisterItem | undefined } | undefined
 >(undefined);
 
 const SegmentedControlRoot = (props: SegmentedControlRootProps) => {
@@ -42,6 +42,7 @@ const SegmentedControlRoot = (props: SegmentedControlRootProps) => {
       <TabsPrimitive.Root
         {...rootProps}
         value={agent.value}
+        defaultValue={agent.defaultValue}
         onValueChange={agent.onValueChange}
         className={classNames('fui-BaseSegmentedControlRoot', className)}
       />

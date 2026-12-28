@@ -11,7 +11,7 @@ import {
   useRegisterAgentItem,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentToggle } from '../../helpers/agent/primitives';
+import { agentToggle } from '../../helpers/agent/kinds';
 import { baseButtonPropDefs, useBaseButtonStyles } from '../base-button';
 
 // A toggle in a group is one of the group's items, not a component of its own.
@@ -74,6 +74,7 @@ const BaseToggle = (props: BaseToggleProps) => {
           data-accent-color={accentColor}
           {...toggleProps}
           pressed={agent.pressed}
+          defaultPressed={agent.defaultPressed}
           onPressedChange={agent.onPressedChange}
           ref={mergeRefs(agentRef as React.Ref<HTMLButtonElement>, toggleProps.ref)}
           className={toggleClassName}

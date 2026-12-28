@@ -14,7 +14,7 @@ import {
 
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentMenu } from '../../helpers/agent/primitives';
+import { agentMenu } from '../../helpers/agent/kinds';
 
 // Re-export createHandle for detached triggers
 const createHandle = MenuPrimitive.createHandle;
@@ -40,7 +40,12 @@ function DropdownMenuRoot<T = unknown>(props: DropdownMenuRootProps<T>) {
   const exposed = props.handle || parentMenu ? undefined : agent.handle;
   return (
     <DropdownMenuAgentContext.Provider value={exposed}>
-      <MenuPrimitive.Root {...(rootProps as RootProps)} open={agent.open} onOpenChange={agent.onOpenChange} />
+      <MenuPrimitive.Root
+        {...(rootProps as RootProps)}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+      />
     </DropdownMenuAgentContext.Provider>
   );
 }

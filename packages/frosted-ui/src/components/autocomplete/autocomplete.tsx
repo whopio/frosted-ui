@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import * as React from 'react';
 import { type GetPropDefTypes } from '../../helpers';
 import { AgentShadow, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentInput } from '../../helpers/agent/primitives';
+import { agentInput } from '../../helpers/agent/kinds';
 import { Theme, useThemeContext } from '../../theme';
 import { autocompleteContentPropDefs, autocompleteItemPropDefs } from './autocomplete.props';
 

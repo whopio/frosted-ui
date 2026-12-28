@@ -18,7 +18,7 @@ import {
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, HiddenFromAgent, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
 import { agentKeyOf, toAgentItems } from '../../helpers/agent/items';
-import { agentCombobox } from '../../helpers/agent/primitives';
+import { agentCombobox } from '../../helpers/agent/kinds';
 
 // Re-export useFilter from Base UI (useFilteredItems may be added in a later Base UI version)
 const { useFilter } = ComboboxPrimitive;
@@ -85,7 +85,7 @@ function ComboboxRoot<Value = unknown, Multiple extends boolean | undefined = fa
     ...rootProps
   } = props;
   const inputAnchorRef = React.useRef<HTMLDivElement | null>(null);
-  const [value, handleValueChange] = useMirror<unknown, ComboboxRootChangeEventDetails>(
+  const mirror = useMirror<unknown, ComboboxRootChangeEventDetails>(
     valueProp,
     defaultValue,
     onValueChange as ((value: unknown, details: ComboboxRootChangeEventDetails) => void) | undefined,
@@ -96,11 +96,11 @@ function ComboboxRoot<Value = unknown, Multiple extends boolean | undefined = fa
     [items, itemToStringLabel],
   );
   const agentHandle = useAgentHandle(agentCombobox, {
-    value: rootProps.multiple ? null : agentKeyOf(value, agentItems),
+    value: rootProps.multiple ? null : agentKeyOf(mirror.current, agentItems),
     items: agentItems.map(({ value, label }) => ({ value, label })),
     onValueChange: (key: string | null, details: unknown) => {
       const item = agentItems.find((entry) => entry.value === key);
-      handleValueChange(item ? item.raw : null, details as ComboboxRootChangeEventDetails);
+      mirror.onChange?.(item ? item.raw : null, details as ComboboxRootChangeEventDetails);
     },
   });
   // A multiple combobox or one without `items` has no list the agent can read, so it isn't listed.
@@ -110,8 +110,9 @@ function ComboboxRoot<Value = unknown, Multiple extends boolean | undefined = fa
       items={items}
       itemToStringLabel={itemToStringLabel}
       {...(rootProps as ComboboxPrimitive.Root.Props<Value, Multiple>)}
-      value={value as ComboboxPrimitive.Root.Props<Value, Multiple>['value']}
-      onValueChange={handleValueChange as ComboboxPrimitive.Root.Props<Value, Multiple>['onValueChange']}
+      value={mirror.value as ComboboxPrimitive.Root.Props<Value, Multiple>['value']}
+      defaultValue={mirror.defaultValue as ComboboxPrimitive.Root.Props<Value, Multiple>['defaultValue']}
+      onValueChange={mirror.onChange as ComboboxPrimitive.Root.Props<Value, Multiple>['onValueChange']}
     >
       <ComboboxContext.Provider
         value={React.useMemo(() => ({ size, inputAnchorRef, agentHandle: exposed }), [size, exposed])}

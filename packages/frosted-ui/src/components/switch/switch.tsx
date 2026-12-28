@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import * as React from 'react';
 
 import { AgentPart, mergeRefs, useAgentChecked } from '../../helpers/agent/agent-shadow';
-import { agentSwitch } from '../../helpers/agent/primitives';
+import { agentSwitch } from '../../helpers/agent/kinds';
 import { switchPropDefs } from './switch.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -43,6 +43,7 @@ const Switch = (props: SwitchProps) => {
             {...switchProps}
             ref={mergeRefs(agentRef, switchProps.ref)}
             checked={agent.checked}
+            defaultChecked={agent.defaultChecked}
             onCheckedChange={agent.onCheckedChange}
             className={classNames('fui-reset', 'fui-SwitchButton', {
               'fui-high-contrast': highContrast,

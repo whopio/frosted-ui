@@ -4,7 +4,7 @@ import { DialogRootActions, Dialog as DrawerPrimitive } from '@base-ui/react/dia
 import classNames from 'classnames';
 import * as React from 'react';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentDrawer } from '../../helpers/agent/primitives';
+import { agentDrawer } from '../../helpers/agent/kinds';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 
@@ -31,7 +31,13 @@ function DrawerRoot<T = unknown>(props: DrawerRootProps<T>) {
   const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange });
   return (
     <DrawerAgentContext.Provider value={props.handle ? undefined : agent.handle}>
-      <DrawerPrimitive.Root {...(rootProps as RootProps)} open={agent.open} onOpenChange={agent.onOpenChange} modal />
+      <DrawerPrimitive.Root
+        {...(rootProps as RootProps)}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+        modal
+      />
     </DrawerAgentContext.Provider>
   );
 }

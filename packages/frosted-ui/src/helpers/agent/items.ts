@@ -1,6 +1,6 @@
 import type * as React from 'react';
 
-import type { AgentItem } from './primitives';
+import type { AgentItem } from './kinds';
 
 type AgentDataItem = AgentItem & { raw: unknown };
 

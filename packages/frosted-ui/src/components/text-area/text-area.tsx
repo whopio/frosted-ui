@@ -6,7 +6,7 @@ import { textAreaPropDefs } from './text-area.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentTextarea } from '../../helpers/agent/primitives';
+import { agentTextarea } from '../../helpers/agent/kinds';
 
 type TextAreaOwnProps = GetPropDefTypes<typeof textAreaPropDefs>;
 interface TextAreaProps extends Omit<PropsWithoutColor<'textarea'>, 'size'>, TextAreaOwnProps {}

@@ -87,8 +87,6 @@
     "@react-aria/utils": "^3.25.3",
     "@react-stately/calendar": "^3.5.5",
     "@react-stately/datepicker": "^3.10.3",
-    "@ui-sdk/core": "0.1.0-beta.26",
-    "@ui-sdk/react": "0.1.0-beta.26",
     "classnames": "^2.5.1",
     "credit-card-type": "^10.1.2",
     "input-otp": "^1.2.4",
@@ -101,6 +99,8 @@
     "@base-ui/react": "^1.9.0",
     "@types/react": "*",
     "@types/react-dom": "*",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "react": "^16.8 || ^17.0 || ^18.0 || ^19.0",
     "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0"
   },
@@ -109,6 +109,12 @@
       "optional": true
     },
     "@types/react-dom": {
+      "optional": true
+    },
+    "@ui-sdk/core": {
+      "optional": true
+    },
+    "@ui-sdk/react": {
       "optional": true
     }
   },
@@ -141,6 +147,8 @@
     "@types/node": "^22.19.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "@whop/turbo-module": "^0.1.0-canary.3",
     "autoprefixer": "^10.4.20",
     "bezier-easing": "2.1.0",

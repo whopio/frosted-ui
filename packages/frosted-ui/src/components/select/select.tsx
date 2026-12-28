@@ -11,9 +11,9 @@ import { useButtonGroupContext } from '../button-group/button-group-context';
 import { selectContentPropDefs, selectRootPropDefs, selectTriggerPropDefs } from './select.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle } from '../../helpers/agent/agent-shadow';
+import { AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
 import { agentKeyOf, toAgentItems } from '../../helpers/agent/items';
-import { agentSelect } from '../../helpers/agent/primitives';
+import { agentSelect } from '../../helpers/agent/kinds';
 
 type SelectRootOwnProps = GetPropDefTypes<typeof selectRootPropDefs>;
 
@@ -59,23 +59,23 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     ...rootProps
   } = props;
 
-  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? null);
-  const value = valueProp !== undefined ? valueProp : uncontrolledValue;
-  const handleValueChange = (next: unknown, details: SelectRootChangeEventDetails) => {
-    (onValueChange as ((value: unknown, details: SelectRootChangeEventDetails) => void) | undefined)?.(next, details);
-    if (valueProp === undefined) setUncontrolledValue(next as typeof uncontrolledValue);
-  };
+  const mirror = useMirror<unknown, SelectRootChangeEventDetails>(
+    valueProp,
+    defaultValue,
+    onValueChange as ((value: unknown, details: SelectRootChangeEventDetails) => void) | undefined,
+    null,
+  );
 
   const agentItems = React.useMemo(
     () => toAgentItems(items, itemToStringLabel as ((value: unknown) => string) | undefined),
     [items, itemToStringLabel],
   );
   const agentHandle = useAgentHandle(agentSelect, {
-    value: props.multiple ? null : agentKeyOf(value, agentItems),
+    value: props.multiple ? null : agentKeyOf(mirror.current, agentItems),
     items: agentItems.map(({ value, label }) => ({ value, label })),
     onValueChange: (key: string | null, details: unknown) => {
       const item = agentItems.find((entry) => entry.value === key);
-      handleValueChange(item ? item.raw : null, details as SelectRootChangeEventDetails);
+      mirror.onChange?.(item ? item.raw : null, details as SelectRootChangeEventDetails);
     },
   });
 
@@ -84,8 +84,9 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
       items={items}
       itemToStringLabel={itemToStringLabel}
       {...(rootProps as SelectPrimitive.Root.Props<Value, Multiple>)}
-      value={value as SelectPrimitive.Root.Props<Value, Multiple>['value']}
-      onValueChange={handleValueChange as SelectPrimitive.Root.Props<Value, Multiple>['onValueChange']}
+      value={mirror.value as SelectPrimitive.Root.Props<Value, Multiple>['value']}
+      defaultValue={mirror.defaultValue as SelectPrimitive.Root.Props<Value, Multiple>['defaultValue']}
+      onValueChange={mirror.onChange as SelectPrimitive.Root.Props<Value, Multiple>['onValueChange']}
     >
       <SelectContext.Provider
         value={React.useMemo(

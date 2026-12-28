@@ -15,7 +15,7 @@ import {
   useRegisterAgentItem,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentRadio } from '../../helpers/agent/primitives';
+import { agentRadio } from '../../helpers/agent/kinds';
 
 type RadioGroupOwnProps = GetPropDefTypes<typeof radioGroupPropDefs>;
 
@@ -56,6 +56,7 @@ function RadioGroupRoot<Value = unknown>(props: RadioGroupRootProps<Value>) {
             {...(rootProps as RadioGroupPrimitive.Props<Value>)}
             ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
             value={agent.value as Value}
+            defaultValue={agent.defaultValue as Value}
             onValueChange={agent.onValueChange as RadioGroupPrimitive.Props<Value>['onValueChange']}
             className={classNames('fui-RadioGroupRoot', className, `fui-r-size-${size}`, {
               'fui-high-contrast': highContrast,

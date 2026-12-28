@@ -11,7 +11,7 @@ import { alertDialogContentPropDefs } from './alert-dialog.props';
 import type { GetPropDefTypes } from '../../helpers';
 import type { TextProps } from '../text';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentAlertDialog } from '../../helpers/agent/primitives';
+import { agentAlertDialog } from '../../helpers/agent/kinds';
 
 // Handle type - extracts the return type of createHandle with a generic
 type AlertDialogHandle<T = unknown> = ReturnType<typeof AlertDialogPrimitive.createHandle<T>>;
@@ -35,6 +35,7 @@ function AlertDialogRoot<T = unknown>(props: AlertDialogRootProps<T>) {
       <AlertDialogPrimitive.Root
         {...(rootProps as React.ComponentProps<typeof AlertDialogPrimitive.Root>)}
         open={agent.open}
+        defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
       />
     </AlertDialogAgentContext.Provider>

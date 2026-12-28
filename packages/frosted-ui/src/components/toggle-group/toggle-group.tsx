@@ -6,7 +6,7 @@ import * as React from 'react';
 
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentMany } from '../../helpers/agent/agent-shadow';
-import { agentToggleGroup } from '../../helpers/agent/primitives';
+import { agentToggleGroup } from '../../helpers/agent/kinds';
 import { ToggleGroupAgentContext } from '../base-toggle/base-toggle';
 import { ButtonGroupContext, useButtonGroupContextValue } from '../button-group/button-group-context';
 import { buttonGroupPropDefs } from '../button-group/button-group.props';
@@ -57,6 +57,7 @@ function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Valu
               {...groupProps}
               ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, groupProps.ref)}
               value={agent.value}
+              defaultValue={agent.defaultValue}
               onValueChange={agent.onValueChange}
               className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
             />

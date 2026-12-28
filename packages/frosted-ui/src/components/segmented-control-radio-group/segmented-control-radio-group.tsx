@@ -12,7 +12,7 @@ import {
   useRegisterAgentItem,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentRadio } from '../../helpers/agent/primitives';
+import { agentRadio } from '../../helpers/agent/kinds';
 import { segmentedControlRadioGroupRootPropDefs } from './segmented-control-radio-group.props';
 
 type SegmentedControlRadioGroupRootOwnProps = GetPropDefTypes<typeof segmentedControlRadioGroupRootPropDefs>;
@@ -57,6 +57,7 @@ function SegmentedControlRadioGroupRoot<Value = unknown>(props: SegmentedControl
           {...(rootProps as RadioGroup.Props<Value>)}
           ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
           value={agent.value as Value}
+          defaultValue={agent.defaultValue as Value}
           onValueChange={agent.onValueChange as RadioGroup.Props<Value>['onValueChange']}
           className={classNames('fui-SegmentedControlRadioGroupRoot', className)}
         >

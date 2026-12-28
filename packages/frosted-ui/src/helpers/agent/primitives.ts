@@ -1,5 +1,7 @@
 import { createChange, definePrimitive, type ChangeDetails } from '@ui-sdk/core';
 
+import type { AgentItem } from './kinds';
+
 type CheckedOptions = {
   checked?: boolean;
   onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
@@ -80,8 +82,6 @@ const typeable = (name: string) =>
 
 const agentInput = typeable('input');
 const agentTextarea = typeable('textarea');
-
-type AgentItem = { value: string; label: string };
 type ChoiceOptions = {
   value?: string | null;
   items?: AgentItem[];
@@ -312,4 +312,3 @@ export {
   agentToggle,
   agentToggleGroup,
 };
-export type { AgentItem };

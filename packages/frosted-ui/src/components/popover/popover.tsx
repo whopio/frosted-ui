@@ -8,7 +8,7 @@ import { popoverContentPropDefs } from './popover.props';
 
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentPopover } from '../../helpers/agent/primitives';
+import { agentPopover } from '../../helpers/agent/kinds';
 
 // Handle type - extracts the return type of createHandle with a generic
 type PopoverHandle<T = unknown> = ReturnType<typeof PopoverPrimitive.createHandle<T>>;
@@ -32,6 +32,7 @@ function PopoverRoot<T = unknown>(props: PopoverRootProps<T>) {
       <PopoverPrimitive.Root
         {...(rootProps as React.ComponentProps<typeof PopoverPrimitive.Root>)}
         open={agent.open}
+        defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
       />
     </PopoverAgentContext.Provider>

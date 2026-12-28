@@ -1,6 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render as renderPlain, screen } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import * as React from 'react';
+
+import { AgentProvider } from '../../agent';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { Combobox } from '../../components/combobox';
@@ -16,6 +18,8 @@ import { TextArea } from '../../components/text-area';
 import { Toggle } from '../../components/toggle';
 import { ToggleGroup } from '../../components/toggle-group';
 import { Theme } from '../../theme';
+
+const render = (ui: React.ReactElement) => renderPlain(ui, { wrapper: AgentProvider });
 
 const agent = createAgent({ allow: () => true });
 

@@ -15,7 +15,7 @@ import {
   useRegisterAgentItem,
   type RegisterItem,
 } from '../../helpers/agent/agent-shadow';
-import { agentRadio } from '../../helpers/agent/primitives';
+import { agentRadio } from '../../helpers/agent/kinds';
 import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 
 type RadioButtonGroupOwnProps = GetPropDefTypes<typeof radioButtonGroupPropDefs>;
@@ -64,6 +64,7 @@ function RadioButtonGroupRoot<Value = unknown>(props: RadioButtonGroupRootProps<
           {...(rootProps as RadioButtonGroupPrimitive.Props<Value>)}
           ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
           value={agent.value as Value}
+          defaultValue={agent.defaultValue as Value}
           onValueChange={agent.onValueChange as RadioButtonGroupPrimitive.Props<Value>['onValueChange']}
           className={classNames('fui-RadioButtonGroupRoot', className, { 'fui-high-contrast': highContrast })}
         >

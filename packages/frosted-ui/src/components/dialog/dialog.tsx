@@ -10,7 +10,7 @@ import { dialogContentPropDefs } from './dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentDialog } from '../../helpers/agent/primitives';
+import { agentDialog } from '../../helpers/agent/kinds';
 import type { TextProps } from '../text';
 
 // Re-export createHandle for detached triggers
@@ -36,7 +36,13 @@ function DialogRoot<T = unknown>(props: DialogRootProps<T>) {
   const agent = useAgentOpen(agentDialog, { open: openProp, defaultOpen, onOpenChange });
   return (
     <DialogAgentContext.Provider value={props.handle ? undefined : agent.handle}>
-      <DialogPrimitive.Root {...(rootProps as RootProps)} open={agent.open} onOpenChange={agent.onOpenChange} modal />
+      <DialogPrimitive.Root
+        {...(rootProps as RootProps)}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+        modal
+      />
     </DialogAgentContext.Provider>
   );
 }

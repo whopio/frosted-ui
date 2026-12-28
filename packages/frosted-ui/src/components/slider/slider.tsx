@@ -8,7 +8,7 @@ import { sliderPropDefs } from './slider.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
-import { agentSlider } from '../../helpers/agent/primitives';
+import { agentSlider } from '../../helpers/agent/kinds';
 
 type SliderOwnProps = GetPropDefTypes<typeof sliderPropDefs>;
 type SliderProps = Omit<PropsWithoutColor<typeof SliderPrimitive.Root>, 'children' | 'className' | 'render'> &
@@ -37,22 +37,22 @@ const Slider = (props: SliderProps) => {
     ...sliderProps
   } = props;
 
-  const [value, handleValueChange] = useMirror<SliderValue, SliderChangeDetails>(
+  const mirror = useMirror<SliderValue, SliderChangeDetails>(
     valueProp,
     defaultValue,
     onValueChange as ((value: SliderValue, details: SliderChangeDetails) => void) | undefined,
     sliderProps.min ?? 0,
   );
   const agentHandle = useAgentHandle(agentSlider, {
-    value: value as number | number[],
+    value: mirror.current as number | number[],
     min: sliderProps.min,
     max: sliderProps.max,
     step: sliderProps.step,
-    onValueChange: (next: SliderValue, details: unknown) => handleValueChange(next, details as SliderChangeDetails),
+    onValueChange: (next: SliderValue, details: unknown) => mirror.onChange?.(next, details as SliderChangeDetails),
   });
 
   // Normalize value to array for thumb rendering
-  const values = Array.isArray(value) ? value : [value];
+  const values = Array.isArray(mirror.current) ? mirror.current : [mirror.current];
 
   return (
     <AgentPart handle={agentHandle} slot="root">
@@ -61,8 +61,9 @@ const Slider = (props: SliderProps) => {
           data-accent-color={color}
           {...sliderProps}
           ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, sliderProps.ref)}
-          value={value}
-          onValueChange={handleValueChange}
+          value={mirror.value}
+          defaultValue={mirror.defaultValue}
+          onValueChange={mirror.onChange}
           thumbCollisionBehavior={thumbCollisionBehavior}
           thumbAlignment={thumbAlignment}
           className={classNames('fui-SliderRoot', className, `fui-r-size-${size}`, {

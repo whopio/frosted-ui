@@ -14,7 +14,7 @@ import {
 
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
-import { agentContextMenu } from '../../helpers/agent/primitives';
+import { agentContextMenu } from '../../helpers/agent/kinds';
 
 // Types from Base UI
 type RootProps = React.ComponentProps<typeof ContextMenuPrimitive.Root>;
@@ -28,7 +28,12 @@ function ContextMenuRoot(props: ContextMenuRootProps) {
   const agent = useAgentOpen(agentContextMenu, { open: openProp, defaultOpen, onOpenChange });
   return (
     <ContextMenuAgentContext.Provider value={agent.handle}>
-      <ContextMenuPrimitive.Root {...rootProps} open={agent.open} onOpenChange={agent.onOpenChange} />
+      <ContextMenuPrimitive.Root
+        {...rootProps}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+      />
     </ContextMenuAgentContext.Provider>
   );
 }
