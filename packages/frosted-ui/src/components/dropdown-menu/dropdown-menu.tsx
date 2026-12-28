@@ -13,6 +13,8 @@ import {
 } from './dropdown-menu.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { agentMenu } from '../../helpers/agent/primitives';
 
 // Re-export createHandle for detached triggers
 const createHandle = MenuPrimitive.createHandle;
@@ -28,8 +30,19 @@ interface DropdownMenuRootProps<T = unknown> extends Omit<RootProps, 'className'
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: DropdownMenuHandle<T>;
 }
+const DropdownMenuAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
+
 function DropdownMenuRoot<T = unknown>(props: DropdownMenuRootProps<T>) {
-  return <MenuPrimitive.Root {...(props as RootProps)} />;
+  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
+  const parentMenu = React.useContext(DropdownMenuAgentContext);
+  const agent = useAgentOpen(agentMenu, { open: openProp, defaultOpen, onOpenChange });
+  // Submenus open from their parent's content, so only the top menu is listed.
+  const exposed = props.handle || parentMenu ? undefined : agent.handle;
+  return (
+    <DropdownMenuAgentContext.Provider value={exposed}>
+      <MenuPrimitive.Root {...(rootProps as RootProps)} open={agent.open} onOpenChange={agent.onOpenChange} />
+    </DropdownMenuAgentContext.Provider>
+  );
 }
 DropdownMenuRoot.displayName = 'DropdownMenuRoot';
 
@@ -43,11 +56,17 @@ interface DropdownMenuTriggerProps<T = unknown> extends Omit<
   payload?: T;
 }
 function DropdownMenuTrigger<T = unknown>({ children, ...props }: DropdownMenuTriggerProps<T>) {
+  const agentHandle = React.useContext(DropdownMenuAgentContext);
   return (
-    <MenuPrimitive.Trigger
-      {...(props as React.ComponentProps<typeof MenuPrimitive.Trigger>)}
-      render={children as React.ReactElement}
-    />
+    <AgentPart handle={props.handle ? undefined : agentHandle} slot="trigger">
+      {(agentRef) => (
+        <MenuPrimitive.Trigger
+          {...(props as React.ComponentProps<typeof MenuPrimitive.Trigger>)}
+          ref={mergeRefs(agentRef, props.ref)}
+          render={children as React.ReactElement}
+        />
+      )}
+    </AgentPart>
   );
 }
 DropdownMenuTrigger.displayName = 'DropdownMenuTrigger';
@@ -91,39 +110,47 @@ const DropdownMenuContent = (props: DropdownMenuContentProps) => {
     ...popupProps
   } = props;
   const resolvedColor = color ?? themeContext.accentColor;
+  const agentHandle = React.useContext(DropdownMenuAgentContext);
+  const contentContextValue = React.useMemo(
+    () => ({ size, color: resolvedColor, variant }),
+    [size, resolvedColor, variant],
+  );
   return (
     <MenuPrimitive.Portal container={container} keepMounted={keepMounted}>
-      <MenuPrimitive.Positioner
-        className="fui-DropdownMenuPositioner"
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        collisionPadding={collisionPadding}
-      >
-        <Theme
-          render={<MenuPrimitive.Popup />}
-          data-accent-color={resolvedColor}
-          {...popupProps}
-          className={classNames(
-            'fui-BaseMenuContent',
-            'fui-DropdownMenuContent',
-            `fui-variant-${variant}`,
-            className,
-            `fui-r-size-${size}`,
-          )}
-        >
-          <ScrollArea type="auto">
-            <div className={classNames('fui-BaseMenuViewport', 'fui-DropdownMenuViewport')}>
-              <DropdownMenuContentContext.Provider
-                value={React.useMemo(() => ({ size, color: resolvedColor, variant }), [size, resolvedColor, variant])}
-              >
-                {children}
-              </DropdownMenuContentContext.Provider>
-            </div>
-          </ScrollArea>
-        </Theme>
-      </MenuPrimitive.Positioner>
+      <AgentPart handle={agentHandle} slot="content">
+        {(agentRef) => (
+          <MenuPrimitive.Positioner
+            ref={agentRef as React.Ref<HTMLDivElement>}
+            className="fui-DropdownMenuPositioner"
+            side={side}
+            sideOffset={sideOffset}
+            align={align}
+            alignOffset={alignOffset}
+            collisionPadding={collisionPadding}
+          >
+            <Theme
+              render={<MenuPrimitive.Popup />}
+              data-accent-color={resolvedColor}
+              {...popupProps}
+              className={classNames(
+                'fui-BaseMenuContent',
+                'fui-DropdownMenuContent',
+                `fui-variant-${variant}`,
+                className,
+                `fui-r-size-${size}`,
+              )}
+            >
+              <ScrollArea type="auto">
+                <div className={classNames('fui-BaseMenuViewport', 'fui-DropdownMenuViewport')}>
+                  <DropdownMenuContentContext.Provider value={contentContextValue}>
+                    {children}
+                  </DropdownMenuContentContext.Provider>
+                </div>
+              </ScrollArea>
+            </Theme>
+          </MenuPrimitive.Positioner>
+        )}
+      </AgentPart>
     </MenuPrimitive.Portal>
   );
 };

@@ -5,21 +5,25 @@ type CheckedOptions = {
   onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
 };
 
-const agentCheckbox = definePrimitive({
-  name: 'checkbox',
-  options: { checked: 'boolean', onCheckedChange: 'callback' },
-  controlled: ['checked'],
-  state: (options: CheckedOptions) => ({ checked: options.checked ?? false }),
-  sync: (options) => (options.checked === undefined ? {} : { checked: options.checked }),
-  api: (context) => {
-    const change = createChange(context);
-    return {
-      setChecked: (checked: boolean) => change('checked', checked, { reason: 'imperative' }),
-    };
-  },
-  slots: (slot) => ({ root: slot({}) }),
-  agent: { actions: ['setChecked'] },
-});
+const checkable = (name: string) =>
+  definePrimitive({
+    name,
+    options: { checked: 'boolean', onCheckedChange: 'callback' },
+    controlled: ['checked'],
+    state: (options: CheckedOptions) => ({ checked: options.checked ?? false }),
+    sync: (options) => (options.checked === undefined ? {} : { checked: options.checked }),
+    api: (context) => {
+      const change = createChange(context);
+      return {
+        setChecked: (checked: boolean) => change('checked', checked, { reason: 'imperative' }),
+      };
+    },
+    slots: (slot) => ({ root: slot({}) }),
+    agent: { actions: ['setChecked'] },
+  });
+
+const agentCheckbox = checkable('checkbox');
+const agentSwitch = checkable('switch');
 
 // Text inputs stay uncontrolled, as react-hook-form's `register` expects. The agent writes
 // the DOM value and fires `input`, so React's `onChange` runs as if a person typed.
@@ -30,11 +34,11 @@ const agentInput = definePrimitive({
     const change = createChange(context);
     const setValue = (value: string) => {
       const el = context.element('root') as HTMLInputElement | HTMLTextAreaElement | undefined;
-      if (!el) return false;
+      if (!el) return;
+      change('value', value, { reason: 'imperative' });
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')?.set;
       setter?.call(el, value);
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      return change('value', value, { reason: 'imperative' });
     };
     return { setValue, clear: () => setValue('') };
   },
@@ -91,21 +95,26 @@ type OpenOptions = {
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
 };
 
-const agentDialog = definePrimitive({
-  name: 'dialog',
-  options: { open: 'boolean', onOpenChange: 'callback' },
-  controlled: ['open'],
-  state: (options: OpenOptions) => ({ open: options.open ?? false }),
-  sync: (options) => (options.open === undefined ? {} : { open: options.open }),
-  api: (context) => {
-    const change = createChange(context);
-    return {
-      setOpen: (open: boolean) => change('open', open, { reason: 'imperative' }),
-    };
-  },
-  slots: (slot) => ({ trigger: slot({}), content: slot({}) }),
-  agent: { actions: ['setOpen'] },
-});
+const openable = (name: string) =>
+  definePrimitive({
+    name,
+    options: { open: 'boolean', onOpenChange: 'callback' },
+    controlled: ['open'],
+    state: (options: OpenOptions) => ({ open: options.open ?? false }),
+    sync: (options) => (options.open === undefined ? {} : { open: options.open }),
+    api: (context) => {
+      const change = createChange(context);
+      return {
+        setOpen: (open: boolean) => change('open', open, { reason: 'imperative' }),
+      };
+    },
+    slots: (slot) => ({ trigger: slot({}), content: slot({}) }),
+    agent: { actions: ['setOpen'] },
+  });
 
-export { agentButton, agentCheckbox, agentDialog, agentInput, agentSelect };
+const agentDialog = openable('dialog');
+const agentMenu = openable('menu');
+const agentPopover = openable('popover');
+
+export { agentButton, agentCheckbox, agentDialog, agentInput, agentMenu, agentPopover, agentSelect, agentSwitch };
 export type { AgentItem };

@@ -9,7 +9,7 @@ import { Text } from '../text';
 import { dialogContentPropDefs } from './dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle } from '../../helpers/agent/agent-shadow';
+import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
 import { agentDialog } from '../../helpers/agent/primitives';
 import type { TextProps } from '../text';
 
@@ -33,19 +33,10 @@ const DialogAgentContext = React.createContext<ReturnType<typeof useAgentHandle>
 
 function DialogRoot<T = unknown>(props: DialogRootProps<T>) {
   const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
-  const open = openProp ?? uncontrolledOpen;
-  const handleOpenChange = (next: boolean, details: Parameters<NonNullable<RootProps['onOpenChange']>>[1]) => {
-    onOpenChange?.(next, details);
-    if (openProp === undefined) setUncontrolledOpen(next);
-  };
-  const agentHandle = useAgentHandle(agentDialog, {
-    open,
-    onOpenChange: (next: boolean, details: unknown) => handleOpenChange(next, details as never),
-  });
+  const agent = useAgentOpen(agentDialog, { open: openProp, defaultOpen, onOpenChange });
   return (
-    <DialogAgentContext.Provider value={props.handle ? undefined : agentHandle}>
-      <DialogPrimitive.Root {...(rootProps as RootProps)} open={open} onOpenChange={handleOpenChange} modal />
+    <DialogAgentContext.Provider value={props.handle ? undefined : agent.handle}>
+      <DialogPrimitive.Root {...(rootProps as RootProps)} open={agent.open} onOpenChange={agent.onOpenChange} modal />
     </DialogAgentContext.Provider>
   );
 }
@@ -116,7 +107,11 @@ const DialogContent = (props: DialogContentProps) => {
       <DialogPrimitive.Backdrop className="fui-DialogBackdrop" />
       <AgentPart handle={agentHandle} slot="content">
         {(agentRef) => (
-          <DialogPrimitive.Viewport ref={agentRef as React.Ref<HTMLDivElement>} className="fui-DialogOverlay" onKeyDown={handleKeyDown}>
+          <DialogPrimitive.Viewport
+            ref={agentRef as React.Ref<HTMLDivElement>}
+            className="fui-DialogOverlay"
+            onKeyDown={handleKeyDown}
+          >
             <Theme
               render={<DialogPrimitive.Popup />}
               {...popupProps}
