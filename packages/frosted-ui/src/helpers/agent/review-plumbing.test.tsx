@@ -253,6 +253,7 @@ describe('robustness guards', () => {
       const result = await run([
         { ref: 'Name', action: 'setValue', args: ['y'] },
         { ref: 'Plan', action: 'setValue', args: ['Pro'] },
+        { ref: 'Filters', action: 'setOpen', args: [true] },
         { ref: 'Archived', action: 'setChecked', args: [true] },
         { ref: 'Edit', action: 'setOpen', args: [true] },
         { ref: 'Done', action: 'press' },

@@ -4,7 +4,7 @@ import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
 import classNames from 'classnames';
 import * as React from 'react';
 import type { PropsWithoutColor } from '../../helpers';
-import { AgentItem, AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { AgentItem, AgentShadow, mergeRefs, useAgentEnabled } from '../../helpers/agent/agent-shadow';
 import { agentAccordion } from '../../helpers/agent/kinds';
 
 type BaseAccordionRootProps = React.ComponentProps<typeof AccordionPrimitive.Root>;
@@ -43,18 +43,38 @@ interface AccordionItemProps extends PropsWithoutColor<typeof AccordionPrimitive
 
 const AccordionItem = (props: AccordionItemProps) => {
   const { className, ...accordionItemProps } = props;
-  const fallbackValue = React.useId();
-  const value = accordionItemProps.value ?? fallbackValue;
-  const disabled = accordionItemProps.disabled;
-  const agentContext = React.useMemo(() => ({ value, disabled }), [value, disabled]);
+  const item = (
+    <AccordionPrimitive.Item className={classNames('fui-AccordionItem', className)} {...accordionItemProps} />
+  );
 
-  return (
-    <AccordionItemAgentContext.Provider value={agentContext}>
-      <AccordionPrimitive.Item className={classNames('fui-AccordionItem', className)} {...accordionItemProps} />
-    </AccordionItemAgentContext.Provider>
+  return useAgentEnabled() ? (
+    <AccordionItemAgent value={accordionItemProps.value} disabled={accordionItemProps.disabled}>
+      {item}
+    </AccordionItemAgent>
+  ) : (
+    item
   );
 };
 AccordionItem.displayName = 'Item';
+
+// A `useId` shifts the ids React gives everything inside, base-ui's included, so only an item an
+// agent can see makes one.
+function AccordionItemAgent({
+  value,
+  disabled,
+  children,
+}: {
+  value: unknown;
+  disabled: boolean | undefined;
+  children: React.ReactNode;
+}) {
+  const fallbackValue = React.useId();
+  const agentContext = React.useMemo(
+    () => ({ value: value ?? fallbackValue, disabled }),
+    [value, fallbackValue, disabled],
+  );
+  return <AccordionItemAgentContext.Provider value={agentContext}>{children}</AccordionItemAgentContext.Provider>;
+}
 
 type AccordionTriggerProps = React.ComponentProps<typeof AccordionPrimitive.Trigger>;
 const AccordionTrigger = (props: AccordionTriggerProps) => {

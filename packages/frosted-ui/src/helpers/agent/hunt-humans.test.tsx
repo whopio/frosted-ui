@@ -92,7 +92,6 @@ describe.each(modes)('%s: detached trigger keeps its element', (_, wrapper) => {
     await tick();
     expect(ref.mock.calls.map(([el]) => (el ? 'el' : 'null'))).toEqual(['el']);
   });
-
 });
 
 describe.each(modes)('%s: detached trigger and a root that mounts later', (_, wrapper) => {
@@ -342,9 +341,23 @@ describe.each(modes)('%s: refs reach the element', (_, wrapper) => {
 describe.each(modes)('%s: callback ref is not re-attached on re-render', (_, wrapper) => {
   type Case = [string, (ref: (el: HTMLElement | null) => void, n: number) => React.ReactElement];
   const cases: Case[] = [
-    ['Button', (ref, n) => <Button ref={ref as never} data-n={n}>Go</Button>],
+    [
+      'Button',
+      (ref, n) => (
+        <Button ref={ref as never} data-n={n}>
+          Go
+        </Button>
+      ),
+    ],
     ['TextArea', (ref, n) => <TextArea aria-label="ta" ref={ref as never} data-n={n} />],
-    ['Toggle', (ref, n) => <Toggle ref={ref as never} data-n={n}>B</Toggle>],
+    [
+      'Toggle',
+      (ref, n) => (
+        <Toggle ref={ref as never} data-n={n}>
+          B
+        </Toggle>
+      ),
+    ],
     [
       'ToggleGroup',
       (ref, n) => (
@@ -499,7 +512,6 @@ describe.each(modes)('%s: handlers are called like base-ui calls them', (_, wrap
     expect(onValueChange.mock.calls[0][0]).toBe('Pear');
     await waitFor(() => expect(input.value).toBe('Pear'));
   });
-
 });
 
 describe.each(modes)('%s: StrictMode', (_, wrapper) => {

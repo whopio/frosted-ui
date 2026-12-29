@@ -3,6 +3,7 @@
 const agentAccordion = 'accordion';
 const agentAlertDialog = 'alert-dialog';
 const agentButton = 'button';
+const agentCalendar = 'calendar';
 const agentCheckbox = 'checkbox';
 const agentCombobox = 'combobox';
 const agentContextMenu = 'context-menu';
@@ -33,6 +34,7 @@ type AgentKind =
   | typeof agentAccordion
   | typeof agentAlertDialog
   | typeof agentButton
+  | typeof agentCalendar
   | typeof agentCheckbox
   | typeof agentCombobox
   | typeof agentContextMenu
@@ -61,6 +63,7 @@ export {
   agentAccordion,
   agentAlertDialog,
   agentButton,
+  agentCalendar,
   agentCheckbox,
   agentCombobox,
   agentContextMenu,

@@ -246,7 +246,7 @@ describe('Select', () => {
     expect(find('select')).toMatchObject({ disabled: true, actions: [] });
   });
 
-  it('select: inside a closed popover (filters) is revealed and set', async () => {
+  it('select: inside a popover (filters) the agent opens first', async () => {
     const onValueChange = vi.fn();
     render(
       <Popover.Root>
@@ -260,7 +260,10 @@ describe('Select', () => {
         </Popover.Content>
       </Popover.Root>,
     );
-    await run([{ ref: 'Visibility', action: 'setValue', args: ['Internal'] }]);
+    await run([
+      { ref: 'Filters', action: 'setOpen', args: [true] },
+      { ref: 'Visibility', action: 'setValue', args: ['Internal'] },
+    ]);
     expect(onValueChange).toHaveBeenLastCalledWith('internal', expect.anything());
   });
 });
@@ -1013,7 +1016,7 @@ describe('dialogs, drawers, sheets, popovers', () => {
     expect(onChange).toHaveBeenLastCalledWith('1Z999');
   });
 
-  it('popover: a field inside a closed popover is revealed and filled', async () => {
+  it('popover: the agent opens it, then fills a field inside', async () => {
     const onChange = vi.fn();
     render(
       <Popover.Root>
@@ -1025,7 +1028,10 @@ describe('dialogs, drawers, sheets, popovers', () => {
         </Popover.Content>
       </Popover.Root>,
     );
-    await run([{ ref: 'Min amount', action: 'setValue', args: ['100'] }]);
+    await run([
+      { ref: 'Filters', action: 'setOpen', args: [true] },
+      { ref: 'Min amount', action: 'setValue', args: ['100'] },
+    ]);
     expect(onChange).toHaveBeenLastCalledWith('100');
   });
 

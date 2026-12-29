@@ -13,6 +13,7 @@ const byKind: Record<AgentKind, AnyPrimitive> = {
   accordion: primitives.agentAccordion,
   'alert-dialog': primitives.agentAlertDialog,
   button: primitives.agentButton,
+  calendar: primitives.agentCalendar,
   checkbox: primitives.agentCheckbox,
   combobox: primitives.agentCombobox,
   'context-menu': primitives.agentContextMenu,

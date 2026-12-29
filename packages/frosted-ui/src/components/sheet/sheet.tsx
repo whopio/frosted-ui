@@ -9,8 +9,10 @@ import {
   AgentSlot,
   AgentTrigger,
   mergeRefs,
+  openWithTrigger,
   useAgentEnabled,
   useAgentHandle,
+  type AgentHandle,
 } from '../../helpers/agent/agent-shadow';
 import { agentDrawer } from '../../helpers/agent/kinds';
 import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
@@ -28,7 +30,7 @@ function createSheetElement(): SheetElement {
 // vaul runs `onClose`, `onAnimationEnd` and scales a parent sheet back only for changes base-ui
 // reports to it, and it hands base-ui nothing to change but its trigger and close buttons. So the
 // agent opens a sheet with its trigger and closes it with a hidden close button, as a person would.
-type SheetAgent = { triggers: Set<SheetElement>; close: SheetElement };
+type SheetAgent = { close: SheetElement };
 const SheetAgentContext = React.createContext<SheetAgent | null>(null);
 
 function useSheetAgent({
@@ -36,18 +38,21 @@ function useSheetAgent({
   defaultOpen,
   onOpenChange,
 }: Pick<SheetRootProps, 'open' | 'defaultOpen' | 'onOpenChange'>) {
-  const [sheet] = React.useState<SheetAgent>(() => ({ triggers: new Set(), close: createSheetElement() }));
+  const [sheet] = React.useState<SheetAgent>(() => ({ close: createSheetElement() }));
   const [seen, setSeen] = React.useState(defaultOpen ?? false);
   const current = open ?? seen;
+  const own = React.useRef<AgentHandle | undefined>(undefined);
   const handle = useAgentHandle(agentDrawer, {
     open: current,
     onOpenChange: (next: boolean) => {
       if (next === current) return;
-      const triggers = [...sheet.triggers].map((trigger) => trigger.el);
-      const button = next ? triggers.find((el) => el?.isConnected) : sheet.close.el;
-      button?.click();
+      if (!next) sheet.close.el?.click();
+      else if (own.current) openWithTrigger(agentDrawer, own.current);
     },
   });
+  useIsomorphicLayoutEffect(() => {
+    own.current = handle;
+  }, [handle]);
   const provide = (root: React.ReactElement) => (
     <AgentScopeProvider kind={agentDrawer} handle={handle}>
       <SheetAgentContext.Provider value={sheet}>{root}</SheetAgentContext.Provider>
@@ -104,25 +109,21 @@ interface SheetTriggerProps extends Omit<React.ComponentProps<typeof DrawerPrimi
 }
 const SheetTrigger = (props: SheetTriggerProps) => {
   const sheet = React.useContext(SheetAgentContext);
-  if (!sheet) return <DrawerPrimitive.Trigger {...props} render={props.children} />;
-  return <AgentSheetTrigger {...props} sheet={sheet} />;
+  if (!sheet) {
+    const { children, ...rest } = props;
+    return <DrawerPrimitive.Trigger {...rest} render={children} />;
+  }
+  return <AgentSheetTrigger {...props} />;
 };
 SheetTrigger.displayName = 'SheetTrigger';
 
-function AgentSheetTrigger({ sheet, children, ...props }: SheetTriggerProps & { sheet: SheetAgent }) {
-  const [trigger] = React.useState(createSheetElement);
-  useIsomorphicLayoutEffect(() => {
-    sheet.triggers.add(trigger);
-    return () => {
-      sheet.triggers.delete(trigger);
-    };
-  }, [sheet, trigger]);
+function AgentSheetTrigger({ children, ...props }: SheetTriggerProps) {
   return (
     <AgentTrigger kind={agentDrawer}>
       {(agentRef) => (
         <DrawerPrimitive.Trigger
           {...props}
-          ref={mergeRefs(trigger.ref, mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>))}
+          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
           render={children}
         />
       )}

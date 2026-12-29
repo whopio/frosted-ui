@@ -16,6 +16,7 @@ import {
   AgentPart,
   AgentScopeProvider,
   mergeRefs,
+  useOpenedByAgent,
   type AgentHandle,
 } from '../../helpers/agent/agent-shadow';
 import { agentSelect } from '../../helpers/agent/kinds';
@@ -80,6 +81,7 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     multiple: rootProps.multiple,
     readOnly: rootProps.readOnly,
     disabled: rootProps.disabled,
+    required: rootProps.required,
   });
   type RootProps = SelectPrimitive.Root.Props<Value, Multiple>;
 
@@ -176,8 +178,11 @@ const SelectTrigger = (props: SelectTriggerProps) => {
     return undefined;
   }, [renderValue, placeholder, itemsForLabelLookup, valueLabelFormatter]);
 
+  const shownPlaceholder = !renderValue && typeof placeholder === 'string' ? placeholder : undefined;
+  const agentProps = React.useMemo(() => ({ placeholder: shownPlaceholder }), [shownPlaceholder]);
+
   return (
-    <AgentPart handle={agentHandle} slot="root">
+    <AgentPart handle={agentHandle} slot="root" props={agentProps}>
       {(agentRef) => (
         <SelectPrimitive.Trigger
           data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
@@ -244,9 +249,11 @@ const SelectContent = (props: SelectContentProps) => {
     align = 'start',
     alignOffset,
     collisionPadding = 10,
+    finalFocus,
     ...popupProps
   } = props;
   const { size } = React.useContext(SelectContext);
+  const openedByAgent = useOpenedByAgent(agentSelect);
 
   // Handle deprecated position prop
   const alignItemWithTrigger = alignItemWithTriggerProp ?? (position === 'popper' ? false : true);
@@ -263,7 +270,7 @@ const SelectContent = (props: SelectContentProps) => {
         alignItemWithTrigger={alignItemWithTrigger}
       >
         <Theme
-          render={<SelectPrimitive.Popup />}
+          render={<SelectPrimitive.Popup finalFocus={openedByAgent ? false : finalFocus} />}
           {...popupProps}
           className={classNames(
             { 'fui-PopperContent': !alignItemWithTrigger },

@@ -19,6 +19,7 @@ interface ListboxProps {
   multiple?: boolean;
   readOnly?: boolean;
   disabled?: boolean;
+  required?: boolean;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -52,6 +53,7 @@ function useAgentListbox(kind: AgentKind, props: ListboxProps, { itemIsValue = f
     open: open.current,
     readOnly: props.readOnly,
     disabled: props.disabled,
+    required: props.required,
     onValueChange: (_keys: unknown, details: PickedDetails) => value.onChange?.(details.picked, agentDetails(details)),
     onOpenChange: (next: boolean, details: PickedDetails) => open.onChange?.(next, agentDetails(details)),
   });

@@ -307,12 +307,12 @@ describe('Callout.Action', () => {
 });
 
 describe('Calendar', () => {
-  it('is a date picker whose day the agent reads and sets', async () => {
+  it('is a calendar whose day the agent reads and sets', async () => {
     const onChange = vi.fn();
     render(<Calendar aria-label="Start date" defaultValue={parseDate('2020-02-03')} onChange={onChange} />);
     await settle();
-    // Its month and year selects and arrows only move the view: the agent sets the day.
-    expect(live()).toEqual([expect.objectContaining({ component: 'date-picker', value: '2020-02-03' })]);
+    // Its month and year selects and arrows are the calendar's month actions, as in ui-sdk's calendar.
+    expect(live()).toEqual([expect.objectContaining({ component: 'calendar', value: '2020-02-03', month: '2020-02' })]);
 
     let result = await run([{ ref: live()[0].ref, action: 'setValue', args: ['2020-02-10'] }]);
     expect(result.ok, result.error?.message).toBe(true);
@@ -359,9 +359,7 @@ describe('Calendar', () => {
       />,
     );
     await settle();
-    expect(live()).toEqual([
-      expect.objectContaining({ component: 'date-picker', value: ['2020-02-03', '2020-02-05'] }),
-    ]);
+    expect(live()).toEqual([expect.objectContaining({ component: 'calendar', value: ['2020-02-03', '2020-02-05'] })]);
     const result = await run([{ ref: live()[0].ref, action: 'setValue', args: [['2020-02-10', '2020-02-12']] }]);
     expect(result.ok, result.error?.message).toBe(true);
     expect(onChange).toHaveBeenLastCalledWith({ start: parseDate('2020-02-10'), end: parseDate('2020-02-12') });

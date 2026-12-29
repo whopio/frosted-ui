@@ -191,7 +191,7 @@ describe('single-value groups asked for several values', () => {
       </ToggleGroup>,
     );
     const result = await attempt([{ ref: 'Align', action: 'setValue', args: [['Left', 'Right']] }]);
-    expect({ ok: result.ok, value: find('toggle-group')?.value }).not.toEqual({ ok: true, value: ['right'] });
+    expect({ ok: result.ok, value: byLabel('Align')?.value }).not.toEqual({ ok: true, value: ['right'] });
   });
 });
 
@@ -219,7 +219,7 @@ describe('item labels and values', () => {
         <Toggle>Italic</Toggle>
       </ToggleGroup>,
     );
-    expect(find('toggle-group')?.items?.map((item) => item.label)).toEqual(['Bold', 'Italic']);
+    expect(byLabel('Formatting')?.items?.map((item) => item.label)).toEqual(['Bold', 'Italic']);
     const result = await attempt([{ ref: 'Formatting', action: 'toggle', args: ['Bold'] }]);
     expect(result.ok, result.error?.message).toBe(true);
     expect(screen.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true');

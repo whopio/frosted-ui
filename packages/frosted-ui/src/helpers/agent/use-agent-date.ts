@@ -10,9 +10,10 @@ import {
 } from '@internationalized/date';
 import type { CalendarState, RangeCalendarState } from '@react-stately/calendar';
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 
 import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
-import { AgentAdapterContext, useAgentHandle, useMirror } from './agent-shadow';
+import { AgentAdapterContext, useAgentEnabled, useAgentHandle, useMirror } from './agent-shadow';
 import type { AgentKind } from './kinds';
 
 type Iso = string | [string, string];
@@ -31,6 +32,7 @@ interface AgentDateProps<V> {
   allowsNonContiguousRanges?: boolean;
   isDisabled?: boolean;
   isReadOnly?: boolean;
+  isRequired?: boolean;
 }
 
 const isoOf = (date: DateValue | null | undefined) => (date ? date.toString().slice(0, 10) : undefined);
@@ -53,8 +55,6 @@ type Convert<V> = {
   fromIso: (iso: Iso, current: V | null, props: AgentDateProps<V>) => V;
   // The date a day stands for, to ask the app whether it's available.
   dayOf: (iso: string, current: V | null, props: AgentDateProps<V>) => DateValue;
-  // The date a calendar turns to, to show the value.
-  shown: (value: V) => DateValue;
 };
 
 const single: Convert<DateValue> = {
@@ -62,7 +62,6 @@ const single: Convert<DateValue> = {
   toIso: (value) => isoOf(value) ?? null,
   fromIso: (iso, current, props) => single.dayOf(iso as string, current, props),
   dayOf: (iso, current, props) => dateFrom(iso, current ?? props.placeholderValue, props.granularity),
-  shown: (value) => value,
 };
 
 const range: Convert<DateRange> = {
@@ -73,69 +72,179 @@ const range: Convert<DateRange> = {
     end: dateFrom(iso[1], current?.end ?? props.placeholderValue, props.granularity),
   }),
   dayOf: (iso, current, props) => dateFrom(iso, current?.start ?? props.placeholderValue, props.granularity),
-  shown: (value) => value.start,
 };
 
-type ShowDate = (date: DateValue) => void;
-// Where a calendar shows the dates the agent picks.
-type AgentDateView = { current: ShowDate | undefined };
+// The calendar a person sees: its month, like "2030-03", and how a person turns it. Each turn
+// returns the month shown after, or `false` when there's no month further that way.
+type ShownCalendar = {
+  month: string;
+  turnTo: (month: string) => string | undefined;
+  turn: (direction: 1 | -1) => string | false | undefined;
+};
 
-// A date picker's popup calendar isn't the agent's: the picker hands it what its agent picks.
+type AgentDateView = {
+  // The value the agent last asked a calendar for, as `keyOf` names it.
+  asked: string | undefined;
+  // Undefined while a picker is closed.
+  calendar: ShownCalendar | undefined;
+  listeners: Set<() => void>;
+};
+
+const keyOf = (iso: Iso) => (Array.isArray(iso) ? iso.join('/') : iso);
+const monthOf = (date: DateValue) => date.toString().slice(0, 7);
+const nothing = () => undefined;
+
+// A date picker's popup calendar isn't the agent's: the picker hands it what its agent picks,
+// and shows its month and turns it through the picker.
 const AgentDateViewContext = React.createContext<AgentDateView | null>(null);
 
 function useAgentDateView(): AgentDateView {
-  const own = React.useRef<ShowDate | undefined>(undefined);
+  const [own] = React.useState<AgentDateView>(() => ({
+    asked: undefined,
+    calendar: undefined,
+    listeners: new Set(),
+  }));
   return React.useContext(AgentDateViewContext) ?? own;
 }
 
-// Turns a calendar to a date the agent picks, as a person turns to its month to pick it. This
-// goes through react-aria's focused date, so an app that controls it with `focusedValue` hears
-// it in `onFocusChange` and decides. Focus stays where it was, and a range a person started
-// gives way to the agent's.
+function showCalendar(view: AgentDateView, calendar: ShownCalendar | undefined) {
+  const was = view.calendar?.month;
+  view.calendar = calendar;
+  if (calendar?.month !== was) view.listeners.forEach((listener) => listener());
+}
+
+// Moving react-aria's focused date also marks the calendar focused, which pulls DOM focus to its
+// cell, so this puts that back as it was.
+function focusDate(state: CalendarState | RangeCalendarState, date: DateValue) {
+  state.setFocusedDate(toCalendar(toCalendarDate(date), state.focusedDate.calendar));
+  state.setFocused(state.isFocused);
+}
+
+// Turns a calendar to a date the agent picks, as a person turns to its month to pick it, once
+// the app takes it, now or later. A pick the app refuses or changes leaves the calendar where it
+// is. This goes through react-aria's focused date, so an app that controls it with
+// `focusedValue` hears it in `onFocusChange` and decides. Focus stays where it was, and a range
+// a person started gives way to the agent's.
 function useShowAgentDate(view: AgentDateView, state: CalendarState | RangeCalendarState) {
   const enabled = React.useContext(AgentAdapterContext) !== null;
+  const { value } = state;
+  const start = value && 'start' in value ? value.start : value;
+  const iso = value && 'start' in value ? range.toIso(value) : single.toIso(value);
+  const shown = iso && keyOf(iso);
+  useIsomorphicLayoutEffect(() => {
+    const { asked } = view;
+    if (!enabled || asked === undefined) return;
+    view.asked = undefined;
+    if (asked !== shown || !start) return;
+    if ('anchorDate' in state && state.anchorDate) state.setAnchorDate(null);
+    focusDate(state, start);
+  }, [shown]);
+  // The month buttons and dropdowns turn the calendar through its focused date too, and are
+  // disabled past its first and last months.
   useIsomorphicLayoutEffect(() => {
     if (!enabled) return;
-    const show = (date: DateValue) => {
-      if ('anchorDate' in state && state.anchorDate) state.setAnchorDate(null);
-      state.setFocusedDate(toCalendar(toCalendarDate(date), state.focusedDate.calendar));
-      state.setFocused(state.isFocused);
-    };
-    view.current = show;
-    return () => {
-      if (view.current === show) view.current = undefined;
-    };
+    showCalendar(view, {
+      month: monthOf(state.visibleRange.start),
+      turnTo: (month) => {
+        flushSync(() => focusDate(state, parseDate(`${month}-01`)));
+        return view.calendar?.month;
+      },
+      turn: (direction) => {
+        if (direction < 0 ? state.isPreviousVisibleRangeInvalid() : state.isNextVisibleRangeInvalid()) return false;
+        flushSync(() => (direction < 0 ? state.focusPreviousPage() : state.focusNextPage()));
+        return view.calendar?.month;
+      },
+    });
   });
+  useIsomorphicLayoutEffect(() => {
+    if (enabled) return () => showCalendar(view, undefined);
+  }, [enabled, view]);
+}
+
+interface AgentDatePopup {
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  // How a person opens the popup, which the agent opens it through too.
+  setOpen: (isOpen: boolean) => void;
 }
 
 // A react-aria date component's value, which the agent reads and sets as ISO days, like
-// "2030-03-12", or a range as [start, end]. A calendar passes its `view`, to show the date.
+// "2030-03-12", or a range as [start, end]. A calendar passes its `view`, to show the date and
+// turn its month, and a picker its `popup`. A popup the agent opens is `quiet`: it leaves focus
+// where the person has it, on the way in and out.
 function useAgentDate<V extends DateValue | DateRange>(
   kind: AgentKind,
   props: AgentDateProps<V>,
   mode: typeof single | typeof range,
   view?: AgentDateView,
+  popup?: AgentDatePopup,
 ) {
   const mirror = useMirror<V | null, []>(props.value, props.defaultValue, props.onChange, null);
   const convert = mode as unknown as Convert<V>;
   const { isDateUnavailable } = props;
+  const value = convert.toIso(mirror.current);
+  const enabled = useAgentEnabled();
+  const open = useMirror(popup?.isOpen, popup?.defaultOpen, popup?.onOpenChange, false);
+  const [quiet, setQuiet] = React.useState(false);
+  const agentOpening = React.useRef(false);
+  const onOpenChange =
+    enabled && open.onChange
+      ? (isOpen: boolean) => {
+          if (isOpen) setQuiet(agentOpening.current);
+          open.onChange?.(isOpen);
+        }
+      : open.onChange;
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      if (!enabled || !view) return nothing;
+      view.listeners.add(listener);
+      return () => void view.listeners.delete(listener);
+    },
+    [enabled, view],
+  );
+  const month = React.useSyncExternalStore(subscribe, () => view?.calendar?.month, nothing);
   const handle = useAgentHandle(kind, {
-    value: convert.toIso(mirror.current),
+    month,
+    turnTo: view && ((asked: string) => view.calendar?.turnTo(asked)),
+    turn: view && ((direction: 1 | -1) => view.calendar?.turn(direction)),
+    open: popup && open.current,
+    onOpenChange:
+      popup &&
+      ((isOpen: boolean) => {
+        agentOpening.current = true;
+        try {
+          flushSync(() => popup.setOpen(isOpen));
+        } finally {
+          agentOpening.current = false;
+        }
+      }),
+    value,
     range: convert.range,
     min: isoOf(props.minValue),
     max: isoOf(props.maxValue),
     disabled: !!props.isDisabled,
     readOnly: !!props.isReadOnly,
+    required: !!props.isRequired,
     isDateUnavailable:
       isDateUnavailable && ((iso: string) => isDateUnavailable(convert.dayOf(iso, mirror.current, props))),
     allowsNonContiguousRanges: !!props.allowsNonContiguousRanges,
     onValueChange: (iso: Iso | null) => {
       const next = iso === null ? null : convert.fromIso(iso, mirror.current, props);
-      if (next) view?.current?.(convert.shown(next));
+      if (view) view.asked = iso === null ? undefined : keyOf(iso);
       mirror.onChange?.(next);
     },
   });
-  return { handle, value: mirror.value, defaultValue: mirror.defaultValue, onChange: mirror.onChange };
+  return {
+    handle,
+    value: mirror.value,
+    defaultValue: mirror.defaultValue,
+    onChange: mirror.onChange,
+    isOpen: open.value,
+    defaultOpen: open.defaultValue,
+    onOpenChange,
+    quiet,
+  };
 }
 
 export {

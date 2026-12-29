@@ -52,6 +52,7 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
     min: rootProps.min,
     max: rootProps.max,
     step: typeof rootProps.step === 'number' ? rootProps.step : undefined,
+    required: rootProps.required,
     onValueChange: (next: number | null, details: object) =>
       mirror.onChange?.(next, agentDetails(details) as unknown as NumberFieldRootChangeEventDetails),
     onValueCommit: (next: number | null, details: object) =>

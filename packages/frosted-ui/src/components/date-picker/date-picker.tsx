@@ -37,12 +37,20 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     ...otherProps
   } = props;
   const view = useAgentDateView();
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle, view);
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle, view, {
+    isOpen: otherProps.isOpen,
+    defaultOpen: otherProps.defaultOpen,
+    onOpenChange: otherProps.onOpenChange,
+    setOpen: (isOpen) => state.setOpen(isOpen),
+  });
   const datePickerProps = {
     ...otherProps,
     value: agent.value,
     defaultValue: agent.defaultValue,
     onChange: agent.onChange,
+    isOpen: agent.isOpen,
+    defaultOpen: agent.defaultOpen,
+    onOpenChange: agent.onOpenChange,
   } as DatePickerProps<T>;
 
   const state = useDatePickerState(datePickerProps);
@@ -88,9 +96,14 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
                     <CalendarIcon size={size} />
                   </IconButton>
                 </Popover.Trigger>
-                <Popover.Content variant="translucent" align="center">
+                <Popover.Content
+                  variant="translucent"
+                  align="center"
+                  initialFocus={agent.quiet ? false : undefined}
+                  finalFocus={agent.quiet ? false : undefined}
+                >
                   <AgentDateViewContext.Provider value={view}>
-                    <Calendar {...calendarProps} />
+                    <Calendar {...calendarProps} autoFocus={calendarProps.autoFocus && !agent.quiet} />
                   </AgentDateViewContext.Provider>
                 </Popover.Content>
               </Popover.Root>

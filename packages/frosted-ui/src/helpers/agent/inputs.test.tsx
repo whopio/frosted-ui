@@ -118,8 +118,9 @@ describe('agent bridge: choices', () => {
         </Toggle>
       </ToggleGroup>,
     );
-    expect(live().filter((entry) => entry.component === 'toggle')).toEqual([]);
-    expect(labels('toggle-group')).toEqual(['Bold', 'Italic']);
+    // ui-sdk names a toggle group `toggle`, as a lone toggle, so the group is the one toggle listed.
+    expect(live().map((entry) => [entry.component, entry.label])).toEqual([['toggle', 'Formatting']]);
+    expect(labels('toggle')).toEqual(['Bold', 'Italic']);
 
     await run([{ ref: 'Formatting', action: 'setValue', args: [['Bold', 'Italic']] }]);
     expect(onValueChange).toHaveBeenLastCalledWith(['bold', 'italic'], expect.anything());

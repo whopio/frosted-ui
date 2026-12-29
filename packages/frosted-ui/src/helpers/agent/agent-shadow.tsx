@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 
 import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
 import { agentKey } from './items';
-import type { AgentKind } from './kinds';
+import { agentButton, type AgentKind } from './kinds';
 
 // An opaque ui-sdk primitive handle. Only `frosted-ui/agent` knows its shape.
 type AgentHandle = { readonly agentHandle: true };
@@ -77,9 +78,68 @@ function mergeRefs<T>(agentRef: AgentRef | undefined, ref: MaybeRef<T>): MaybeRe
 
 const useNoHandle = (): AgentHandle | undefined => undefined;
 
+type OpenOptions = { open?: boolean; onOpenChange?: (...args: never[]) => unknown };
+
 function useAgentHandle(kind: AgentKind, options: object): AgentHandle | undefined {
-  const useHandle = useAgentAdapter()?.useHandle ?? useNoHandle;
-  return useHandle(kind, options);
+  const adapter = useAgentAdapter();
+  const useHandle = adapter?.useHandle ?? useNoHandle;
+  const { open, onOpenChange } = options as OpenOptions;
+  const opening = React.useRef(false);
+  const handle = useHandle(
+    kind,
+    adapter && onOpenChange
+      ? {
+          ...options,
+          onOpenChange: (...args: never[]) => {
+            opening.current = true;
+            try {
+              return onOpenChange(...args);
+            } finally {
+              opening.current = false;
+            }
+          },
+        }
+      : options,
+  );
+  const [wasOpen, setWasOpen] = React.useState(open);
+  const [byAgent, setByAgent] = React.useState(false);
+  if (handle && open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setByAgent(opening.current);
+  }
+  useIsomorphicLayoutEffect(() => {
+    if (!handle) return;
+    const store = openedStoreOf(handle);
+    store.byAgent = byAgent;
+    store.listeners.forEach((listener) => listener());
+  }, [handle, byAgent]);
+  return handle;
+}
+
+// Whether the agent opened each handle's popup, rather than a person or the app.
+const openedByAgent = new WeakMap<AgentHandle, { byAgent: boolean; listeners: Set<() => void> }>();
+
+function openedStoreOf(handle: AgentHandle) {
+  let store = openedByAgent.get(handle);
+  if (!store) openedByAgent.set(handle, (store = { byAgent: false, listeners: new Set() }));
+  return store;
+}
+
+// A list the agent opens, often only to read its options, leaves focus where the person has it
+// when it closes, as the date pickers' popups do.
+function useOpenedByAgent(kind: AgentKind) {
+  const handle = useAgentScope(kind);
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      if (!handle) return noop;
+      const { listeners } = openedStoreOf(handle);
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    [handle],
+  );
+  const read = () => (handle ? openedStoreOf(handle).byAgent : false);
+  return React.useSyncExternalStore(subscribe, read, () => false);
 }
 
 function HiddenFromAgent({ children }: { children: React.ReactNode }) {
@@ -282,11 +342,13 @@ const noop = () => undefined;
 
 type CancelableDetails = { cancel?: () => void; canceled?: boolean };
 
+const madeByAgent = new WeakSet<object>();
+
 // A change the agent makes reaches the app's handler shaped like base-ui's own details, so the
 // handler can read and cancel it the same way. Canceling it cancels it for ui-sdk too.
 function agentDetails(details: CancelableDetails | undefined) {
   let canceled = false;
-  return {
+  const made = {
     reason: 'none' as const,
     event: new Event('agent'),
     trigger: undefined,
@@ -301,6 +363,8 @@ function agentDetails(details: CancelableDetails | undefined) {
     isPropagationAllowed: false,
     source: 'agent' as const,
   };
+  madeByAgent.add(made);
+  return made;
 }
 
 const isCanceled = (details: unknown) =>
@@ -310,7 +374,9 @@ const isCanceled = (details: unknown) =>
 
 // For values the agent sets itself, like a select's or a popup's open state: with an agent,
 // the component keeps its value here too, so the agent's change reaches base-ui as a controlled
-// prop. Without one, the props pass through as they came.
+// prop. Without one, the props pass through as they came. The agent's change renders before its
+// call returns, as a person's click does before the next frame: a list the agent opens only to
+// read its options closes again before it paints, and before base-ui moves focus or scrolls to it.
 function useMirror<V, A extends unknown[]>(
   valueProp: V | undefined,
   defaultValue: V | undefined,
@@ -324,9 +390,14 @@ function useMirror<V, A extends unknown[]>(
     return { value: valueProp, defaultValue, onChange, current: initial };
   }
   const current = valueProp !== undefined ? valueProp : uncontrolled;
-  const handleChange = (next: V, ...rest: A) => {
+  const apply = (next: V, rest: A) => {
     onChange?.(next, ...rest);
     if (valueProp === undefined && !isCanceled(rest[0])) setUncontrolled(next);
+  };
+  const handleChange = (next: V, ...rest: A) => {
+    const details = rest[0];
+    if (details && typeof details === 'object' && madeByAgent.has(details)) flushSync(() => apply(next, rest));
+    else apply(next, rest);
   };
   return { value: current as V | undefined, defaultValue: undefined, onChange: handleChange, current };
 }
@@ -340,15 +411,133 @@ interface AgentOpenProps<A extends unknown[]> {
 }
 
 // A popup's open state. Render its parts inside `AgentScopeProvider` with the returned handle.
+// The agent opens it with its trigger, as a person does, so base-ui knows the trigger: it hands
+// the content the trigger's payload and returns focus to it on close.
 function useAgentOpen<A extends unknown[]>(primitive: AgentKind, props: AgentOpenProps<A>) {
   const mirror = useMirror(props.open, props.defaultOpen, props.onOpenChange, false);
+  const own = React.useRef<AgentHandle | undefined>(undefined);
   const handle = useAgentHandle(primitive, {
     open: mirror.current,
-    onOpenChange: (next: boolean, details: CancelableDetails) =>
-      mirror.onChange?.(next, ...([agentDetails(details)] as unknown as A)),
+    onOpenChange: (next: boolean, details: CancelableDetails) => {
+      if (next && own.current && openWithTrigger(primitive, own.current)) return;
+      mirror.onChange?.(next, ...([agentDetails(details)] as unknown as A));
+    },
   });
+  useIsomorphicLayoutEffect(() => {
+    own.current = handle;
+  }, [handle]);
   useShareAgentHandle(props.handle, handle);
   return { open: mirror.value, defaultOpen: mirror.defaultValue, onOpenChange: mirror.onChange, handle };
+}
+
+type TriggerEntry = {
+  el: HTMLElement | null;
+  area: boolean;
+  detached: boolean;
+  // Binds the trigger as a button of its own, when it needs one.
+  button: Binding;
+  ref: React.RefCallback<HTMLElement>;
+};
+type Triggers = { entries: Set<TriggerEntry>; listeners: Set<() => void> };
+
+// The triggers bound to each popup, by the popup's handle.
+const triggersByHandle = new WeakMap<AgentHandle, Triggers>();
+
+function triggersOf(handle: AgentHandle) {
+  let triggers = triggersByHandle.get(handle);
+  if (!triggers) triggersByHandle.set(handle, (triggers = { entries: new Set(), listeners: new Set() }));
+  return triggers;
+}
+
+function createTriggerEntry(area: boolean, detached: boolean): TriggerEntry {
+  const button = createBinding();
+  const entry: TriggerEntry = {
+    el: null,
+    area,
+    detached,
+    button,
+    ref: (el) => {
+      entry.el = el;
+      button.ref(el);
+    },
+  };
+  return entry;
+}
+
+const collapse = (text: string | null | undefined) => text?.replace(/\s+/g, ' ').trim() ?? '';
+const labelOf = (el: Element) => collapse(el.getAttribute('aria-label')) || collapse(el.textContent);
+
+// The texts of the row a trigger sits in, without the trigger's own.
+function rowTextsOf(el: Element) {
+  const row = el.closest('tr, li, [role="row"], [role="listitem"]');
+  if (!row) return [];
+  const texts: string[] = [];
+  const walker = row.ownerDocument.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = collapse(node.textContent);
+    if (text && !el.contains(node)) texts.push(text);
+  }
+  return texts;
+}
+
+// Several triggers may open one popup, each with its own payload, so the agent has to say which.
+function whichTrigger(kind: AgentKind, triggers: HTMLElement[]) {
+  const labels = triggers.map(labelOf);
+  const named = triggers.map((el, at) => {
+    const row = rowTextsOf(el).join(' ').slice(0, 60);
+    return row ? `"${labels[at]}" (${row})` : `"${labels[at]}"`;
+  });
+  const [row] = rowTextsOf(triggers[0]);
+  const ref = new Set(labels).size < labels.length && row ? row : kind;
+  const example = JSON.stringify({ ref, action: 'press', args: [labels[0]] });
+  return new Error(
+    `${kind} opens from ${triggers.length} buttons, so it can't tell which one to open from: ${named.join(', ')}. Press the one you mean, like ${example}.`,
+  );
+}
+
+// Opens the popup with its trigger, and refuses when it has several. A context menu's area
+// doesn't open on a click, and a popup without a trigger opens as the app's own code opens it.
+function openWithTrigger(kind: AgentKind, handle: AgentHandle) {
+  const triggers = [...triggersOf(handle).entries].flatMap(({ el, area }) => (el?.isConnected && !area ? [el] : []));
+  if (triggers.length > 1) throw whichTrigger(kind, triggers);
+  triggers[0]?.click();
+  return triggers.length > 0;
+}
+
+function useTriggerEntry(handle: AgentHandle | undefined, entry: TriggerEntry) {
+  useIsomorphicLayoutEffect(() => {
+    if (!handle) return;
+    const { entries, listeners } = triggersOf(handle);
+    entries.add(entry);
+    listeners.forEach((listener) => listener());
+    return () => {
+      entries.delete(entry);
+      listeners.forEach((listener) => listener());
+    };
+  }, [handle, entry]);
+}
+
+// Triggers outside the popup's root, like one per table row, are each a button of their own once
+// there are several, so the agent finds each by its label or its row and presses it, as a person
+// does. The popup still lists them all as its buttons.
+function useOwnButton(handle: AgentHandle | undefined, entry: TriggerEntry) {
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      if (!handle) return noop;
+      const { listeners } = triggersOf(handle);
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    [handle],
+  );
+  const read = () =>
+    !!handle && entry.detached && [...triggersOf(handle).entries].filter((one) => one.detached).length > 1;
+  return React.useSyncExternalStore(subscribe, read, () => false);
+}
+
+function TriggerButton({ adapter, binding }: { adapter: AgentAdapter; binding: Binding }) {
+  const handle = adapter.useHandle(agentButton, noProps);
+  return <PartBinding adapter={adapter} handle={handle} slot="root" props={noProps} binding={binding} />;
 }
 
 interface AgentTriggerProps {
@@ -361,19 +550,33 @@ interface AgentTriggerProps {
 }
 
 function AgentTrigger(props: AgentTriggerProps) {
-  return React.useContext(AgentAdapterContext) ? <BoundAgentTrigger {...props} /> : props.children(undefined);
+  const adapter = React.useContext(AgentAdapterContext);
+  return adapter ? <BoundAgentTrigger {...props} adapter={adapter} /> : props.children(undefined);
 }
 
 // A popup may have several triggers, so each is a part of its own.
-function BoundAgentTrigger({ kind, handle, area, children }: AgentTriggerProps) {
+function BoundAgentTrigger({
+  adapter,
+  kind,
+  handle: key,
+  area = false,
+  children,
+}: AgentTriggerProps & { adapter: AgentAdapter }) {
   const scoped = useAgentScope(kind);
-  const shared = useSharedAgentHandle(handle);
+  const shared = useSharedAgentHandle(key);
+  const handle = key ? shared : scoped;
   const id = React.useId();
   const props = React.useMemo(() => ({ id }), [id]);
+  const [entry] = React.useState(() => createTriggerEntry(area, !!key));
+  useTriggerEntry(handle, entry);
+  const ownButton = useOwnButton(handle, entry);
   return (
-    <AgentPart handle={handle ? shared : scoped} slot="trigger" props={props} area={area}>
-      {children}
-    </AgentPart>
+    <>
+      {ownButton && <TriggerButton adapter={adapter} binding={entry.button} />}
+      <AgentPart handle={handle} slot="trigger" props={props} area={area}>
+        {(agentRef) => children(mergeRefs(agentRef, entry.ref) as AgentRef)}
+      </AgentPart>
+    </>
   );
 }
 
@@ -431,10 +634,12 @@ export {
   AgentTrigger,
   HiddenFromAgent,
   mergeRefs,
+  openWithTrigger,
   useAgentEnabled,
   useAgentHandle,
   useAgentOpen,
   useAgentScope,
   useMirror,
+  useOpenedByAgent,
 };
 export type { AgentAdapter, AgentHandle, AgentRef, AgentRender };

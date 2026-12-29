@@ -32,7 +32,7 @@ import React, { useRef } from 'react';
 
 import { Select } from '../';
 import { AgentScopeProvider, AgentSlot, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentDatePicker } from '../../helpers/agent/kinds';
+import { agentCalendar } from '../../helpers/agent/kinds';
 import {
   agentDateRange,
   agentDateSingle,
@@ -57,7 +57,7 @@ type CalendarProps = Omit<CalendarStateOptions, 'locale' | 'createCalendar'> & {
 function Calendar({ className, ...otherProps }: CalendarProps) {
   const { locale } = useLocale();
   const view = useAgentDateView();
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle, view);
+  const agent = useAgentDate(agentCalendar, otherProps as never, agentDateSingle, view);
   const props = {
     ...otherProps,
     value: agent.value,
@@ -91,8 +91,8 @@ function Calendar({ className, ...otherProps }: CalendarProps) {
   } = useCalendar(props, state);
 
   return (
-    <AgentScopeProvider kind={agentDatePicker} handle={agent.handle}>
-      <AgentSlot kind={agentDatePicker} slot="root">
+    <AgentScopeProvider kind={agentCalendar} handle={agent.handle}>
+      <AgentSlot kind={agentCalendar} slot="root">
         {(agentRef) => (
           <div {...calendarProps} ref={agentRef} className={classNames('fui-CalendarRoot', className)}>
             <HiddenFromAgent>
@@ -142,7 +142,7 @@ type RangeCalendarProps = Omit<RangeCalendarStateOptions, 'locale' | 'createCale
 function RangeCalendar({ className, ...otherProps }: RangeCalendarProps) {
   const { locale } = useLocale();
   const view = useAgentDateView();
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateRange, view);
+  const agent = useAgentDate(agentCalendar, otherProps as never, agentDateRange, view);
   const props = {
     ...otherProps,
     value: agent.value,
@@ -179,8 +179,8 @@ function RangeCalendar({ className, ...otherProps }: RangeCalendarProps) {
   } = useRangeCalendar(props, state, ref);
 
   return (
-    <AgentScopeProvider kind={agentDatePicker} handle={agent.handle}>
-      <AgentSlot kind={agentDatePicker} slot="root">
+    <AgentScopeProvider kind={agentCalendar} handle={agent.handle}>
+      <AgentSlot kind={agentCalendar} slot="root">
         {(agentRef) => (
           <div
             {...calendarProps}
