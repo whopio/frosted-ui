@@ -10,7 +10,7 @@ import { alertDialogContentPropDefs } from './alert-dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
 import type { TextProps } from '../text';
-import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
 import { agentAlertDialog } from '../../helpers/agent/kinds';
 
 // Handle type - extracts the return type of createHandle with a generic
@@ -25,20 +25,19 @@ interface AlertDialogRootProps<T = unknown> extends AlertDialogRootOwnProps {
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: AlertDialogHandle<T>;
 }
-const AlertDialogAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
 
 function AlertDialogRoot<T = unknown>(props: AlertDialogRootProps<T>) {
   const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentAlertDialog, { open: openProp, defaultOpen, onOpenChange });
+  const agent = useAgentOpen(agentAlertDialog, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
   return (
-    <AlertDialogAgentContext.Provider value={props.handle ? undefined : agent.handle}>
+    <AgentScopeProvider kind={agentAlertDialog} handle={agent.handle}>
       <AlertDialogPrimitive.Root
         {...(rootProps as React.ComponentProps<typeof AlertDialogPrimitive.Root>)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
       />
-    </AlertDialogAgentContext.Provider>
+    </AgentScopeProvider>
   );
 }
 AlertDialogRoot.displayName = 'AlertDialogRoot';
@@ -54,9 +53,8 @@ interface AlertDialogTriggerProps<T = unknown> extends Omit<
 }
 
 function AlertDialogTrigger<T = unknown>({ children, ...props }: AlertDialogTriggerProps<T>) {
-  const agentHandle = React.useContext(AlertDialogAgentContext);
   return (
-    <AgentPart handle={props.handle ? undefined : agentHandle} slot="trigger">
+    <AgentTrigger kind={agentAlertDialog} handle={props.handle}>
       {(agentRef) => (
         <AlertDialogPrimitive.Trigger
           {...(props as React.ComponentProps<typeof AlertDialogPrimitive.Trigger>)}
@@ -64,7 +62,7 @@ function AlertDialogTrigger<T = unknown>({ children, ...props }: AlertDialogTrig
           render={children as React.ReactElement}
         />
       )}
-    </AgentPart>
+    </AgentTrigger>
   );
 }
 AlertDialogTrigger.displayName = 'AlertDialogTrigger';
@@ -105,16 +103,15 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
     event.stopPropagation();
   }, []);
-  const agentHandle = React.useContext(AlertDialogAgentContext);
   const contextValue = React.useMemo(() => ({ size }), [size]);
 
   return (
     <AlertDialogPrimitive.Portal container={container} keepMounted={keepMounted}>
       <AlertDialogPrimitive.Backdrop className="fui-DialogBackdrop fui-AlertDialogBackdrop" />
-      <AgentPart handle={agentHandle} slot="content">
+      <AgentSlot kind={agentAlertDialog} slot="content">
         {(agentRef) => (
           <AlertDialogPrimitive.Viewport
-            ref={agentRef as React.Ref<HTMLDivElement>}
+            ref={agentRef}
             className="fui-DialogOverlay fui-AlertDialogOverlay"
             onKeyDown={handleKeyDown}
           >
@@ -127,7 +124,7 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
             </Theme>
           </AlertDialogPrimitive.Viewport>
         )}
-      </AgentPart>
+      </AgentSlot>
     </AlertDialogPrimitive.Portal>
   );
 };
@@ -152,11 +149,21 @@ const AlertDialogTitle = ({ size: sizeProp, className, ...props }: AlertDialogTi
   }
 
   return (
-    <AlertDialogPrimitive.Title
-      render={
-        <Heading size={sizeProp || size} trim="start" className={classNames('fui-DialogTitle', className)} {...props} />
-      }
-    />
+    <AgentSlot kind={agentAlertDialog} slot="title">
+      {(agentRef) => (
+        <AlertDialogPrimitive.Title
+          ref={agentRef}
+          render={
+            <Heading
+              size={sizeProp || size}
+              trim="start"
+              className={classNames('fui-DialogTitle', className)}
+              {...props}
+            />
+          }
+        />
+      )}
+    </AgentSlot>
   );
 };
 AlertDialogTitle.displayName = 'AlertDialogTitle';
@@ -180,16 +187,21 @@ const AlertDialogDescription = ({ size: sizeProp, className, ...props }: AlertDi
   }
 
   return (
-    <AlertDialogPrimitive.Description
-      render={
-        <Text
-          render={<p />}
-          size={sizeProp || size}
-          className={classNames('fui-DialogDescription', className)}
-          {...props}
+    <AgentSlot kind={agentAlertDialog} slot="description">
+      {(agentRef) => (
+        <AlertDialogPrimitive.Description
+          ref={agentRef}
+          render={
+            <Text
+              render={<p />}
+              size={sizeProp || size}
+              className={classNames('fui-DialogDescription', className)}
+              {...props}
+            />
+          }
         />
-      }
-    />
+      )}
+    </AgentSlot>
   );
 };
 AlertDialogDescription.displayName = 'AlertDialogDescription';

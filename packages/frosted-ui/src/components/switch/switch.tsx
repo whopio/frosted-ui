@@ -4,7 +4,7 @@ import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
 import classNames from 'classnames';
 import * as React from 'react';
 
-import { AgentPart, mergeRefs, useAgentChecked } from '../../helpers/agent/agent-shadow';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentSwitch } from '../../helpers/agent/kinds';
 import { switchPropDefs } from './switch.props';
 
@@ -25,26 +25,19 @@ const Switch = (props: SwitchProps) => {
     size = switchPropDefs.size.default,
     color = switchPropDefs.color.default,
     highContrast = switchPropDefs.highContrast.default,
-    checked: checkedProp,
-    defaultChecked,
-    onCheckedChange,
     ...switchProps
   } = props;
-  const agent = useAgentChecked(agentSwitch, { checked: checkedProp, defaultChecked, onCheckedChange });
   return (
     <span
       className={classNames('fui-SwitchRoot', className, `fui-r-size-${size}`, { 'fui-high-contrast': highContrast })}
       style={style}
     >
-      <AgentPart handle={agent.handle} slot="root">
+      <AgentShadow primitive={agentSwitch}>
         {(agentRef) => (
           <SwitchPrimitive.Root
             data-accent-color={color}
             {...switchProps}
             ref={mergeRefs(agentRef, switchProps.ref)}
-            checked={agent.checked}
-            defaultChecked={agent.defaultChecked}
-            onCheckedChange={agent.onCheckedChange}
             className={classNames('fui-reset', 'fui-SwitchButton', {
               'fui-high-contrast': highContrast,
             })}
@@ -56,7 +49,7 @@ const Switch = (props: SwitchProps) => {
             />
           </SwitchPrimitive.Root>
         )}
-      </AgentPart>
+      </AgentShadow>
     </span>
   );
 };

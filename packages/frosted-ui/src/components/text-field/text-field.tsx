@@ -101,7 +101,7 @@ const TextFieldInput = React.forwardRef<TextFieldInputElement, TextFieldInputPro
     ...inputProps
   } = props;
   const input = (
-    <AgentShadow primitive={agentInput} options={{}}>
+    <AgentShadow primitive={agentInput}>
       {(agentRef) => (
         <Input
           data-accent-color={color}

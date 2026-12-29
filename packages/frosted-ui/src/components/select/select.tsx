@@ -11,9 +11,15 @@ import { useButtonGroupContext } from '../button-group/button-group-context';
 import { selectContentPropDefs, selectRootPropDefs, selectTriggerPropDefs } from './select.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
-import { agentKeyOf, toAgentItems } from '../../helpers/agent/items';
+import {
+  AgentItem,
+  AgentPart,
+  AgentScopeProvider,
+  mergeRefs,
+  type AgentHandle,
+} from '../../helpers/agent/agent-shadow';
 import { agentSelect } from '../../helpers/agent/kinds';
+import { useAgentListbox } from '../../helpers/agent/use-agent-listbox';
 
 type SelectRootOwnProps = GetPropDefTypes<typeof selectRootPropDefs>;
 
@@ -24,7 +30,7 @@ interface SelectContextValue extends SelectRootOwnProps {
   itemsForLabelLookup?: SelectPrimitive.Root.Props<unknown>['items'];
   // Store itemToStringLabel for label lookup when items is not provided
   valueLabelFormatter?: (value: unknown) => string;
-  agentHandle?: ReturnType<typeof useAgentHandle>;
+  agentHandle?: AgentHandle;
 }
 const SelectContext = React.createContext<SelectContextValue>({});
 
@@ -56,51 +62,52 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     value: valueProp,
     defaultValue,
     onValueChange,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
     ...rootProps
   } = props;
 
-  const mirror = useMirror<unknown, SelectRootChangeEventDetails>(
-    valueProp,
+  const agent = useAgentListbox(agentSelect, {
+    value: valueProp,
     defaultValue,
-    onValueChange as ((value: unknown, details: SelectRootChangeEventDetails) => void) | undefined,
-    null,
-  );
-
-  const agentItems = React.useMemo(
-    () => toAgentItems(items, itemToStringLabel as ((value: unknown) => string) | undefined),
-    [items, itemToStringLabel],
-  );
-  const agentHandle = useAgentHandle(agentSelect, {
-    value: props.multiple ? null : agentKeyOf(mirror.current, agentItems),
-    items: agentItems.map(({ value, label }) => ({ value, label })),
-    onValueChange: (key: string | null, details: unknown) => {
-      const item = agentItems.find((entry) => entry.value === key);
-      mirror.onChange?.(item ? item.raw : null, details as SelectRootChangeEventDetails);
-    },
+    onValueChange,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    items,
+    itemToStringLabel,
+    multiple: rootProps.multiple,
   });
+  type RootProps = SelectPrimitive.Root.Props<Value, Multiple>;
 
   return (
     <SelectPrimitive.Root
       items={items}
       itemToStringLabel={itemToStringLabel}
-      {...(rootProps as SelectPrimitive.Root.Props<Value, Multiple>)}
-      value={mirror.value as SelectPrimitive.Root.Props<Value, Multiple>['value']}
-      defaultValue={mirror.defaultValue as SelectPrimitive.Root.Props<Value, Multiple>['defaultValue']}
-      onValueChange={mirror.onChange as SelectPrimitive.Root.Props<Value, Multiple>['onValueChange']}
+      {...(rootProps as RootProps)}
+      value={agent.value as RootProps['value']}
+      defaultValue={agent.defaultValue as RootProps['defaultValue']}
+      onValueChange={agent.onValueChange as RootProps['onValueChange']}
+      open={agent.open}
+      defaultOpen={agent.defaultOpen}
+      onOpenChange={agent.onOpenChange}
     >
-      <SelectContext.Provider
-        value={React.useMemo(
-          () => ({
-            size,
-            itemsForLabelLookup: items,
-            valueLabelFormatter: itemToStringLabel as ((value: unknown) => string) | undefined,
-            agentHandle: props.multiple ? undefined : agentHandle,
-          }),
-          [size, items, itemToStringLabel, agentHandle, props.multiple],
-        )}
-      >
-        {children}
-      </SelectContext.Provider>
+      <AgentScopeProvider kind={agentSelect} handle={agent.handle}>
+        <SelectContext.Provider
+          value={React.useMemo(
+            () => ({
+              size,
+              itemsForLabelLookup: items,
+              valueLabelFormatter: itemToStringLabel as ((value: unknown) => string) | undefined,
+              agentHandle: agent.handle,
+            }),
+            [size, items, itemToStringLabel, agent.handle],
+          )}
+        >
+          {children}
+        </SelectContext.Provider>
+      </AgentScopeProvider>
     </SelectPrimitive.Root>
   );
 }
@@ -294,12 +301,20 @@ interface SelectItemProps extends Omit<React.ComponentProps<typeof SelectPrimiti
 const SelectItem = (props: SelectItemProps) => {
   const { className, children, ...itemProps } = props;
   return (
-    <SelectPrimitive.Item {...itemProps} className={classNames('fui-SelectItem', className)}>
-      <SelectPrimitive.ItemIndicator className="fui-SelectItemIndicator">
-        <ThickCheckIcon className="fui-SelectItemIndicatorIcon" />
-      </SelectPrimitive.ItemIndicator>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-    </SelectPrimitive.Item>
+    <AgentItem group={agentSelect} value={itemProps.value} disabled={itemProps.disabled}>
+      {(agentRef) => (
+        <SelectPrimitive.Item
+          {...itemProps}
+          ref={mergeRefs(agentRef, itemProps.ref)}
+          className={classNames('fui-SelectItem', className)}
+        >
+          <SelectPrimitive.ItemIndicator className="fui-SelectItemIndicator">
+            <ThickCheckIcon className="fui-SelectItemIndicatorIcon" />
+          </SelectPrimitive.ItemIndicator>
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        </SelectPrimitive.Item>
+      )}
+    </AgentItem>
   );
 };
 SelectItem.displayName = 'SelectItem';

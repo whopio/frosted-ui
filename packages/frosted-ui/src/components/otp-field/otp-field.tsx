@@ -19,12 +19,12 @@ type OTPFieldRootProps = OTPFieldRootOwnProps & OTPFieldContextValue;
 
 const OTPFieldRoot = ({ containerClassName, color = otpFieldPropDefs.color.default, ...props }: OTPFieldRootProps) => (
   <OTPFieldContext.Provider value={{ color }}>
-    <AgentShadow primitive={agentInput} options={{}}>
+    <AgentShadow primitive={agentInput}>
       {(agentRef) => (
         <OTPInput
           containerClassName={classNames('fui-OTPFieldRoot', containerClassName)}
           {...props}
-          ref={mergeRefs(agentRef as React.Ref<HTMLInputElement>, props.ref)}
+          ref={mergeRefs(agentRef, props.ref)}
         />
       )}
     </AgentShadow>

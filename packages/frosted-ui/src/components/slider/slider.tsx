@@ -7,7 +7,7 @@ import * as React from 'react';
 import { sliderPropDefs } from './slider.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
+import { agentDetails, AgentPart, mergeRefs, useAgentHandle, useMirror } from '../../helpers/agent/agent-shadow';
 import { agentSlider } from '../../helpers/agent/kinds';
 
 type SliderOwnProps = GetPropDefTypes<typeof sliderPropDefs>;
@@ -18,9 +18,8 @@ type SliderProps = Omit<PropsWithoutColor<typeof SliderPrimitive.Root>, 'childre
     inputRef?: React.Ref<HTMLInputElement>;
   };
 type SliderValue = number | readonly number[];
-type SliderChangeDetails = Parameters<
-  NonNullable<React.ComponentProps<typeof SliderPrimitive.Root>['onValueChange']>
->[1];
+type SliderChangeDetails = SliderPrimitive.Root.ChangeEventDetails;
+type SliderCommitDetails = SliderPrimitive.Root.CommitEventDetails;
 
 const Slider = (props: SliderProps) => {
   const {
@@ -37,7 +36,7 @@ const Slider = (props: SliderProps) => {
     ...sliderProps
   } = props;
 
-  const mirror = useMirror<SliderValue, SliderChangeDetails>(
+  const mirror = useMirror(
     valueProp,
     defaultValue,
     onValueChange as ((value: SliderValue, details: SliderChangeDetails) => void) | undefined,
@@ -48,7 +47,11 @@ const Slider = (props: SliderProps) => {
     min: sliderProps.min,
     max: sliderProps.max,
     step: sliderProps.step,
-    onValueChange: (next: SliderValue, details: unknown) => mirror.onChange?.(next, details as SliderChangeDetails),
+    disabled: sliderProps.disabled,
+    onValueChange: (next: SliderValue, details: object) =>
+      mirror.onChange?.(next, agentDetails(details) as unknown as SliderChangeDetails),
+    onValueCommit: (next: SliderValue, details: object) =>
+      sliderProps.onValueCommitted?.(next as number, agentDetails(details) as unknown as SliderCommitDetails),
   });
 
   // Normalize value to array for thumb rendering
@@ -60,7 +63,7 @@ const Slider = (props: SliderProps) => {
         <SliderPrimitive.Root
           data-accent-color={color}
           {...sliderProps}
-          ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, sliderProps.ref)}
+          ref={mergeRefs(agentRef, sliderProps.ref)}
           value={mirror.value}
           defaultValue={mirror.defaultValue}
           onValueChange={mirror.onChange}

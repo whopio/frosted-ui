@@ -8,19 +8,13 @@ import * as React from 'react';
 import { radioButtonGroupPropDefs } from './radio-button-group.props';
 
 import { type GetPropDefTypes } from '../../helpers';
-import {
-  AgentPart,
-  mergeRefs,
-  useAgentChoice,
-  useRegisterAgentItem,
-  type RegisterItem,
-} from '../../helpers/agent/agent-shadow';
+import { AgentItem, AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentRadio } from '../../helpers/agent/kinds';
 import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 
 type RadioButtonGroupOwnProps = GetPropDefTypes<typeof radioButtonGroupPropDefs>;
 
-type RadioButtonGroupContextValue = RadioButtonGroupOwnProps & { registerAgentItem?: RegisterItem };
+type RadioButtonGroupContextValue = RadioButtonGroupOwnProps;
 const RadioButtonGroupContext = React.createContext<RadioButtonGroupContextValue>({});
 
 interface RadioButtonGroupRootProps<Value = unknown>
@@ -35,43 +29,22 @@ function RadioButtonGroupRoot<Value = unknown>(props: RadioButtonGroupRootProps<
     color = radioButtonGroupPropDefs.color.default,
     highContrast = radioButtonGroupPropDefs.highContrast.default,
     children,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
     ...rootProps
   } = props;
-  const agent = useAgentChoice<Value | null, RadioButtonGroupPrimitive.ChangeEventDetails>(
-    agentRadio,
-    {
-      value: valueProp,
-      defaultValue,
-      onValueChange: onValueChange as (
-        value: Value | null,
-        details: RadioButtonGroupPrimitive.ChangeEventDetails,
-      ) => void,
-    },
-    null,
-  );
-  const contextValue = React.useMemo(
-    () => ({ color, highContrast, registerAgentItem: agent.register }),
-    [color, highContrast, agent.register],
-  );
+  const contextValue = React.useMemo(() => ({ color, highContrast }), [color, highContrast]);
   return (
-    <AgentPart handle={agent.handle} slot="root">
+    <AgentShadow primitive={agentRadio}>
       {(agentRef) => (
         <RadioButtonGroupPrimitive
           data-accent-color={color}
           {...(rootProps as RadioButtonGroupPrimitive.Props<Value>)}
-          ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
-          value={agent.value as Value}
-          defaultValue={agent.defaultValue as Value}
-          onValueChange={agent.onValueChange as RadioButtonGroupPrimitive.Props<Value>['onValueChange']}
+          ref={mergeRefs(agentRef, rootProps.ref)}
           className={classNames('fui-RadioButtonGroupRoot', className, { 'fui-high-contrast': highContrast })}
         >
           <RadioButtonGroupContext.Provider value={contextValue}>{children}</RadioButtonGroupContext.Provider>
         </RadioButtonGroupPrimitive>
       )}
-    </AgentPart>
+    </AgentShadow>
   );
 }
 RadioButtonGroupRoot.displayName = 'RadioButtonGroupRoot';
@@ -86,18 +59,20 @@ interface RadioButtonGroupItemProps extends Omit<
 
 const RadioButtonGroupItem = (props: RadioButtonGroupItemProps) => {
   const { children, className, style, ...itemProps } = props;
-  const { registerAgentItem } = React.useContext(RadioButtonGroupContext);
-  const itemRef = useRegisterAgentItem(registerAgentItem, itemProps.value, children);
 
   const updatedChildren = addOverlayToChildren(children);
   return (
-    <RadioPrimitive.Root
-      style={style}
-      {...itemProps}
-      ref={mergeRefs(itemRef, itemProps.ref)}
-      className={classNames('fui-reset', 'fui-RadioButtonGroupButton', 'fui-RadioButtonGroupItem', className)}
-      render={updatedChildren as React.ReactElement}
-    />
+    <AgentItem group={agentRadio} value={itemProps.value} disabled={itemProps.disabled}>
+      {(agentRef) => (
+        <RadioPrimitive.Root
+          style={style}
+          {...itemProps}
+          ref={mergeRefs(agentRef, itemProps.ref)}
+          className={classNames('fui-reset', 'fui-RadioButtonGroupButton', 'fui-RadioButtonGroupItem', className)}
+          render={updatedChildren as React.ReactElement}
+        />
+      )}
+    </AgentItem>
   );
 };
 RadioButtonGroupItem.displayName = 'RadioButtonGroupItem';

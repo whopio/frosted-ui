@@ -7,7 +7,7 @@ import { Theme } from '../../theme';
 import { popoverContentPropDefs } from './popover.props';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
 import { agentPopover } from '../../helpers/agent/kinds';
 
 // Handle type - extracts the return type of createHandle with a generic
@@ -22,20 +22,19 @@ interface PopoverRootProps<T = unknown> extends PopoverRootOwnProps {
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: PopoverHandle<T>;
 }
-const PopoverAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
 
 function PopoverRoot<T = unknown>(props: PopoverRootProps<T>) {
   const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentPopover, { open: openProp, defaultOpen, onOpenChange });
+  const agent = useAgentOpen(agentPopover, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
   return (
-    <PopoverAgentContext.Provider value={props.handle ? undefined : agent.handle}>
+    <AgentScopeProvider kind={agentPopover} handle={agent.handle}>
       <PopoverPrimitive.Root
         {...(rootProps as React.ComponentProps<typeof PopoverPrimitive.Root>)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
       />
-    </PopoverAgentContext.Provider>
+    </AgentScopeProvider>
   );
 }
 PopoverRoot.displayName = 'PopoverRoot';
@@ -51,17 +50,16 @@ interface PopoverTriggerProps<T = unknown> extends Omit<
 }
 
 function PopoverTrigger<T = unknown>({ children, ...props }: PopoverTriggerProps<T>) {
-  const agentHandle = React.useContext(PopoverAgentContext);
   return (
-    <AgentPart handle={props.handle ? undefined : agentHandle} slot="trigger">
+    <AgentTrigger kind={agentPopover} handle={props.handle}>
       {(agentRef) => (
         <PopoverPrimitive.Trigger
           {...(props as React.ComponentProps<typeof PopoverPrimitive.Trigger>)}
-          ref={mergeRefs(agentRef, props.ref)}
+          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
           render={children as React.ReactElement}
         />
       )}
-    </AgentPart>
+    </AgentTrigger>
   );
 }
 PopoverTrigger.displayName = 'PopoverTrigger';
@@ -111,14 +109,13 @@ const PopoverContent = (props: PopoverContentProps & PopoverContentOwnProps) => 
     // Popup props
     ...popupProps
   } = props;
-  const agentHandle = React.useContext(PopoverAgentContext);
 
   return (
     <PopoverPrimitive.Portal container={container} keepMounted={keepMounted}>
-      <AgentPart handle={agentHandle} slot="content">
+      <AgentSlot kind={agentPopover} slot="content">
         {(agentRef) => (
           <PopoverPrimitive.Positioner
-            ref={agentRef as React.Ref<HTMLDivElement>}
+            ref={agentRef}
             className="fui-PopoverPositioner"
             anchor={anchor}
             align={align}
@@ -139,7 +136,7 @@ const PopoverContent = (props: PopoverContentProps & PopoverContentOwnProps) => 
             />
           </PopoverPrimitive.Positioner>
         )}
-      </AgentPart>
+      </AgentSlot>
     </PopoverPrimitive.Portal>
   );
 };

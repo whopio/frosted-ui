@@ -13,7 +13,7 @@ import {
 } from './dropdown-menu.props';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentHandle, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
 import { agentMenu } from '../../helpers/agent/kinds';
 
 // Re-export createHandle for detached triggers
@@ -30,23 +30,18 @@ interface DropdownMenuRootProps<T = unknown> extends Omit<RootProps, 'className'
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: DropdownMenuHandle<T>;
 }
-const DropdownMenuAgentContext = React.createContext<ReturnType<typeof useAgentHandle> | undefined>(undefined);
-
 function DropdownMenuRoot<T = unknown>(props: DropdownMenuRootProps<T>) {
   const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const parentMenu = React.useContext(DropdownMenuAgentContext);
-  const agent = useAgentOpen(agentMenu, { open: openProp, defaultOpen, onOpenChange });
-  // Submenus open from their parent's content, so only the top menu is listed.
-  const exposed = props.handle || parentMenu ? undefined : agent.handle;
+  const agent = useAgentOpen(agentMenu, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
   return (
-    <DropdownMenuAgentContext.Provider value={exposed}>
+    <AgentScopeProvider kind={agentMenu} handle={agent.handle}>
       <MenuPrimitive.Root
         {...(rootProps as RootProps)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
       />
-    </DropdownMenuAgentContext.Provider>
+    </AgentScopeProvider>
   );
 }
 DropdownMenuRoot.displayName = 'DropdownMenuRoot';
@@ -61,17 +56,16 @@ interface DropdownMenuTriggerProps<T = unknown> extends Omit<
   payload?: T;
 }
 function DropdownMenuTrigger<T = unknown>({ children, ...props }: DropdownMenuTriggerProps<T>) {
-  const agentHandle = React.useContext(DropdownMenuAgentContext);
   return (
-    <AgentPart handle={props.handle ? undefined : agentHandle} slot="trigger">
+    <AgentTrigger kind={agentMenu} handle={props.handle}>
       {(agentRef) => (
         <MenuPrimitive.Trigger
           {...(props as React.ComponentProps<typeof MenuPrimitive.Trigger>)}
-          ref={mergeRefs(agentRef, props.ref)}
+          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
           render={children as React.ReactElement}
         />
       )}
-    </AgentPart>
+    </AgentTrigger>
   );
 }
 DropdownMenuTrigger.displayName = 'DropdownMenuTrigger';
@@ -115,17 +109,16 @@ const DropdownMenuContent = (props: DropdownMenuContentProps) => {
     ...popupProps
   } = props;
   const resolvedColor = color ?? themeContext.accentColor;
-  const agentHandle = React.useContext(DropdownMenuAgentContext);
   const contentContextValue = React.useMemo(
     () => ({ size, color: resolvedColor, variant }),
     [size, resolvedColor, variant],
   );
   return (
     <MenuPrimitive.Portal container={container} keepMounted={keepMounted}>
-      <AgentPart handle={agentHandle} slot="content">
+      <AgentSlot kind={agentMenu} slot="content">
         {(agentRef) => (
           <MenuPrimitive.Positioner
-            ref={agentRef as React.Ref<HTMLDivElement>}
+            ref={agentRef}
             className="fui-DropdownMenuPositioner"
             side={side}
             sideOffset={sideOffset}
@@ -155,7 +148,7 @@ const DropdownMenuContent = (props: DropdownMenuContentProps) => {
             </Theme>
           </MenuPrimitive.Positioner>
         )}
-      </AgentPart>
+      </AgentSlot>
     </MenuPrimitive.Portal>
   );
 };
@@ -288,7 +281,20 @@ const DropdownMenuCheckboxItem = (props: DropdownMenuCheckboxItemProps) => {
 DropdownMenuCheckboxItem.displayName = 'DropdownMenuCheckboxItem';
 
 interface DropdownMenuSubProps extends Omit<React.ComponentProps<typeof MenuPrimitive.SubmenuRoot>, 'className'> {}
-const DropdownMenuSub: React.FC<DropdownMenuSubProps> = (props) => <MenuPrimitive.SubmenuRoot {...props} />;
+// A submenu is a menu of its own, which the agent opens from its parent's content.
+const DropdownMenuSub: React.FC<DropdownMenuSubProps> = ({ open: openProp, defaultOpen, onOpenChange, ...props }) => {
+  const agent = useAgentOpen(agentMenu, { open: openProp, defaultOpen, onOpenChange });
+  return (
+    <AgentScopeProvider kind={agentMenu} handle={agent.handle}>
+      <MenuPrimitive.SubmenuRoot
+        {...props}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+      />
+    </AgentScopeProvider>
+  );
+};
 DropdownMenuSub.displayName = 'DropdownMenuSub';
 
 interface DropdownMenuSubTriggerProps extends Omit<
@@ -301,21 +307,26 @@ interface DropdownMenuSubTriggerProps extends Omit<
 const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
   const { className, children, ...subTriggerProps } = props;
   return (
-    <MenuPrimitive.SubmenuTrigger
-      {...subTriggerProps}
-      className={classNames(
-        'fui-BaseMenuItem',
-        'fui-BaseMenuSubTrigger',
-        'fui-DropdownMenuItem',
-        'fui-DropdownMenuSubTrigger',
-        className,
+    <AgentTrigger kind={agentMenu}>
+      {(agentRef) => (
+        <MenuPrimitive.SubmenuTrigger
+          {...subTriggerProps}
+          ref={mergeRefs(agentRef, subTriggerProps.ref)}
+          className={classNames(
+            'fui-BaseMenuItem',
+            'fui-BaseMenuSubTrigger',
+            'fui-DropdownMenuItem',
+            'fui-DropdownMenuSubTrigger',
+            className,
+          )}
+        >
+          {children}
+          <div className="fui-BaseMenuShortcut fui-DropdownMenuShortcut">
+            <ThickChevronRightIcon className="fui-BaseMenuSubTriggerIcon fui-DropdownMenuSubTriggerIcon" />
+          </div>
+        </MenuPrimitive.SubmenuTrigger>
       )}
-    >
-      {children}
-      <div className="fui-BaseMenuShortcut fui-DropdownMenuShortcut">
-        <ThickChevronRightIcon className="fui-BaseMenuSubTriggerIcon fui-DropdownMenuSubTriggerIcon" />
-      </div>
-    </MenuPrimitive.SubmenuTrigger>
+    </AgentTrigger>
   );
 };
 DropdownMenuSubTrigger.displayName = 'DropdownMenuSubTrigger';
@@ -348,31 +359,36 @@ const DropdownMenuSubContent = (props: DropdownMenuSubContentProps) => {
   const { size, color, variant } = React.useContext(DropdownMenuContentContext);
   return (
     <MenuPrimitive.Portal container={container} keepMounted={keepMounted}>
-      <MenuPrimitive.Positioner
-        className="fui-DropdownMenuPositioner"
-        sideOffset={sideOffset}
-        alignOffset={alignOffset}
-        collisionPadding={collisionPadding}
-      >
-        <Theme
-          render={<MenuPrimitive.Popup />}
-          data-accent-color={color}
-          {...popupProps}
-          className={classNames(
-            'fui-BaseMenuContent',
-            'fui-BaseMenuSubContent',
-            'fui-DropdownMenuContent',
-            'fui-DropdownMenuSubContent',
-            `fui-variant-${variant}`,
-            className,
-            `fui-r-size-${size}`,
-          )}
-        >
-          <ScrollArea type="auto">
-            <div className={classNames('fui-BaseMenuViewport', 'fui-DropdownMenuViewport')}>{children}</div>
-          </ScrollArea>
-        </Theme>
-      </MenuPrimitive.Positioner>
+      <AgentSlot kind={agentMenu} slot="content">
+        {(agentRef) => (
+          <MenuPrimitive.Positioner
+            ref={agentRef}
+            className="fui-DropdownMenuPositioner"
+            sideOffset={sideOffset}
+            alignOffset={alignOffset}
+            collisionPadding={collisionPadding}
+          >
+            <Theme
+              render={<MenuPrimitive.Popup />}
+              data-accent-color={color}
+              {...popupProps}
+              className={classNames(
+                'fui-BaseMenuContent',
+                'fui-BaseMenuSubContent',
+                'fui-DropdownMenuContent',
+                'fui-DropdownMenuSubContent',
+                `fui-variant-${variant}`,
+                className,
+                `fui-r-size-${size}`,
+              )}
+            >
+              <ScrollArea type="auto">
+                <div className={classNames('fui-BaseMenuViewport', 'fui-DropdownMenuViewport')}>{children}</div>
+              </ScrollArea>
+            </Theme>
+          </MenuPrimitive.Positioner>
+        )}
+      </AgentSlot>
     </MenuPrimitive.Portal>
   );
 };

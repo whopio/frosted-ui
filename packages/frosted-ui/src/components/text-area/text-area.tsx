@@ -26,13 +26,9 @@ const TextArea = (props: TextAreaProps) => {
       style={style}
       className={classNames('fui-TextAreaRoot', className, `fui-r-size-${size}`, `fui-variant-${variant}`)}
     >
-      <AgentShadow primitive={agentTextarea} options={{}}>
+      <AgentShadow primitive={agentTextarea}>
         {(agentRef) => (
-          <textarea
-            className="fui-TextAreaInput"
-            {...textAreaProps}
-            ref={mergeRefs(agentRef as React.Ref<HTMLTextAreaElement>, textAreaProps.ref)}
-          />
+          <textarea className="fui-TextAreaInput" {...textAreaProps} ref={mergeRefs(agentRef, textAreaProps.ref)} />
         )}
       </AgentShadow>
       <div className="fui-TextAreaChrome" />

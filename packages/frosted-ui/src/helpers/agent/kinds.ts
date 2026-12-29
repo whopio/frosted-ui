@@ -6,14 +6,19 @@ const agentButton = 'button';
 const agentCheckbox = 'checkbox';
 const agentCombobox = 'combobox';
 const agentContextMenu = 'context-menu';
+const agentDateInput = 'date-input';
+const agentDatePicker = 'date-picker';
 const agentDialog = 'dialog';
 const agentDrawer = 'drawer';
+const agentField = 'field';
 const agentInput = 'input';
 const agentMenu = 'menu';
 const agentNumberInput = 'number-input';
 const agentPopover = 'popover';
 const agentRadio = 'radio';
 const agentSegmentedControl = 'segmented-control';
+// A segmented control built on radios rather than tabs.
+const agentSegmentedRadio = 'segmented-radio';
 const agentSelect = 'select';
 const agentSlider = 'slider';
 const agentSwitch = 'switch';
@@ -29,14 +34,18 @@ type AgentKind =
   | typeof agentCheckbox
   | typeof agentCombobox
   | typeof agentContextMenu
+  | typeof agentDateInput
+  | typeof agentDatePicker
   | typeof agentDialog
   | typeof agentDrawer
+  | typeof agentField
   | typeof agentInput
   | typeof agentMenu
   | typeof agentNumberInput
   | typeof agentPopover
   | typeof agentRadio
   | typeof agentSegmentedControl
+  | typeof agentSegmentedRadio
   | typeof agentSelect
   | typeof agentSlider
   | typeof agentSwitch
@@ -52,14 +61,18 @@ export {
   agentCheckbox,
   agentCombobox,
   agentContextMenu,
+  agentDateInput,
+  agentDatePicker,
   agentDialog,
   agentDrawer,
+  agentField,
   agentInput,
   agentMenu,
   agentNumberInput,
   agentPopover,
   agentRadio,
   agentSegmentedControl,
+  agentSegmentedRadio,
   agentSelect,
   agentSlider,
   agentSwitch,
@@ -68,6 +81,4 @@ export {
   agentToggle,
   agentToggleGroup,
 };
-type AgentItem = { value: string; label: string };
-
-export type { AgentItem, AgentKind };
+export type { AgentKind };

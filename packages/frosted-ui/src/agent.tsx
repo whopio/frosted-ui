@@ -3,7 +3,7 @@
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as React from 'react';
 
-import { AgentAdapterContext, type AgentAdapter, type AgentHandle } from './helpers/agent/agent-shadow';
+import { AgentAdapterContext, type AgentAdapter, type AgentHandle, type AgentRef } from './helpers/agent/agent-shadow';
 import type { AgentKind } from './helpers/agent/kinds';
 import * as primitives from './helpers/agent/primitives';
 
@@ -16,14 +16,18 @@ const byKind: Record<AgentKind, AnyPrimitive> = {
   checkbox: primitives.agentCheckbox,
   combobox: primitives.agentCombobox,
   'context-menu': primitives.agentContextMenu,
+  'date-input': primitives.agentDateInput,
+  'date-picker': primitives.agentDatePicker,
   dialog: primitives.agentDialog,
   drawer: primitives.agentDrawer,
+  field: primitives.agentField,
   input: primitives.agentInput,
   menu: primitives.agentMenu,
   'number-input': primitives.agentNumberInput,
   popover: primitives.agentPopover,
   radio: primitives.agentRadio,
   'segmented-control': primitives.agentSegmentedControl,
+  'segmented-radio': primitives.agentSegmentedRadio,
   select: primitives.agentSelect,
   slider: primitives.agentSlider,
   switch: primitives.agentSwitch,
@@ -33,15 +37,30 @@ const byKind: Record<AgentKind, AnyPrimitive> = {
   'toggle-group': primitives.agentToggleGroup,
 };
 
+const objectRefs = new WeakMap<object, AgentRef>();
+
+// Components take the agent's ref as a callback, which fits any element's ref.
+function asCallback(ref: React.Ref<HTMLElement> | undefined): AgentRef | undefined {
+  if (!ref || typeof ref === 'function') return ref ?? undefined;
+  let callback = objectRefs.get(ref);
+  if (!callback) {
+    callback = (el) => {
+      ref.current = el;
+    };
+    objectRefs.set(ref, callback);
+  }
+  return callback;
+}
+
 const adapter: AgentAdapter = {
   useHandle: (kind, options) => usePrimitive(byKind[kind], options as never) as unknown as AgentHandle,
-  usePart: (handle, slot, render) =>
+  usePart: (handle, slot, props, render) =>
     usePart(
       handle as never,
       slot as never,
-      {} as never,
+      props as never,
       {
-        render: (props: { ref?: React.Ref<HTMLElement> }) => render(props.ref),
+        render: (partProps: { ref?: React.Ref<HTMLElement> }) => render(asCallback(partProps.ref)),
       } as never,
     ),
 };

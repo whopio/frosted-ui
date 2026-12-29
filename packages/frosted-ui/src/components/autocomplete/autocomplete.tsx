@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import * as React from 'react';
 import { type GetPropDefTypes } from '../../helpers';
 import { AgentShadow, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { toAgentItems, type AgentDataItem } from '../../helpers/agent/items';
 import { agentInput } from '../../helpers/agent/kinds';
 import { Theme, useThemeContext } from '../../theme';
 import { autocompleteContentPropDefs, autocompleteItemPropDefs } from './autocomplete.props';
@@ -37,8 +38,25 @@ const AutocompleteContentContext = React.createContext<AutocompleteContentContex
 
 interface AutocompleteRootProps extends React.ComponentProps<typeof AutocompletePrimitive.Root> {}
 
+// The agent may type any text; the items are suggestions it can see.
+const AutocompleteAgentContext = React.createContext<{ items?: AgentDataItem[] }>({});
+
 function AutocompleteRoot(props: AutocompleteRootProps) {
-  return <AutocompletePrimitive.Root {...props} />;
+  const { items, itemToStringValue } = props;
+  const agentOptions = React.useMemo(
+    () => ({
+      items: toAgentItems(items, {
+        itemIsValue: true,
+        itemToStringLabel: itemToStringValue as ((value: unknown) => string) | undefined,
+      }),
+    }),
+    [items, itemToStringValue],
+  );
+  return (
+    <AutocompleteAgentContext.Provider value={agentOptions}>
+      <AutocompletePrimitive.Root {...props} />
+    </AutocompleteAgentContext.Provider>
+  );
 }
 AutocompleteRoot.displayName = 'AutocompleteRoot';
 
@@ -49,14 +67,12 @@ AutocompleteRoot.displayName = 'AutocompleteRoot';
 interface AutocompleteInputProps extends React.ComponentProps<typeof AutocompletePrimitive.Input> {}
 
 const AutocompleteInput = React.forwardRef<HTMLInputElement, AutocompleteInputProps>((props, forwardedRef) => {
+  const agentOptions = React.useContext(AutocompleteAgentContext);
   return (
-    <AgentShadow primitive={agentInput} options={{}}>
+    <AgentShadow primitive={agentInput} options={agentOptions}>
       {(agentRef) => (
         <HiddenFromAgent>
-          <AutocompletePrimitive.Input
-            {...props}
-            ref={mergeRefs(agentRef as React.Ref<HTMLInputElement>, forwardedRef)}
-          />
+          <AutocompletePrimitive.Input {...props} ref={mergeRefs(agentRef, forwardedRef)} />
         </HiddenFromAgent>
       )}
     </AgentShadow>

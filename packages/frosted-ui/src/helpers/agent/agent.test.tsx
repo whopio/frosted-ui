@@ -125,7 +125,7 @@ describe('agent bridge on frosted-ui (Option A spike)', () => {
     expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
     expect(onCheckedChange).toHaveBeenLastCalledWith(true, expect.anything());
 
-    act(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('checkbox'));
     });
     expect(find('checkbox')?.checked).toBe(false);

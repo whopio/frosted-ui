@@ -2,15 +2,18 @@
 
 import * as React from 'react';
 
+import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
 import type { AgentKind } from './kinds';
 
 // An opaque ui-sdk primitive handle. Only `frosted-ui/agent` knows its shape.
 type AgentHandle = { readonly agentHandle: true };
-type AgentRender = (ref: React.Ref<HTMLElement> | undefined) => React.ReactElement;
+// A callback, so it fits the ref of any element.
+type AgentRef = React.RefCallback<HTMLElement>;
+type AgentRender = (ref: AgentRef | undefined) => React.ReactElement;
 
 interface AgentAdapter {
   useHandle: (kind: AgentKind, options: object) => AgentHandle;
-  usePart: (handle: AgentHandle, slot: string, render: AgentRender) => React.ReactElement | null;
+  usePart: (handle: AgentHandle, slot: string, props: object, render: AgentRender) => React.ReactElement | null;
 }
 
 // Set by `frosted-ui/agent`'s `AgentProvider`. Without it, components render as if the agent
@@ -18,261 +21,344 @@ interface AgentAdapter {
 // render, or not at all, since it decides which hooks run.
 const AgentAdapterContext = React.createContext<AgentAdapter | null>(null);
 
-const useAgentEnabled = () => React.useContext(AgentAdapterContext) !== null;
+// A popup already lists its trigger, and a date picker its fields, so what renders as part of
+// another component isn't listed again: inside it, components render as without an agent.
+const AgentHidden = React.createContext(false);
 
-function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
-  return (value) => {
-    const cleanups = refs.map((ref) => {
-      if (typeof ref === 'function') return ref(value);
-      if (ref) (ref as React.RefObject<T | null>).current = value;
-      return undefined;
-    });
-    return () => {
-      cleanups.forEach((cleanup, index) => {
-        if (typeof cleanup === 'function') cleanup();
-        else {
-          const ref = refs[index];
-          if (typeof ref === 'function') ref(null);
-          else if (ref) (ref as React.RefObject<T | null>).current = null;
-        }
-      });
+// Like the adapter, being hidden never changes for a mounted component, so the hooks stay stable.
+function useAgentAdapter() {
+  const adapter = React.useContext(AgentAdapterContext);
+  return React.useContext(AgentHidden) ? null : adapter;
+}
+
+const useAgentEnabled = () => useAgentAdapter() !== null;
+
+type MaybeRef<T> = React.Ref<T> | undefined;
+
+function assignRef<T>(ref: React.Ref<T>, value: T | null) {
+  if (typeof ref === 'function') return ref(value);
+  if (ref) (ref as React.RefObject<T | null>).current = value;
+}
+
+const mergedRefs = new WeakMap<object, WeakMap<object, React.RefCallback<unknown>>>();
+
+// The same pair of refs gets the same callback, so React doesn't detach and reattach both on
+// every render. The agent's ref takes any element.
+function mergeRefs<T>(agentRef: AgentRef | undefined, ref: MaybeRef<T>): MaybeRef<T> {
+  const a = agentRef as MaybeRef<T>;
+  const b = ref;
+  if (!a) return b;
+  if (!b) return a;
+  let byB = mergedRefs.get(a);
+  if (!byB) mergedRefs.set(a, (byB = new WeakMap()));
+  let merged = byB.get(b) as React.RefCallback<T> | undefined;
+  if (!merged) {
+    merged = (value) => {
+      const cleanups = [assignRef(a, value), assignRef(b, value)];
+      return () => {
+        [a, b].forEach((ref, index) => {
+          const cleanup = cleanups[index];
+          if (typeof cleanup === 'function') cleanup();
+          else assignRef(ref, null);
+        });
+      };
     };
-  };
+    byB.set(b, merged as React.RefCallback<unknown>);
+  }
+  return merged;
 }
 
 const useNoHandle = (): AgentHandle | undefined => undefined;
 
 function useAgentHandle(kind: AgentKind, options: object): AgentHandle | undefined {
-  const adapter = React.useContext(AgentAdapterContext);
-  const useHandle = adapter?.useHandle ?? useNoHandle;
+  const useHandle = useAgentAdapter()?.useHandle ?? useNoHandle;
   return useHandle(kind, options);
 }
-
-interface AgentPartProps {
-  handle: AgentHandle | undefined;
-  slot: string;
-  // A context menu's trigger is an area, like a row, whose fields the agent still needs.
-  area?: boolean;
-  children: AgentRender;
-}
-
-// Binds one slot of an invisible ui-sdk primitive to an element base-ui already renders,
-// so the ui-sdk agent bridge can list it and call its actions. Only the ref reaches the
-// element: the primitive's own attributes would fight base-ui's.
-function AgentPart({ handle, slot, area = false, children }: AgentPartProps) {
-  if (!handle) return children(undefined);
-  const part = (
-    <BoundAgentPart handle={handle} slot={slot}>
-      {children}
-    </BoundAgentPart>
-  );
-  return slot === 'trigger' && !area ? <HiddenFromAgent>{part}</HiddenFromAgent> : part;
-}
-
-// A popup already lists its trigger, and a combobox its input, so what renders as one isn't
-// listed again.
-const AgentHidden = React.createContext(false);
 
 function HiddenFromAgent({ children }: { children: React.ReactNode }) {
   return <AgentHidden.Provider value>{children}</AgentHidden.Provider>;
 }
 
-function BoundAgentPart({ handle, slot, children }: AgentPartProps & { handle: AgentHandle }) {
-  const adapter = React.useContext(AgentAdapterContext);
-  if (!adapter) return children(undefined);
-  return <AdapterPart adapter={adapter} handle={handle} slot={slot} render={children} />;
-}
-
-function AdapterPart(props: { adapter: AgentAdapter; handle: AgentHandle; slot: string; render: AgentRender }) {
-  return props.adapter.usePart(props.handle, props.slot, props.render);
-}
-
-interface AgentShadowProps {
-  primitive: AgentKind;
-  options: object;
+interface AgentPartProps {
+  handle: AgentHandle | undefined;
+  slot: string;
+  // What the bridge reads from the part, like an item's `id`, `value` and `disabled`.
+  props?: object;
+  // A context menu's trigger is an area, like a row, whose fields the agent still needs.
+  area?: boolean;
   children: AgentRender;
 }
 
-function AgentShadow(props: AgentShadowProps) {
-  const hidden = React.useContext(AgentHidden);
-  const enabled = useAgentEnabled();
-  return hidden || !enabled ? props.children(undefined) : <BoundAgentShadow {...props} />;
+const noProps = {};
+
+// Binds one slot of an invisible ui-sdk primitive to an element base-ui already renders,
+// so the ui-sdk agent bridge can list it and call its actions. Only the ref reaches the
+// element: the primitive's own attributes would fight base-ui's.
+function AgentPart({ handle, slot, props = noProps, area = false, children }: AgentPartProps) {
+  const adapter = React.useContext(AgentAdapterContext);
+  if (!handle || !adapter) return children(undefined);
+  const part = <AdapterPart adapter={adapter} handle={handle} slot={slot} props={props} render={children} />;
+  return slot === 'trigger' && !area ? <HiddenFromAgent>{part}</HiddenFromAgent> : part;
 }
 
-function BoundAgentShadow({ primitive, options, children }: AgentShadowProps) {
-  const handle = useAgentHandle(primitive, options);
+function AdapterPart(props: {
+  adapter: AgentAdapter;
+  handle: AgentHandle;
+  slot: string;
+  props: object;
+  render: AgentRender;
+}) {
+  return props.adapter.usePart(props.handle, props.slot, props.props, props.render);
+}
+
+// The parts of a component, like a tab list and its tabs, bind to the nearest component of
+// their kind, so a dialog's title still finds its dialog from inside a tab panel.
+type AgentScopes = Partial<Record<AgentKind, AgentHandle>>;
+const AgentScope = React.createContext<AgentScopes>({});
+
+function AgentScopeProvider({
+  kind,
+  handle,
+  children,
+}: {
+  kind: AgentKind;
+  handle: AgentHandle | undefined;
+  children: React.ReactNode;
+}) {
+  const parent = React.useContext(AgentScope);
+  const scopes = React.useMemo(() => ({ ...parent, [kind]: handle }), [parent, kind, handle]);
+  return <AgentScope.Provider value={scopes}>{children}</AgentScope.Provider>;
+}
+
+const useAgentScope = (kind: AgentKind): AgentHandle | undefined => React.useContext(AgentScope)[kind];
+
+function AgentSlot({ kind, slot, children }: { kind: AgentKind; slot: string; children: AgentRender }) {
   return (
-    <AgentPart handle={handle} slot="root">
+    <AgentPart handle={useAgentScope(kind)} slot={slot}>
       {children}
     </AgentPart>
   );
 }
 
+interface AgentGroupProps {
+  kind: AgentKind;
+  options?: object;
+  children: React.ReactNode;
+}
+
+// A component whose parts render apart, like tabs: its list binds as the root through
+// `AgentRoot`, and its tabs as items through `AgentItem`.
+function AgentGroup(props: AgentGroupProps) {
+  return useAgentEnabled() ? <BoundAgentGroup {...props} /> : props.children;
+}
+
+function BoundAgentGroup({ kind, options = noProps, children }: AgentGroupProps) {
+  const handle = useAgentHandle(kind, options);
+  return (
+    <AgentScopeProvider kind={kind} handle={handle}>
+      {children}
+    </AgentScopeProvider>
+  );
+}
+
+function AgentRoot({ kind, children }: { kind: AgentKind; children: AgentRender }) {
+  return (
+    <AgentSlot kind={kind} slot="root">
+      {children}
+    </AgentSlot>
+  );
+}
+
+interface AgentShadowProps {
+  primitive: AgentKind;
+  options?: object;
+  children: AgentRender;
+}
+
+// A component the agent reads from what base-ui renders, bound to one element. Its items bind
+// through `AgentItem`.
+function AgentShadow({ primitive, options, children }: AgentShadowProps) {
+  if (!useAgentEnabled()) return children(undefined);
+  return (
+    <AgentGroup kind={primitive} options={options}>
+      <AgentRoot kind={primitive}>{children}</AgentRoot>
+    </AgentGroup>
+  );
+}
+
 // The agent names values with strings, so other values travel as JSON.
-const agentKey = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
+const agentKey = (value: unknown): string =>
+  value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
 
-type RegisterItem = (value: unknown, label: string) => () => void;
+interface AgentItemProps {
+  group: AgentKind;
+  value: unknown;
+  disabled?: boolean;
+  children: AgentRender;
+}
 
-// Tabs and sections tell the agent what they hold from the triggers that render.
-function useAgentItems() {
-  const enabled = useAgentEnabled();
-  const [entries, setEntries] = React.useState<Map<string, { raw: unknown; label: string }>>(() => new Map());
-  const register = React.useCallback<RegisterItem>((raw, label) => {
-    const key = agentKey(raw);
-    setEntries((current) => {
-      if (current.get(key)?.label === label) return current;
-      return new Map(current).set(key, { raw, label });
-    });
-    return () =>
-      setEntries((current) => {
-        const next = new Map(current);
-        next.delete(key);
-        return next;
-      });
-  }, []);
-  const items = React.useMemo(() => [...entries].map(([value, { label }]) => ({ value, label })), [entries]);
-  const rawOf = (key: string) => {
-    const entry = entries.get(key);
-    return entry ? entry.raw : key;
+// One item of the nearest `group`, like a radio of a radio group. The agent picks it by the
+// text it renders and hands back `value` as it was given.
+function AgentItem({ group, value, disabled, children }: AgentItemProps) {
+  const handle = useAgentScope(group);
+  const props = React.useMemo(() => ({ id: agentKey(value), value, disabled }), [value, disabled]);
+  return (
+    <AgentPart handle={value === undefined ? undefined : handle} slot="item" props={props}>
+      {children}
+    </AgentPart>
+  );
+}
+
+const noop = () => undefined;
+
+type CancelableDetails = { cancel?: () => void; canceled?: boolean };
+
+// A change the agent makes reaches the app's handler shaped like base-ui's own details, so the
+// handler can read and cancel it the same way. Canceling it cancels it for ui-sdk too.
+function agentDetails(details: CancelableDetails | undefined) {
+  let canceled = false;
+  return {
+    reason: 'none' as const,
+    event: new Event('agent'),
+    trigger: undefined,
+    cancel: () => {
+      canceled = true;
+      details?.cancel?.();
+    },
+    allowPropagation: noop,
+    get isCanceled() {
+      return canceled;
+    },
+    isPropagationAllowed: false,
+    source: 'agent' as const,
   };
-  return { items, register: enabled ? register : undefined, rawOf };
 }
 
-function useRegisterAgentItem(register: RegisterItem | undefined, value: unknown, label: React.ReactNode) {
-  const ref = React.useRef<HTMLElement>(null);
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    if (!register || value === undefined || !el) return;
-    // Icon-only items have no text, so their accessible name stands in.
-    const named = el.matches('[aria-label]') ? el : el.querySelector('[aria-label]');
-    const text = el.textContent?.trim() || named?.getAttribute('aria-label') || el.getAttribute('title') || '';
-    return register(value, text || agentKey(value));
-  }, [register, value, label]);
-  return ref;
-}
+const isCanceled = (details: unknown) =>
+  !!details &&
+  typeof details === 'object' &&
+  ((details as { isCanceled?: boolean }).isCanceled === true || (details as CancelableDetails).canceled === true);
 
-// With an agent, components keep their value here too, so the agent's change reaches base-ui
-// as a controlled prop. Without one, the props pass through as they came.
-function useMirror<V, D>(
+// For values the agent sets itself, like a select's or a popup's open state: with an agent,
+// the component keeps its value here too, so the agent's change reaches base-ui as a controlled
+// prop. Without one, the props pass through as they came.
+function useMirror<V, A extends unknown[]>(
   valueProp: V | undefined,
   defaultValue: V | undefined,
-  onChange: ((value: V, details: D) => void) | undefined,
+  onChange: ((value: V, ...rest: A) => void) | undefined,
   fallback: V,
 ) {
   const enabled = useAgentEnabled();
   const [uncontrolled, setUncontrolled] = React.useState<V>(defaultValue !== undefined ? defaultValue : fallback);
-  const current = valueProp !== undefined ? valueProp : uncontrolled;
-  const handleChange = (next: V, details: D) => {
-    onChange?.(next, details);
-    if (valueProp === undefined) setUncontrolled(next);
-  };
   if (!enabled) {
     const initial = valueProp !== undefined ? valueProp : defaultValue !== undefined ? defaultValue : fallback;
     return { value: valueProp, defaultValue, onChange, current: initial };
   }
+  const current = valueProp !== undefined ? valueProp : uncontrolled;
+  const handleChange = (next: V, ...rest: A) => {
+    onChange?.(next, ...rest);
+    if (valueProp === undefined && !isCanceled(rest[0])) setUncontrolled(next);
+  };
   return { value: current as V | undefined, defaultValue: undefined, onChange: handleChange, current };
 }
 
-type Details = unknown;
+interface AgentOpenProps<A extends unknown[]> {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, ...rest: A) => void;
+  // Base-ui's handle for triggers that render outside the root.
+  handle?: object;
+}
 
-function useAgentOpen<D = Details>(
-  primitive: AgentKind,
-  props: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details: D) => void },
-) {
+// A popup's open state. Render its parts inside `AgentScopeProvider` with the returned handle.
+function useAgentOpen<A extends unknown[]>(primitive: AgentKind, props: AgentOpenProps<A>) {
   const mirror = useMirror(props.open, props.defaultOpen, props.onOpenChange, false);
   const handle = useAgentHandle(primitive, {
     open: mirror.current,
-    onOpenChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
+    onOpenChange: (next: boolean, details: CancelableDetails) =>
+      mirror.onChange?.(next, ...([agentDetails(details)] as unknown as A)),
   });
+  useShareAgentHandle(props.handle, handle);
   return { open: mirror.value, defaultOpen: mirror.defaultValue, onOpenChange: mirror.onChange, handle };
 }
 
-function useAgentChecked<D = Details>(
-  primitive: AgentKind,
-  props: { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean, details: D) => void },
-) {
-  const mirror = useMirror(props.checked, props.defaultChecked, props.onCheckedChange, false);
-  const handle = useAgentHandle(primitive, {
-    checked: mirror.current,
-    onCheckedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
-  });
-  return { checked: mirror.value, defaultChecked: mirror.defaultValue, onCheckedChange: mirror.onChange, handle };
+interface AgentTriggerProps {
+  kind: AgentKind;
+  // Base-ui's handle, when the trigger renders outside the popup's root.
+  handle?: object;
+  // A context menu's trigger is an area, like a row, whose fields the agent still needs.
+  area?: boolean;
+  children: AgentRender;
 }
 
-function useAgentPressed<D = Details>(
-  primitive: AgentKind,
-  props: { pressed?: boolean; defaultPressed?: boolean; onPressedChange?: (pressed: boolean, details: D) => void },
-) {
-  const mirror = useMirror(props.pressed, props.defaultPressed, props.onPressedChange, false);
-  const handle = useAgentHandle(primitive, {
-    pressed: mirror.current,
-    onPressedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as D),
-  });
-  return { pressed: mirror.value, defaultPressed: mirror.defaultValue, onPressedChange: mirror.onChange, handle };
+function AgentTrigger({ kind, handle, area, children }: AgentTriggerProps) {
+  const scoped = useAgentScope(kind);
+  const shared = useSharedAgentHandle(handle);
+  return (
+    <AgentPart handle={handle ? shared : scoped} slot="trigger" area={area}>
+      {children}
+    </AgentPart>
+  );
 }
 
-// One value picked from items the component's own children render, like radios or tabs.
-function useAgentChoice<V, D>(
-  primitive: AgentKind,
-  props: { value?: V; defaultValue?: V; onValueChange?: (value: V, details: D) => void },
-  fallback: V,
-) {
-  const mirror = useMirror(props.value, props.defaultValue, props.onValueChange, fallback);
-  const items = useAgentItems();
-  const handle = useAgentHandle(primitive, {
-    value: mirror.current == null ? null : agentKey(mirror.current),
-    items: items.items,
-    onValueChange: (key: string | null, details: unknown) =>
-      mirror.onChange?.((key === null ? null : items.rawOf(key)) as V, details as D),
-  });
-  return {
-    value: mirror.value,
-    defaultValue: mirror.defaultValue,
-    onValueChange: mirror.onChange,
-    handle,
-    register: items.register,
-  };
+// Triggers that render apart from their root find the root's agent handle by base-ui's handle.
+const detached = new WeakMap<object, { handle: AgentHandle | undefined; listeners: Set<() => void> }>();
+
+function detachedEntry(key: object) {
+  let entry = detached.get(key);
+  if (!entry) detached.set(key, (entry = { handle: undefined, listeners: new Set() }));
+  return entry;
 }
 
-// Several values picked from items the component's own children render, like toggle groups.
-function useAgentMany<V, D>(
-  primitive: AgentKind,
-  props: { value?: V[]; defaultValue?: V[]; onValueChange?: (value: V[], details: D) => void },
-  multiple: boolean,
-) {
-  const mirror = useMirror<V[], D>(props.value, props.defaultValue, props.onValueChange, []);
-  const items = useAgentItems();
-  const handle = useAgentHandle(primitive, {
-    value: mirror.current.map(agentKey),
-    multiple,
-    items: items.items,
-    onValueChange: (keys: string[], details: unknown) => mirror.onChange?.(keys.map(items.rawOf) as V[], details as D),
-  });
-  return {
-    value: mirror.value,
-    defaultValue: mirror.defaultValue,
-    onValueChange: mirror.onChange,
-    handle,
-    register: items.register,
-  };
+function useShareAgentHandle(key: object | undefined, handle: AgentHandle | undefined) {
+  useIsomorphicLayoutEffect(() => {
+    if (!key || !handle) return;
+    const entry = detachedEntry(key);
+    entry.handle = handle;
+    entry.listeners.forEach((listener) => listener());
+    return () => {
+      if (entry.handle !== handle) return;
+      entry.handle = undefined;
+      entry.listeners.forEach((listener) => listener());
+    };
+  }, [key, handle]);
+}
+
+const noSubscribe = () => noop;
+const noHandle = () => undefined;
+
+function useSharedAgentHandle(key: object | undefined): AgentHandle | undefined {
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      if (!key) return noop;
+      const { listeners } = detachedEntry(key);
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    [key],
+  );
+  const read = React.useCallback(() => (key ? detached.get(key)?.handle : undefined), [key]);
+  return React.useSyncExternalStore(key ? subscribe : noSubscribe, key ? read : noHandle, noHandle);
 }
 
 export {
+  agentDetails,
   AgentAdapterContext,
+  AgentGroup,
+  AgentItem,
   agentKey,
   AgentPart,
+  AgentRoot,
+  AgentScopeProvider,
   AgentShadow,
+  AgentSlot,
+  AgentTrigger,
   HiddenFromAgent,
   mergeRefs,
-  useAgentChecked,
-  useAgentChoice,
   useAgentEnabled,
   useAgentHandle,
-  useAgentItems,
-  useAgentMany,
   useAgentOpen,
-  useAgentPressed,
+  useAgentScope,
   useMirror,
-  useRegisterAgentItem,
 };
-export type { AgentAdapter, AgentHandle, AgentRender, RegisterItem };
+export type { AgentAdapter, AgentHandle, AgentRef, AgentRender };

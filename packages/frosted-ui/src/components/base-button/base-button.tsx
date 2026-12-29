@@ -46,6 +46,7 @@ const BaseButton = (props: BaseButtonProps) => {
     color,
     highContrast,
   });
+  const agentOptions = React.useMemo(() => ({ pending: !!loading }), [loading]);
 
   const content = loading ? (
     <>
@@ -80,7 +81,7 @@ const BaseButton = (props: BaseButtonProps) => {
   );
 
   return (
-    <AgentShadow primitive={agentButton} options={{}}>
+    <AgentShadow primitive={agentButton} options={agentOptions}>
       {(agentRef) => (
         <Button
           render={render}

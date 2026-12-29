@@ -5,14 +5,8 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import classNames from 'classnames';
 import * as React from 'react';
 import type { GetPropDefTypes } from '../../helpers';
-import {
-  AgentPart,
-  mergeRefs,
-  useAgentChoice,
-  useRegisterAgentItem,
-  type RegisterItem,
-} from '../../helpers/agent/agent-shadow';
-import { agentRadio } from '../../helpers/agent/kinds';
+import { AgentItem, AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentSegmentedRadio } from '../../helpers/agent/kinds';
 import { segmentedControlRadioGroupRootPropDefs } from './segmented-control-radio-group.props';
 
 type SegmentedControlRadioGroupRootOwnProps = GetPropDefTypes<typeof segmentedControlRadioGroupRootPropDefs>;
@@ -29,44 +23,20 @@ type SegmentedControlRadioGroupRootProps<Value = unknown> = Omit<
     onValueChange?: (value: Value, eventDetails: RadioGroup.ChangeEventDetails) => void;
   } & SegmentedControlRadioGroupRootOwnProps;
 
-const SegmentedControlRadioGroupAgentContext = React.createContext<RegisterItem | undefined>(undefined);
-
 function SegmentedControlRadioGroupRoot<Value = unknown>(props: SegmentedControlRadioGroupRootProps<Value>) {
-  const {
-    className,
-    children,
-    shape = segmentedControlRadioGroupRootPropDefs.shape.default,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    ...rootProps
-  } = props;
-  const agent = useAgentChoice<Value | null, RadioGroup.ChangeEventDetails>(
-    agentRadio,
-    {
-      value: valueProp,
-      defaultValue,
-      onValueChange: onValueChange as (value: Value | null, details: RadioGroup.ChangeEventDetails) => void,
-    },
-    null,
-  );
+  const { className, children, shape = segmentedControlRadioGroupRootPropDefs.shape.default, ...rootProps } = props;
   return (
-    <AgentPart handle={agent.handle} slot="root">
+    <AgentShadow primitive={agentSegmentedRadio}>
       {(agentRef) => (
         <RadioGroup
           {...(rootProps as RadioGroup.Props<Value>)}
-          ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, rootProps.ref)}
-          value={agent.value as Value}
-          defaultValue={agent.defaultValue as Value}
-          onValueChange={agent.onValueChange as RadioGroup.Props<Value>['onValueChange']}
+          ref={mergeRefs(agentRef, rootProps.ref)}
           className={classNames('fui-SegmentedControlRadioGroupRoot', className)}
         >
-          <SegmentedControlRadioGroupAgentContext.Provider value={agent.register}>
-            <div className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`)}>{children}</div>
-          </SegmentedControlRadioGroupAgentContext.Provider>
+          <div className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`)}>{children}</div>
         </RadioGroup>
       )}
-    </AgentPart>
+    </AgentShadow>
   );
 }
 SegmentedControlRadioGroupRoot.displayName = 'SegmentedControlRadioGroupRoot';
@@ -82,18 +52,20 @@ type SegmentedControlRadioGroupItemProps<Value = unknown> = Omit<
 
 function SegmentedControlRadioGroupItem<Value = unknown>(props: SegmentedControlRadioGroupItemProps<Value>) {
   const { children, className, style, ...itemProps } = props;
-  const register = React.useContext(SegmentedControlRadioGroupAgentContext);
-  const itemRef = useRegisterAgentItem(register, itemProps.value, children);
 
   return (
-    <Radio.Root
-      {...itemProps}
-      ref={mergeRefs(itemRef as React.Ref<HTMLSpanElement>, itemProps.ref)}
-      className={classNames('fui-reset', 'fui-BaseSegmentedControlTrigger', className)}
-      style={style}
-    >
-      <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
-    </Radio.Root>
+    <AgentItem group={agentSegmentedRadio} value={itemProps.value} disabled={itemProps.disabled}>
+      {(agentRef) => (
+        <Radio.Root
+          {...itemProps}
+          ref={mergeRefs(agentRef, itemProps.ref)}
+          className={classNames('fui-reset', 'fui-BaseSegmentedControlTrigger', className)}
+          style={style}
+        >
+          <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
+        </Radio.Root>
+      )}
+    </AgentItem>
   );
 }
 SegmentedControlRadioGroupItem.displayName = 'SegmentedControlRadioGroupItem';

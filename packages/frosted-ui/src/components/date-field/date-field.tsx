@@ -9,6 +9,9 @@ import {
   DateSegment as AriaDateSegment,
 } from 'react-aria-components';
 import { type GetPropDefTypes } from '../../helpers';
+import { AgentScopeProvider, AgentSlot } from '../../helpers/agent/agent-shadow';
+import { agentDateInput } from '../../helpers/agent/kinds';
+import { agentDateSingle, useAgentDate } from '../../helpers/agent/use-agent-date';
 import { MappedDateValue } from '../calendar';
 import { dateFieldPropDefs } from './date-field.props';
 
@@ -27,25 +30,35 @@ function DateField<T extends AriaDateValue>(props: DateFieldProps<T>) {
     shape = dateFieldPropDefs.shape.default,
     ...dateFieldProps
   } = props;
+  const agent = useAgentDate(agentDateInput, dateFieldProps as never, agentDateSingle);
 
   return (
-    <AriaDateField
-      data-accent-color={color}
-      className={classNames('fui-DateFieldRoot', className, `fui-r-size-${size}`, `fui-shape-${shape}`)}
-      {...dateFieldProps}
-    >
-      <AriaDateInput className="fui-DateFieldInput">
-        {(segment) => (
-          <AriaDateSegment
-            segment={segment}
-            className="fui-DateFieldSegment"
-            style={{
-              minWidth: segment.maxValue != null ? String(segment.maxValue).length + 'ch' : '',
-            }}
-          />
+    <AgentScopeProvider kind={agentDateInput} handle={agent.handle}>
+      <AgentSlot kind={agentDateInput} slot="root">
+        {(agentRef) => (
+          <AriaDateField
+            data-accent-color={color}
+            className={classNames('fui-DateFieldRoot', className, `fui-r-size-${size}`, `fui-shape-${shape}`)}
+            {...dateFieldProps}
+            value={agent.value as DateFieldProps<T>['value']}
+            defaultValue={agent.defaultValue as DateFieldProps<T>['defaultValue']}
+            onChange={agent.onChange as DateFieldProps<T>['onChange']}
+          >
+            <AriaDateInput ref={agentRef} className="fui-DateFieldInput">
+              {(segment) => (
+                <AriaDateSegment
+                  segment={segment}
+                  className="fui-DateFieldSegment"
+                  style={{
+                    minWidth: segment.maxValue != null ? String(segment.maxValue).length + 'ch' : '',
+                  }}
+                />
+              )}
+            </AriaDateInput>
+          </AriaDateField>
         )}
-      </AriaDateInput>
-    </AriaDateField>
+      </AgentSlot>
+    </AgentScopeProvider>
   );
 }
 

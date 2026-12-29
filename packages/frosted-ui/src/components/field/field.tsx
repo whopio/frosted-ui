@@ -3,6 +3,8 @@
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import classNames from 'classnames';
 import * as React from 'react';
+import { AgentShadow, AgentSlot, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentField, agentInput } from '../../helpers/agent/kinds';
 import { Text, type TextProps } from '../text/text';
 
 // ============================================================================
@@ -49,7 +51,17 @@ interface FieldRootProps extends React.ComponentProps<typeof FieldPrimitive.Root
  */
 function FieldRoot(props: FieldRootProps) {
   const { className, ...rootProps } = props;
-  return <FieldPrimitive.Root {...rootProps} className={classNames('fui-FieldRoot', className)} />;
+  return (
+    <AgentShadow primitive={agentField}>
+      {(agentRef) => (
+        <FieldPrimitive.Root
+          {...rootProps}
+          ref={mergeRefs(agentRef, rootProps.ref)}
+          className={classNames('fui-FieldRoot', className)}
+        />
+      )}
+    </AgentShadow>
+  );
 }
 FieldRoot.displayName = 'FieldRoot';
 
@@ -143,11 +155,15 @@ interface FieldControlProps extends React.ComponentProps<typeof FieldPrimitive.C
 const FieldControl = React.forwardRef<HTMLInputElement, FieldControlProps>((props, forwardedRef) => {
   const { className, ...controlProps } = props;
   return (
-    <FieldPrimitive.Control
-      {...controlProps}
-      ref={forwardedRef}
-      className={classNames('fui-FieldControl', className)}
-    />
+    <AgentShadow primitive={agentInput}>
+      {(agentRef) => (
+        <FieldPrimitive.Control
+          {...controlProps}
+          ref={mergeRefs(agentRef, forwardedRef)}
+          className={classNames('fui-FieldControl', className)}
+        />
+      )}
+    </AgentShadow>
   );
 });
 FieldControl.displayName = 'FieldControl';
@@ -325,12 +341,16 @@ const FieldError = React.forwardRef<HTMLDivElement, FieldErrorProps>((props, for
   );
 
   return (
-    <FieldPrimitive.Error
-      {...errorProps}
-      ref={forwardedRef}
-      className={classNames('fui-FieldError', className)}
-      render={render ?? defaultRender}
-    />
+    <AgentSlot kind={agentField} slot="error">
+      {(agentRef) => (
+        <FieldPrimitive.Error
+          {...errorProps}
+          ref={mergeRefs(agentRef, forwardedRef)}
+          className={classNames('fui-FieldError', className)}
+          render={render ?? defaultRender}
+        />
+      )}
+    </AgentSlot>
   );
 });
 FieldError.displayName = 'FieldError';

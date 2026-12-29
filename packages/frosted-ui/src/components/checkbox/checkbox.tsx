@@ -4,7 +4,7 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import classNames from 'classnames';
 import * as React from 'react';
 
-import { AgentShadow, mergeRefs, useMirror } from '../../helpers/agent/agent-shadow';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentCheckbox } from '../../helpers/agent/kinds';
 import { checkboxPropDefs } from './checkbox.props';
 
@@ -82,40 +82,21 @@ const Checkbox = (props: CheckboxProps) => {
     color = checkboxPropDefs.color.default,
     highContrast = checkboxPropDefs.highContrast.default,
     indeterminate,
-    checked: checkedProp,
-    defaultChecked,
-    onCheckedChange,
     ...checkboxProps
   } = props;
-
-  const mirror = useMirror<boolean, Parameters<NonNullable<CheckboxProps['onCheckedChange']>>[1]>(
-    checkedProp,
-    defaultChecked,
-    onCheckedChange,
-    false,
-  );
 
   const Comp = children ? 'label' : 'span';
 
   return (
     <Comp className={classNames('fui-CheckboxRoot', className, `fui-r-size-${size}`)} style={style}>
-      <AgentShadow
-        primitive={agentCheckbox}
-        options={{
-          checked: mirror.current,
-          onCheckedChange: (next: boolean, details: unknown) => mirror.onChange?.(next, details as never),
-        }}
-      >
-        {(ref) => (
+      <AgentShadow primitive={agentCheckbox}>
+        {(agentRef) => (
           <CheckboxPrimitive.Root
             data-accent-color={color}
             data-indeterminate={indeterminate || undefined}
             indeterminate={indeterminate}
             {...checkboxProps}
-            ref={mergeRefs(ref, checkboxProps.ref)}
-            checked={mirror.value}
-            defaultChecked={mirror.defaultValue}
-            onCheckedChange={mirror.onChange}
+            ref={mergeRefs(agentRef, checkboxProps.ref)}
             className={classNames('fui-reset', 'fui-CheckboxButton', {
               'fui-high-contrast': highContrast,
             })}

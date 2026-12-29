@@ -5,9 +5,8 @@ import classNames from 'classnames';
 import * as React from 'react';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentPart, mergeRefs, useAgentMany } from '../../helpers/agent/agent-shadow';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentToggleGroup } from '../../helpers/agent/kinds';
-import { ToggleGroupAgentContext } from '../base-toggle/base-toggle';
 import { ButtonGroupContext, useButtonGroupContextValue } from '../button-group/button-group-context';
 import { buttonGroupPropDefs } from '../button-group/button-group.props';
 
@@ -35,35 +34,24 @@ function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Valu
     shape,
     color,
     highContrast,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
     ...groupProps
   } = props;
   const contextValue = useButtonGroupContextValue({ size, variant, shape, color, highContrast });
-  const agent = useAgentMany<Value, BaseToggleGroup.ChangeEventDetails>(
-    agentToggleGroup,
-    { value: valueProp as Value[] | undefined, defaultValue: defaultValue as Value[] | undefined, onValueChange },
-    !!groupProps.multiple,
-  );
+  const multiple = !!groupProps.multiple;
+  const agentOptions = React.useMemo(() => ({ multiple }), [multiple]);
 
   return (
     <ButtonGroupContext.Provider value={contextValue}>
-      <ToggleGroupAgentContext.Provider value={agent.register}>
-        <AgentPart handle={agent.handle} slot="root">
-          {(agentRef) => (
-            <BaseToggleGroup
-              orientation={orientation}
-              {...groupProps}
-              ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, groupProps.ref)}
-              value={agent.value}
-              defaultValue={agent.defaultValue}
-              onValueChange={agent.onValueChange}
-              className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
-            />
-          )}
-        </AgentPart>
-      </ToggleGroupAgentContext.Provider>
+      <AgentShadow primitive={agentToggleGroup} options={agentOptions}>
+        {(agentRef) => (
+          <BaseToggleGroup
+            orientation={orientation}
+            {...groupProps}
+            ref={mergeRefs(agentRef, groupProps.ref)}
+            className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
+          />
+        )}
+      </AgentShadow>
     </ButtonGroupContext.Provider>
   );
 }

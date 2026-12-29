@@ -7,6 +7,9 @@ import classNames from 'classnames';
 import React, { useRef } from 'react';
 import { Popover } from '../';
 import { GetPropDefTypes } from '../../helpers';
+import { AgentScopeProvider, AgentSlot, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentDatePicker } from '../../helpers/agent/kinds';
+import { agentDateRange, useAgentDate } from '../../helpers/agent/use-agent-date';
 import { CalendarIcon } from '../../icons';
 import { MappedDateValue, RangeCalendar } from '../calendar';
 import { DateField } from '../date-field';
@@ -34,9 +37,15 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
     color = datePickerPropDefs.color.default,
     size = datePickerPropDefs.size.default,
     shape = datePickerPropDefs.shape.default,
-    ...datePickerProps
+    ...rangeProps
   } = otherProps;
-  datePickerProps.onChange;
+  const agent = useAgentDate(agentDatePicker, rangeProps as never, agentDateRange);
+  const datePickerProps = {
+    ...rangeProps,
+    value: agent.value,
+    defaultValue: agent.defaultValue,
+    onChange: agent.onChange,
+  } as DateRangePickerProps<T>;
   const state = useDateRangePickerState({
     ...datePickerProps,
     // shouldCloseOnSelect: false,
@@ -49,51 +58,63 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
     endFieldProps: { onChange: onEndChange, ...endFieldProps },
     buttonProps: { isDisabled: isButtonDisabled, onPress: onButtonClick, ...otherButtonProps },
     calendarProps,
-  } = useDateRangePicker(props, state, ref);
+  } = useDateRangePicker(datePickerProps, state, ref);
 
   return (
-    <div {...groupProps} ref={ref} className={classNames('fui-DateRangePickerRoot', className)}>
-      <DateField
-        {...startFieldProps}
-        color={color}
-        size={size}
-        shape={shape}
-        // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
-        onChange={onStartChange}
-      />
-      <DateField
-        {...endFieldProps}
-        color={color}
-        size={size}
-        shape={shape}
-        // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
-        onChange={onEndChange}
-      />
-      <Popover.Root open={state.isOpen} onOpenChange={(open) => state.setOpen(open)}>
-        <Popover.Trigger>
-          <IconButton
-            {...otherButtonProps}
-            disabled={isButtonDisabled}
-            // @ts-expect-error fix mismatching onPress and onClick types
-            onClick={onButtonClick}
-            onKeyDown={(e) => {
-              // Radix and Aria keyboard event handlers are clashing
-              // when pressing space or enter on the button.
-              // Stop propagation to avoid that.
-              if (e.code === 'Space' || e.code === 'Enter') {
-                e.stopPropagation();
-              }
-            }}
-            size={size}
-            shape={shape}
+    <AgentScopeProvider kind={agentDatePicker} handle={agent.handle}>
+      <AgentSlot kind={agentDatePicker} slot="root">
+        {(agentRef) => (
+          <div
+            {...groupProps}
+            ref={mergeRefs(agentRef, ref)}
+            className={classNames('fui-DateRangePickerRoot', className)}
           >
-            <CalendarIcon size={size} />
-          </IconButton>
-        </Popover.Trigger>
-        <Popover.Content variant="translucent" align="center">
-          <RangeCalendar {...calendarProps} />
-        </Popover.Content>
-      </Popover.Root>
-    </div>
+            <HiddenFromAgent>
+              <DateField
+                {...startFieldProps}
+                color={color}
+                size={size}
+                shape={shape}
+                // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
+                onChange={onStartChange}
+              />
+              <DateField
+                {...endFieldProps}
+                color={color}
+                size={size}
+                shape={shape}
+                // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
+                onChange={onEndChange}
+              />
+              <Popover.Root open={state.isOpen} onOpenChange={(open) => state.setOpen(open)}>
+                <Popover.Trigger>
+                  <IconButton
+                    {...otherButtonProps}
+                    disabled={isButtonDisabled}
+                    // @ts-expect-error fix mismatching onPress and onClick types
+                    onClick={onButtonClick}
+                    onKeyDown={(e) => {
+                      // Radix and Aria keyboard event handlers are clashing
+                      // when pressing space or enter on the button.
+                      // Stop propagation to avoid that.
+                      if (e.code === 'Space' || e.code === 'Enter') {
+                        e.stopPropagation();
+                      }
+                    }}
+                    size={size}
+                    shape={shape}
+                  >
+                    <CalendarIcon size={size} />
+                  </IconButton>
+                </Popover.Trigger>
+                <Popover.Content variant="translucent" align="center">
+                  <RangeCalendar {...calendarProps} />
+                </Popover.Content>
+              </Popover.Root>
+            </HiddenFromAgent>
+          </div>
+        )}
+      </AgentSlot>
+    </AgentScopeProvider>
   );
 }

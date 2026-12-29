@@ -4,48 +4,21 @@ import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import classNames from 'classnames';
 import * as React from 'react';
 
-import {
-  AgentPart,
-  mergeRefs,
-  useAgentChoice,
-  useRegisterAgentItem,
-  type AgentHandle,
-  type RegisterItem,
-} from '../../helpers/agent/agent-shadow';
-import { agentTabs } from '../../helpers/agent/kinds';
 import { tabsListPropDefs } from './tabs.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import { AgentGroup, AgentItem, AgentRoot, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentTabs } from '../../helpers/agent/kinds';
 
 type TabsRootProps = Omit<PropsWithoutColor<typeof TabsPrimitive.Root>, 'className' | 'render' | 'orientation'> &
   Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue'>;
-type TabsValueChange = NonNullable<React.ComponentProps<typeof TabsPrimitive.Root>['onValueChange']>;
-
-const TabsAgentContext = React.createContext<
-  { handle: AgentHandle | undefined; register: RegisterItem | undefined } | undefined
->(undefined);
 
 const TabsRoot = (props: TabsRootProps) => {
-  const { className, value: valueProp, defaultValue, onValueChange, ...rootProps } = props;
-  const agent = useAgentChoice<unknown, Parameters<TabsValueChange>[1]>(
-    agentTabs,
-    { value: valueProp, defaultValue, onValueChange },
-    0,
-  );
-  const context = React.useMemo(
-    () => ({ handle: agent.handle, register: agent.register }),
-    [agent.handle, agent.register],
-  );
+  const { className, ...rootProps } = props;
   return (
-    <TabsAgentContext.Provider value={context}>
-      <TabsPrimitive.Root
-        {...rootProps}
-        value={agent.value}
-        defaultValue={agent.defaultValue}
-        onValueChange={agent.onValueChange}
-        className={classNames('fui-TabsRoot', className)}
-      />
-    </TabsAgentContext.Provider>
+    <AgentGroup kind={agentTabs}>
+      <TabsPrimitive.Root {...rootProps} className={classNames('fui-TabsRoot', className)} />
+    </AgentGroup>
   );
 };
 TabsRoot.displayName = 'TabsRoot';
@@ -63,20 +36,19 @@ const TabsList = (props: TabsListProps) => {
     highContrast = tabsListPropDefs.highContrast.default,
     ...listProps
   } = props;
-  const agent = React.useContext(TabsAgentContext);
   return (
-    <AgentPart handle={agent?.handle} slot="root">
+    <AgentRoot kind={agentTabs}>
       {(agentRef) => (
         <TabsPrimitive.List
           {...listProps}
-          ref={mergeRefs(agentRef as React.Ref<HTMLDivElement>, listProps.ref)}
+          ref={mergeRefs(agentRef, listProps.ref)}
           data-accent-color={color}
           className={classNames('fui-BaseTabsList', 'fui-TabsList', className, `fui-r-size-${size}`, {
             'fui-high-contrast': highContrast,
           })}
         />
       )}
-    </AgentPart>
+    </AgentRoot>
   );
 };
 TabsList.displayName = 'TabsList';
@@ -86,16 +58,18 @@ type TabsTriggerProps = Omit<PropsWithoutColor<typeof TabsPrimitive.Tab>, 'class
 
 const TabsTrigger = (props: TabsTriggerProps) => {
   const { className, children, ...triggerProps } = props;
-  const agent = React.useContext(TabsAgentContext);
-  const itemRef = useRegisterAgentItem(agent?.register, triggerProps.value, children);
   return (
-    <TabsPrimitive.Tab
-      {...triggerProps}
-      ref={mergeRefs(itemRef as React.Ref<HTMLButtonElement>, triggerProps.ref)}
-      className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsTrigger', className)}
-    >
-      <span className="fui-BaseTabsTriggerInner fui-TabsTriggerInner">{children}</span>
-    </TabsPrimitive.Tab>
+    <AgentItem group={agentTabs} value={triggerProps.value} disabled={triggerProps.disabled}>
+      {(agentRef) => (
+        <TabsPrimitive.Tab
+          {...triggerProps}
+          ref={mergeRefs(agentRef, triggerProps.ref)}
+          className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsTrigger', className)}
+        >
+          <span className="fui-BaseTabsTriggerInner fui-TabsTriggerInner">{children}</span>
+        </TabsPrimitive.Tab>
+      )}
+    </AgentItem>
   );
 };
 TabsTrigger.displayName = 'TabsTrigger';
