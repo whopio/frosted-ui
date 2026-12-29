@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import * as React from 'react';
 import { GetPropDefTypes } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentButton } from '../../helpers/agent/kinds';
+import { agentLink } from '../../helpers/agent/kinds';
 import { tabsNavPropDefs } from './tabs-nav.props';
 
 type TabsNavOwnProps = GetPropDefTypes<typeof tabsNavPropDefs>;
@@ -61,7 +61,7 @@ const TabsNavLink = (props: TabsNavLinkProps) => {
   // tabs by itself to look for fields, which here would leave the page.
   return (
     <NavigationMenu.Item className="fui-TabsNavItem">
-      <AgentShadow primitive={agentButton}>
+      <AgentShadow primitive={agentLink}>
         {(agentRef) => (
           <NavigationMenu.Link
             {...linkProps}

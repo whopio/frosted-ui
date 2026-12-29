@@ -141,6 +141,63 @@ describe.each([
   });
 });
 
+describe.each([
+  ['TabsNav', TabsNav],
+  ['SegmentedControlNav', SegmentedControlNav],
+] as const)('%s: the current link', (_name, Nav) => {
+  const Sections = ({ current, onPick }: { current: string; onPick?: (name: string) => void }) => (
+    <Nav.Root aria-label="Sections">
+      {['Overview', 'Billing'].map((name) => (
+        <Nav.Link
+          key={name}
+          href={`#${name}`}
+          active={current === name}
+          onClick={(event) => {
+            event.preventDefault();
+            onPick?.(name);
+          }}
+        >
+          {name}
+        </Nav.Link>
+      ))}
+    </Nav.Root>
+  );
+
+  const App = () => {
+    const [current, setCurrent] = React.useState('Overview');
+    return <Sections current={current} onPick={setCurrent} />;
+  };
+
+  it('the agent sees which link the page is on, and follows the app when it moves', async () => {
+    const { rerender } = render(<Sections current="Overview" />);
+    await settle();
+    expect(entry('Overview')).toMatchObject({ component: 'button', current: true });
+    expect(entry('Billing')).toMatchObject({ component: 'button', current: false });
+
+    rerender(<Sections current="Billing" />);
+    await settle();
+    expect(entry('Overview')).toMatchObject({ current: false });
+    expect(entry('Billing')).toMatchObject({ current: true });
+  });
+
+  it('pressing a link follows it, and the agent hears it became current', async () => {
+    render(<App />);
+    await settle();
+    const result = await run([{ ref: 'Billing', action: 'press' }]);
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(screen.getByRole('link', { name: 'Billing' })).toHaveAttribute('aria-current', 'page');
+    expect(entry('Billing')).toMatchObject({ current: true });
+    expect(entry('Overview')).toMatchObject({ current: false });
+  });
+});
+
+it('a plain button has no current link state', async () => {
+  render(<Button aria-current="page">Save</Button>);
+  await settle();
+  expect(entry('Save')).toMatchObject({ component: 'button' });
+  expect(entry('Save')).not.toHaveProperty('current');
+});
+
 describe('CreditCard', () => {
   const Card = ({
     onNumberChange,

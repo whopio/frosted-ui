@@ -22,6 +22,7 @@ const byKind: Record<AgentKind, AnyPrimitive> = {
   drawer: primitives.agentDrawer,
   field: primitives.agentField,
   input: primitives.agentInput,
+  link: primitives.agentLink,
   menu: primitives.agentMenu,
   'number-input': primitives.agentNumberInput,
   popover: primitives.agentPopover,

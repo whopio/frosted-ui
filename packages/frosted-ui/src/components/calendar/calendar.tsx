@@ -33,7 +33,13 @@ import React, { useRef } from 'react';
 import { Select } from '../';
 import { AgentScopeProvider, AgentSlot, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentDatePicker } from '../../helpers/agent/kinds';
-import { agentDateRange, agentDateSingle, useAgentDate } from '../../helpers/agent/use-agent-date';
+import {
+  agentDateRange,
+  agentDateSingle,
+  useAgentDate,
+  useAgentDateView,
+  useShowAgentDate,
+} from '../../helpers/agent/use-agent-date';
 import { IconButton } from '../icon-button';
 
 export type MappedDateValue<T> = T extends ZonedDateTime
@@ -50,7 +56,8 @@ type CalendarProps = Omit<CalendarStateOptions, 'locale' | 'createCalendar'> & {
 
 function Calendar({ className, ...otherProps }: CalendarProps) {
   const { locale } = useLocale();
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle);
+  const view = useAgentDateView();
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle, view);
   const props = {
     ...otherProps,
     value: agent.value,
@@ -62,6 +69,7 @@ function Calendar({ className, ...otherProps }: CalendarProps) {
     locale,
     createCalendar,
   });
+  useShowAgentDate(view, state);
 
   // Destructuring props to remap/omit React Aria button props to avoid warnings
   const {
@@ -133,7 +141,8 @@ type RangeCalendarProps = Omit<RangeCalendarStateOptions, 'locale' | 'createCale
 
 function RangeCalendar({ className, ...otherProps }: RangeCalendarProps) {
   const { locale } = useLocale();
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateRange);
+  const view = useAgentDateView();
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateRange, view);
   const props = {
     ...otherProps,
     value: agent.value,
@@ -145,6 +154,7 @@ function RangeCalendar({ className, ...otherProps }: RangeCalendarProps) {
     locale,
     createCalendar,
   });
+  useShowAgentDate(view, state);
   const ref = useRef<HTMLDivElement>(null);
 
   // Destructuring props to remap/omit React Aria button props to avoid warnings

@@ -9,7 +9,12 @@ import { Popover } from '../';
 import { GetPropDefTypes } from '../../helpers';
 import { AgentScopeProvider, AgentSlot, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
 import { agentDatePicker } from '../../helpers/agent/kinds';
-import { agentDateSingle, useAgentDate } from '../../helpers/agent/use-agent-date';
+import {
+  AgentDateViewContext,
+  agentDateSingle,
+  useAgentDate,
+  useAgentDateView,
+} from '../../helpers/agent/use-agent-date';
 import { CalendarIcon } from '../../icons';
 import { Calendar, MappedDateValue } from '../calendar';
 import { DateField } from '../date-field';
@@ -31,7 +36,8 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
     shape = datePickerPropDefs.shape.default,
     ...otherProps
   } = props;
-  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle);
+  const view = useAgentDateView();
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle, view);
   const datePickerProps = {
     ...otherProps,
     value: agent.value,
@@ -83,7 +89,9 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
                   </IconButton>
                 </Popover.Trigger>
                 <Popover.Content variant="translucent" align="center">
-                  <Calendar {...calendarProps} />
+                  <AgentDateViewContext.Provider value={view}>
+                    <Calendar {...calendarProps} />
+                  </AgentDateViewContext.Provider>
                 </Popover.Content>
               </Popover.Root>
             </HiddenFromAgent>

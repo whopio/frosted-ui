@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import * as React from 'react';
 import type { GetPropDefTypes } from '../../helpers';
 import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
-import { agentButton } from '../../helpers/agent/kinds';
+import { agentLink } from '../../helpers/agent/kinds';
 import { segmentedControlNavRootPropDefs } from './segmented-control-nav.props';
 
 type SegmentedControlNavRootOwnProps = GetPropDefTypes<typeof segmentedControlNavRootPropDefs>;
@@ -41,7 +41,7 @@ const SegmentedControlNavLink = (props: SegmentedControlNavLinkProps) => {
 
   return (
     <NavigationMenu.Item className="fui-SegmentedControlNavItem">
-      <AgentShadow primitive={agentButton}>
+      <AgentShadow primitive={agentLink}>
         {(agentRef) => (
           <NavigationMenu.Link
             {...linkProps}

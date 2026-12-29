@@ -12,6 +12,8 @@ const agentDialog = 'dialog';
 const agentDrawer = 'drawer';
 const agentField = 'field';
 const agentInput = 'input';
+// A link the page marks as current with `aria-current`, like a nav's.
+const agentLink = 'link';
 const agentMenu = 'menu';
 const agentNumberInput = 'number-input';
 const agentPopover = 'popover';
@@ -40,6 +42,7 @@ type AgentKind =
   | typeof agentDrawer
   | typeof agentField
   | typeof agentInput
+  | typeof agentLink
   | typeof agentMenu
   | typeof agentNumberInput
   | typeof agentPopover
@@ -67,6 +70,7 @@ export {
   agentDrawer,
   agentField,
   agentInput,
+  agentLink,
   agentMenu,
   agentNumberInput,
   agentPopover,

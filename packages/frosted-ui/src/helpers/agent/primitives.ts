@@ -2,6 +2,7 @@ import { createChange, definePrimitive, type ChangeDetails, type Part } from '@u
 import { flushSync } from 'react-dom';
 
 import { agentKey as keyOf, type AgentDataItem } from './items';
+import { watchValue, type TextControl } from './watch-value';
 
 function fieldsetsAround(el: Element) {
   const fieldsets: HTMLFieldSetElement[] = [];
@@ -298,47 +299,12 @@ const agentAccordion = many(
 );
 const agentToggleGroup = many('toggle-group', ['setValue', 'toggle'], byAttribute('aria-pressed'), false);
 
-type TextControl = HTMLInputElement | HTMLTextAreaElement;
-
 // Text inputs stay uncontrolled, as react-hook-form's `register` expects. The agent writes
 // the DOM value and fires `input`, so React's `onChange` runs as if a person typed. React
 // handles the event before this returns, and puts back a controlled value the app didn't take.
 function typeInto(input: TextControl, value: string) {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')?.set?.call(input, value);
   input.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-// Calls `read` whenever the value an input shows may have changed. React writes a controlled
-// value through the `value` property without an event: when the app sets it, and when it puts
-// it back after an `input` the app didn't take. A form reset writes it with neither.
-function watchValue(input: TextControl, read: () => void) {
-  let watching = true;
-  const notify = () => watching && read();
-  const onReset = (event: Event) => event.target === input.form && queueMicrotask(notify);
-  input.addEventListener('input', notify);
-  input.ownerDocument.addEventListener('reset', onReset, true);
-  // React keeps its own `value` property on the input to track it, so this one wraps that.
-  const own = Object.getOwnPropertyDescriptor(input, 'value');
-  const base = own ?? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value');
-  const wrapper: PropertyDescriptor = {
-    configurable: true,
-    enumerable: base?.enumerable,
-    get: () => base?.get?.call(input),
-    set: (value: string) => {
-      base?.set?.call(input, value);
-      notify();
-    },
-  };
-  if (base?.get && base.set) Object.defineProperty(input, 'value', wrapper);
-  return () => {
-    watching = false;
-    input.removeEventListener('input', notify);
-    input.ownerDocument.removeEventListener('reset', onReset, true);
-    // A wrapper someone added since still calls this one, which then only passes through.
-    if (Object.getOwnPropertyDescriptor(input, 'value')?.set !== wrapper.set) return;
-    if (own) Object.defineProperty(input, 'value', own);
-    else Reflect.deleteProperty(input, 'value');
-  };
 }
 
 const watchTyping = (key: string) => ({
@@ -772,6 +738,19 @@ const agentButton = definePrimitive({
   agent: { actions: [] },
 });
 
+const isCurrent = (el: HTMLElement | undefined) => !!el?.matches('[aria-current]:not([aria-current="false"])');
+
+// A link the agent presses to follow, like a nav's, which ui-sdk lists as a button. `current`
+// says which one the page is on.
+const agentLink = definePrimitive({
+  name: 'button',
+  controlled: ['current'],
+  state: () => ({ current: false }),
+  api: (context) => ({ internal: { read: () => ({ current: isCurrent(context.element('root')) }) } }),
+  slots: (slot) => ({ root: slot(watchRoot) }),
+  agent: { actions: [] },
+});
+
 // A field's error messages, as base-ui shows them, which the agent reads to fix what it typed.
 // One that is animating out is already gone.
 const agentField = definePrimitive({
@@ -836,6 +815,7 @@ export {
   agentDrawer,
   agentField,
   agentInput,
+  agentLink,
   agentMenu,
   agentNumberInput,
   agentPopover,

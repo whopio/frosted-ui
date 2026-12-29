@@ -1,8 +1,18 @@
 'use client';
 
-import { parseDate, toCalendar, toCalendarDateTime, toZoned, type DateValue } from '@internationalized/date';
+import {
+  parseDate,
+  toCalendar,
+  toCalendarDate,
+  toCalendarDateTime,
+  toZoned,
+  type DateValue,
+} from '@internationalized/date';
+import type { CalendarState, RangeCalendarState } from '@react-stately/calendar';
+import * as React from 'react';
 
-import { useAgentHandle, useMirror } from './agent-shadow';
+import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
+import { AgentAdapterContext, useAgentHandle, useMirror } from './agent-shadow';
 import type { AgentKind } from './kinds';
 
 type Iso = string | [string, string];
@@ -43,6 +53,8 @@ type Convert<V> = {
   fromIso: (iso: Iso, current: V | null, props: AgentDateProps<V>) => V;
   // The date a day stands for, to ask the app whether it's available.
   dayOf: (iso: string, current: V | null, props: AgentDateProps<V>) => DateValue;
+  // The date a calendar turns to, to show the value.
+  shown: (value: V) => DateValue;
 };
 
 const single: Convert<DateValue> = {
@@ -50,6 +62,7 @@ const single: Convert<DateValue> = {
   toIso: (value) => isoOf(value) ?? null,
   fromIso: (iso, current, props) => single.dayOf(iso as string, current, props),
   dayOf: (iso, current, props) => dateFrom(iso, current ?? props.placeholderValue, props.granularity),
+  shown: (value) => value,
 };
 
 const range: Convert<DateRange> = {
@@ -60,14 +73,48 @@ const range: Convert<DateRange> = {
     end: dateFrom(iso[1], current?.end ?? props.placeholderValue, props.granularity),
   }),
   dayOf: (iso, current, props) => dateFrom(iso, current?.start ?? props.placeholderValue, props.granularity),
+  shown: (value) => value.start,
 };
 
+type ShowDate = (date: DateValue) => void;
+// Where a calendar shows the dates the agent picks.
+type AgentDateView = { current: ShowDate | undefined };
+
+// A date picker's popup calendar isn't the agent's: the picker hands it what its agent picks.
+const AgentDateViewContext = React.createContext<AgentDateView | null>(null);
+
+function useAgentDateView(): AgentDateView {
+  const own = React.useRef<ShowDate | undefined>(undefined);
+  return React.useContext(AgentDateViewContext) ?? own;
+}
+
+// Turns a calendar to a date the agent picks, as a person turns to its month to pick it. This
+// goes through react-aria's focused date, so an app that controls it with `focusedValue` hears
+// it in `onFocusChange` and decides. Focus stays where it was, and a range a person started
+// gives way to the agent's.
+function useShowAgentDate(view: AgentDateView, state: CalendarState | RangeCalendarState) {
+  const enabled = React.useContext(AgentAdapterContext) !== null;
+  useIsomorphicLayoutEffect(() => {
+    if (!enabled) return;
+    const show = (date: DateValue) => {
+      if ('anchorDate' in state && state.anchorDate) state.setAnchorDate(null);
+      state.setFocusedDate(toCalendar(toCalendarDate(date), state.focusedDate.calendar));
+      state.setFocused(state.isFocused);
+    };
+    view.current = show;
+    return () => {
+      if (view.current === show) view.current = undefined;
+    };
+  });
+}
+
 // A react-aria date component's value, which the agent reads and sets as ISO days, like
-// "2030-03-12", or a range as [start, end].
+// "2030-03-12", or a range as [start, end]. A calendar passes its `view`, to show the date.
 function useAgentDate<V extends DateValue | DateRange>(
   kind: AgentKind,
   props: AgentDateProps<V>,
   mode: typeof single | typeof range,
+  view?: AgentDateView,
 ) {
   const mirror = useMirror<V | null, []>(props.value, props.defaultValue, props.onChange, null);
   const convert = mode as unknown as Convert<V>;
@@ -82,10 +129,20 @@ function useAgentDate<V extends DateValue | DateRange>(
     isDateUnavailable:
       isDateUnavailable && ((iso: string) => isDateUnavailable(convert.dayOf(iso, mirror.current, props))),
     allowsNonContiguousRanges: !!props.allowsNonContiguousRanges,
-    onValueChange: (iso: Iso | null) =>
-      mirror.onChange?.(iso === null ? null : convert.fromIso(iso, mirror.current, props)),
+    onValueChange: (iso: Iso | null) => {
+      const next = iso === null ? null : convert.fromIso(iso, mirror.current, props);
+      if (next) view?.current?.(convert.shown(next));
+      mirror.onChange?.(next);
+    },
   });
   return { handle, value: mirror.value, defaultValue: mirror.defaultValue, onChange: mirror.onChange };
 }
 
-export { range as agentDateRange, single as agentDateSingle, useAgentDate };
+export {
+  AgentDateViewContext,
+  range as agentDateRange,
+  single as agentDateSingle,
+  useAgentDate,
+  useAgentDateView,
+  useShowAgentDate,
+};

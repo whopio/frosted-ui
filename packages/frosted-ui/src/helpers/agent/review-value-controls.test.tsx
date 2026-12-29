@@ -130,6 +130,8 @@ describe('TextField: snapshot and result match the screen', () => {
     expect(result.ok, result.error?.message).toBe(true);
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      // The bridge reads the field once the reset is done, after the event.
+      await new Promise((resolve) => setTimeout(resolve));
     });
     expect(inputNamed('Name').value).toBe('Ada');
     expect(byLabel('Name')?.value).toBe('Ada');
