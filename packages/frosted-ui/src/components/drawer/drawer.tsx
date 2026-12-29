@@ -3,7 +3,14 @@
 import { DialogRootActions, Dialog as DrawerPrimitive } from '@base-ui/react/dialog';
 import classNames from 'classnames';
 import * as React from 'react';
-import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
 import { agentDrawer } from '../../helpers/agent/kinds';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
@@ -26,18 +33,19 @@ interface DrawerRootProps<T = unknown> extends Omit<RootProps, 'modal' | 'childr
 }
 
 function DrawerRoot<T = unknown>(props: DrawerRootProps<T>) {
-  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentDrawer, { open, defaultOpen, onOpenChange, actionsRef, handle: props.handle });
   return (
-    <AgentScopeProvider kind={agentDrawer} handle={agent.handle}>
+    <AgentPopupScope kind={agentDrawer} popup={agent}>
       <DrawerPrimitive.Root
         {...(rootProps as RootProps)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
         modal
       />
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
 }
 DrawerRoot.displayName = 'DrawerRoot';
@@ -54,7 +62,7 @@ interface DrawerTriggerProps<T = unknown> extends Omit<
 }
 function DrawerTrigger<T = unknown>({ children, ...props }: DrawerTriggerProps<T>) {
   return (
-    <AgentTrigger kind={agentDrawer} handle={props.handle}>
+    <AgentTrigger kind={agentDrawer} handle={props.handle} withPayload={props.payload !== undefined}>
       {(agentRef) => (
         <DrawerPrimitive.Trigger
           {...(props as React.ComponentProps<typeof DrawerPrimitive.Trigger>)}
@@ -83,16 +91,22 @@ const DrawerContent = (props: DrawerContentProps) => {
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
     event.stopPropagation();
   }, []);
+  const focus = useAgentFocus(agentDrawer, popupProps.finalFocus);
 
   return (
     <DrawerPrimitive.Portal container={container} keepMounted={keepMounted}>
       <DrawerPrimitive.Backdrop className="fui-DialogBackdrop fui-DrawerBackdrop" />
       <AgentSlot kind={agentDrawer} slot="content">
         {(agentRef) => (
-          <DrawerPrimitive.Viewport ref={agentRef} className="fui-DrawerOverlay" onKeyDown={handleKeyDown}>
+          <DrawerPrimitive.Viewport
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
+            className="fui-DrawerOverlay"
+            onKeyDown={handleKeyDown}
+          >
             <Theme
               render={<DrawerPrimitive.Popup />}
               {...popupProps}
+              {...focus.props}
               aria-describedby={undefined}
               className={classNames('fui-DrawerContent', className)}
             >

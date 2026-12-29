@@ -13,7 +13,14 @@ import {
 } from './context-menu.props';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
 import { agentContextMenu, agentMenu } from '../../helpers/agent/kinds';
 
 // Types from Base UI
@@ -23,17 +30,18 @@ type RootProps = React.ComponentProps<typeof ContextMenuPrimitive.Root>;
 interface ContextMenuRootProps extends Omit<RootProps, 'className' | 'render'> {}
 
 function ContextMenuRoot(props: ContextMenuRootProps) {
-  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentContextMenu, { open: openProp, defaultOpen, onOpenChange });
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentContextMenu, { open, defaultOpen, onOpenChange, actionsRef });
   return (
-    <AgentScopeProvider kind={agentContextMenu} handle={agent.handle}>
+    <AgentPopupScope kind={agentContextMenu} popup={agent}>
       <ContextMenuPrimitive.Root
         {...rootProps}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
       />
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
 }
 ContextMenuRoot.displayName = 'ContextMenuRoot';
@@ -104,12 +112,13 @@ const ContextMenuContent = (props: ContextMenuContentProps) => {
     () => ({ size, color: resolvedColor, variant }),
     [size, resolvedColor, variant],
   );
+  const focus = useAgentFocus(agentContextMenu, popupProps.finalFocus);
   return (
     <ContextMenuPrimitive.Portal container={container} keepMounted={keepMounted}>
       <AgentSlot kind={agentContextMenu} slot="content">
         {(agentRef) => (
           <ContextMenuPrimitive.Positioner
-            ref={agentRef}
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
             className="fui-ContextMenuPositioner"
             side={side}
             sideOffset={sideOffset}
@@ -121,6 +130,7 @@ const ContextMenuContent = (props: ContextMenuContentProps) => {
               render={<ContextMenuPrimitive.Popup />}
               data-accent-color={resolvedColor}
               {...popupProps}
+              {...focus.props}
               className={classNames(
                 'fui-BaseMenuContent',
                 'fui-ContextMenuContent',
@@ -277,17 +287,18 @@ interface ContextMenuSubProps extends Omit<
   'className'
 > {}
 // A submenu is a menu of its own, which the agent opens from its parent's content.
-const ContextMenuSub: React.FC<ContextMenuSubProps> = ({ open: openProp, defaultOpen, onOpenChange, ...props }) => {
-  const agent = useAgentOpen(agentMenu, { open: openProp, defaultOpen, onOpenChange });
+const ContextMenuSub: React.FC<ContextMenuSubProps> = ({ open, defaultOpen, onOpenChange, actionsRef, ...props }) => {
+  const agent = useAgentOpen(agentMenu, { open, defaultOpen, onOpenChange, actionsRef });
   return (
-    <AgentScopeProvider kind={agentMenu} handle={agent.handle}>
+    <AgentPopupScope kind={agentMenu} popup={agent}>
       <ContextMenuPrimitive.SubmenuRoot
         {...props}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
       />
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
 };
 ContextMenuSub.displayName = 'ContextMenuSub';
@@ -352,12 +363,13 @@ const ContextMenuSubContent = (props: ContextMenuSubContentProps) => {
     ...popupProps
   } = props;
   const { size, color, variant } = React.useContext(ContextMenuContentContext);
+  const focus = useAgentFocus(agentMenu, popupProps.finalFocus);
   return (
     <ContextMenuPrimitive.Portal container={container} keepMounted={keepMounted}>
       <AgentSlot kind={agentMenu} slot="content">
         {(agentRef) => (
           <ContextMenuPrimitive.Positioner
-            ref={agentRef}
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
             className="fui-ContextMenuPositioner"
             sideOffset={sideOffset}
             alignOffset={alignOffset}
@@ -367,6 +379,7 @@ const ContextMenuSubContent = (props: ContextMenuSubContentProps) => {
               render={<ContextMenuPrimitive.Popup />}
               data-accent-color={color}
               {...popupProps}
+              {...focus.props}
               className={classNames(
                 'fui-BaseMenuContent',
                 'fui-BaseMenuSubContent',

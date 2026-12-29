@@ -9,7 +9,14 @@ import { Text } from '../text';
 import { dialogContentPropDefs } from './dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
-import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
 import { agentDialog } from '../../helpers/agent/kinds';
 import type { TextProps } from '../text';
 
@@ -30,18 +37,19 @@ interface DialogRootProps<T = unknown> extends Omit<RootProps, 'modal' | 'childr
   handle?: DialogHandle<T>;
 }
 function DialogRoot<T = unknown>(props: DialogRootProps<T>) {
-  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentDialog, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentDialog, { open, defaultOpen, onOpenChange, actionsRef, handle: props.handle });
   return (
-    <AgentScopeProvider kind={agentDialog} handle={agent.handle}>
+    <AgentPopupScope kind={agentDialog} popup={agent}>
       <DialogPrimitive.Root
         {...(rootProps as RootProps)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
         modal
       />
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
 }
 DialogRoot.displayName = 'DialogRoot';
@@ -58,7 +66,7 @@ interface DialogTriggerProps<T = unknown> extends Omit<
 }
 function DialogTrigger<T = unknown>({ children, ...props }: DialogTriggerProps<T>) {
   return (
-    <AgentTrigger kind={agentDialog} handle={props.handle}>
+    <AgentTrigger kind={agentDialog} handle={props.handle} withPayload={props.payload !== undefined}>
       {(agentRef) => (
         <DialogPrimitive.Trigger
           {...(props as React.ComponentProps<typeof DialogPrimitive.Trigger>)}
@@ -103,16 +111,22 @@ const DialogContent = (props: DialogContentProps) => {
   }, []);
 
   const contextValue = React.useMemo(() => ({ size }), [size]);
+  const focus = useAgentFocus(agentDialog, popupProps.finalFocus);
 
   return (
     <DialogPrimitive.Portal container={container} keepMounted={keepMounted}>
       <DialogPrimitive.Backdrop className="fui-DialogBackdrop" />
       <AgentSlot kind={agentDialog} slot="content">
         {(agentRef) => (
-          <DialogPrimitive.Viewport ref={agentRef} className="fui-DialogOverlay" onKeyDown={handleKeyDown}>
+          <DialogPrimitive.Viewport
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
+            className="fui-DialogOverlay"
+            onKeyDown={handleKeyDown}
+          >
             <Theme
               render={<DialogPrimitive.Popup />}
               {...popupProps}
+              {...focus.props}
               className={classNames('fui-DialogContent', className, `fui-r-size-${size}`)}
             >
               <DialogContentContext.Provider value={contextValue}>{children}</DialogContentContext.Provider>

@@ -10,7 +10,14 @@ import { alertDialogContentPropDefs } from './alert-dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
 import type { TextProps } from '../text';
-import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
 import { agentAlertDialog } from '../../helpers/agent/kinds';
 
 // Handle type - extracts the return type of createHandle with a generic
@@ -27,17 +34,18 @@ interface AlertDialogRootProps<T = unknown> extends AlertDialogRootOwnProps {
 }
 
 function AlertDialogRoot<T = unknown>(props: AlertDialogRootProps<T>) {
-  const { open: openProp, defaultOpen, onOpenChange, ...rootProps } = props;
-  const agent = useAgentOpen(agentAlertDialog, { open: openProp, defaultOpen, onOpenChange, handle: props.handle });
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentAlertDialog, { open, defaultOpen, onOpenChange, actionsRef, handle: props.handle });
   return (
-    <AgentScopeProvider kind={agentAlertDialog} handle={agent.handle}>
+    <AgentPopupScope kind={agentAlertDialog} popup={agent}>
       <AlertDialogPrimitive.Root
         {...(rootProps as React.ComponentProps<typeof AlertDialogPrimitive.Root>)}
         open={agent.open}
         defaultOpen={agent.defaultOpen}
         onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
       />
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
 }
 AlertDialogRoot.displayName = 'AlertDialogRoot';
@@ -54,7 +62,7 @@ interface AlertDialogTriggerProps<T = unknown> extends Omit<
 
 function AlertDialogTrigger<T = unknown>({ children, ...props }: AlertDialogTriggerProps<T>) {
   return (
-    <AgentTrigger kind={agentAlertDialog} handle={props.handle}>
+    <AgentTrigger kind={agentAlertDialog} handle={props.handle} withPayload={props.payload !== undefined}>
       {(agentRef) => (
         <AlertDialogPrimitive.Trigger
           {...(props as React.ComponentProps<typeof AlertDialogPrimitive.Trigger>)}
@@ -104,6 +112,7 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
     event.stopPropagation();
   }, []);
   const contextValue = React.useMemo(() => ({ size }), [size]);
+  const focus = useAgentFocus(agentAlertDialog, popupProps.finalFocus);
 
   return (
     <AlertDialogPrimitive.Portal container={container} keepMounted={keepMounted}>
@@ -111,13 +120,14 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
       <AgentSlot kind={agentAlertDialog} slot="content">
         {(agentRef) => (
           <AlertDialogPrimitive.Viewport
-            ref={agentRef}
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
             className="fui-DialogOverlay fui-AlertDialogOverlay"
             onKeyDown={handleKeyDown}
           >
             <Theme
               render={<AlertDialogPrimitive.Popup />}
               {...popupProps}
+              {...focus.props}
               className={classNames('fui-DialogContent', 'fui-AlertDialogContent', className, `fui-r-size-${size}`)}
             >
               <AlertDialogContentContext.Provider value={contextValue}>{children}</AlertDialogContentContext.Provider>

@@ -5,17 +5,15 @@ import { Drawer as DrawerPrimitive } from 'vaul-base';
 
 import classNames from 'classnames';
 import {
-  AgentScopeProvider,
+  AgentPopupScope,
   AgentSlot,
   AgentTrigger,
   mergeRefs,
-  openWithTrigger,
   useAgentEnabled,
-  useAgentHandle,
-  type AgentHandle,
+  useAgentFocus,
+  useAgentOpen,
 } from '../../helpers/agent/agent-shadow';
 import { agentDrawer } from '../../helpers/agent/kinds';
-import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 import { Text, type TextProps } from '../text';
@@ -30,7 +28,7 @@ function createSheetElement(): SheetElement {
 // vaul runs `onClose`, `onAnimationEnd` and scales a parent sheet back only for changes base-ui
 // reports to it, and it hands base-ui nothing to change but its trigger and close buttons. So the
 // agent opens a sheet with its trigger and closes it with a hidden close button, as a person would.
-type SheetAgent = { close: SheetElement };
+type SheetAgent = { close: SheetElement; actions: { current: { close: () => void } } };
 const SheetAgentContext = React.createContext<SheetAgent | null>(null);
 
 function useSheetAgent({
@@ -38,31 +36,17 @@ function useSheetAgent({
   defaultOpen,
   onOpenChange,
 }: Pick<SheetRootProps, 'open' | 'defaultOpen' | 'onOpenChange'>) {
-  const [sheet] = React.useState<SheetAgent>(() => ({ close: createSheetElement() }));
-  const [seen, setSeen] = React.useState(defaultOpen ?? false);
-  const current = open ?? seen;
-  const own = React.useRef<AgentHandle | undefined>(undefined);
-  const handle = useAgentHandle(agentDrawer, {
-    open: current,
-    onOpenChange: (next: boolean) => {
-      if (next === current) return;
-      if (!next) sheet.close.el?.click();
-      else if (own.current) openWithTrigger(agentDrawer, own.current);
-    },
+  const [sheet] = React.useState<SheetAgent>(() => {
+    const close = createSheetElement();
+    return { close, actions: { current: { close: () => close.el?.click() } } };
   });
-  useIsomorphicLayoutEffect(() => {
-    own.current = handle;
-  }, [handle]);
+  const agent = useAgentOpen(agentDrawer, { open, defaultOpen, onOpenChange, actionsRef: sheet.actions });
   const provide = (root: React.ReactElement) => (
-    <AgentScopeProvider kind={agentDrawer} handle={handle}>
+    <AgentPopupScope kind={agentDrawer} popup={agent}>
       <SheetAgentContext.Provider value={sheet}>{root}</SheetAgentContext.Provider>
-    </AgentScopeProvider>
+    </AgentPopupScope>
   );
-  const handleOpenChange = (next: boolean) => {
-    setSeen(next);
-    onOpenChange?.(next);
-  };
-  return { provide, onOpenChange: handleOpenChange };
+  return { provide, onOpenChange: agent.onOpenChange };
 }
 
 type SheetRootProps = Omit<
@@ -162,6 +146,7 @@ const SheetContent = ({ className, children, ...props }: SheetContentProps) => {
     event.stopPropagation();
   }, []);
   const sheet = React.useContext(SheetAgentContext);
+  const focus = useAgentFocus(agentDrawer, props.finalFocus);
   return (
     <SheetPortal>
       <>
@@ -169,10 +154,11 @@ const SheetContent = ({ className, children, ...props }: SheetContentProps) => {
         <AgentSlot kind={agentDrawer} slot="content">
           {(agentRef) => (
             <Theme
-              render={<DrawerPrimitive.Content ref={agentRef} />}
+              render={<DrawerPrimitive.Content ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)} />}
               className={classNames('fui-SheetContent', className)}
               onKeyDownCapture={handleKeyDown}
               {...props}
+              {...focus.props}
             >
               <div className="fui-SheetContentHandle" />
               {children}

@@ -16,7 +16,7 @@ import {
   AgentPart,
   AgentScopeProvider,
   mergeRefs,
-  useOpenedByAgent,
+  useAgentFocus,
   type AgentHandle,
 } from '../../helpers/agent/agent-shadow';
 import { agentSelect } from '../../helpers/agent/kinds';
@@ -253,7 +253,7 @@ const SelectContent = (props: SelectContentProps) => {
     ...popupProps
   } = props;
   const { size } = React.useContext(SelectContext);
-  const openedByAgent = useOpenedByAgent(agentSelect);
+  const focus = useAgentFocus(agentSelect, finalFocus, { takesFocus: true });
 
   // Handle deprecated position prop
   const alignItemWithTrigger = alignItemWithTriggerProp ?? (position === 'popper' ? false : true);
@@ -261,6 +261,7 @@ const SelectContent = (props: SelectContentProps) => {
   return (
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
+        ref={focus.ref}
         className="fui-SelectPositioner"
         side={side}
         sideOffset={sideOffset}
@@ -270,7 +271,7 @@ const SelectContent = (props: SelectContentProps) => {
         alignItemWithTrigger={alignItemWithTrigger}
       >
         <Theme
-          render={<SelectPrimitive.Popup finalFocus={openedByAgent ? false : finalFocus} />}
+          render={<SelectPrimitive.Popup finalFocus={finalFocus} {...focus.props} />}
           {...popupProps}
           className={classNames(
             { 'fui-PopperContent': !alignItemWithTrigger },
