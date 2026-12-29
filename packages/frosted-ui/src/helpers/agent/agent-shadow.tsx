@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
+import { agentKey } from './items';
 import type { AgentKind } from './kinds';
 
 // An opaque ui-sdk primitive handle. Only `frosted-ui/agent` knows its shape.
@@ -13,7 +14,13 @@ type AgentRender = (ref: AgentRef | undefined) => React.ReactElement;
 
 interface AgentAdapter {
   useHandle: (kind: AgentKind, options: object) => AgentHandle;
-  usePart: (handle: AgentHandle, slot: string, props: object, render: AgentRender) => React.ReactElement | null;
+  // Renders what `render` returns, given the ref that binds an element to the part.
+  usePart: (
+    handle: AgentHandle,
+    slot: string,
+    props: object,
+    render: (ref: AgentRef | undefined) => React.ReactNode,
+  ) => React.ReactNode;
 }
 
 // Set by `frosted-ui/agent`'s `AgentProvider`. Without it, components render as if the agent
@@ -91,24 +98,82 @@ interface AgentPartProps {
 
 const noProps = {};
 
+type Binding = { ref: AgentRef; setAgentRef: (agentRef: AgentRef | undefined) => void };
+
+// The element's ref stays the same while parts come and go, as a detached trigger's does when
+// its root mounts later, and binds whichever part is current to the element.
+function createBinding(): Binding {
+  let el: HTMLElement | null = null;
+  let agentRef: AgentRef | undefined;
+  let unbind: (() => void) | undefined;
+  const sync = () => {
+    unbind?.();
+    unbind = undefined;
+    if (!el || !agentRef) return;
+    const bound = agentRef;
+    const cleanup = bound(el);
+    unbind = typeof cleanup === 'function' ? cleanup : () => bound(null);
+  };
+  return {
+    ref: (next) => {
+      if (next === el) return;
+      el = next;
+      sync();
+    },
+    setAgentRef: (next) => {
+      if (next === agentRef) return;
+      agentRef = next;
+      sync();
+    },
+  };
+}
+
 // Binds one slot of an invisible ui-sdk primitive to an element base-ui already renders,
 // so the ui-sdk agent bridge can list it and call its actions. Only the ref reaches the
 // element: the primitive's own attributes would fight base-ui's.
-function AgentPart({ handle, slot, props = noProps, area = false, children }: AgentPartProps) {
+function AgentPart(props: AgentPartProps) {
   const adapter = React.useContext(AgentAdapterContext);
-  if (!handle || !adapter) return children(undefined);
-  const part = <AdapterPart adapter={adapter} handle={handle} slot={slot} props={props} render={children} />;
-  return slot === 'trigger' && !area ? <HiddenFromAgent>{part}</HiddenFromAgent> : part;
+  return adapter ? <BoundAgentPart {...props} adapter={adapter} /> : props.children(undefined);
 }
 
-function AdapterPart(props: {
+// The element renders beside the part, not inside it, so whether there is a part to bind to
+// never changes the tree around the element, and it keeps its state and focus.
+function BoundAgentPart({
+  adapter,
+  handle,
+  slot,
+  props = noProps,
+  area = false,
+  children,
+}: AgentPartProps & { adapter: AgentAdapter }) {
+  const [binding] = React.useState(createBinding);
+  const element = children(binding.ref);
+  return (
+    <>
+      {handle && <PartBinding adapter={adapter} handle={handle} slot={slot} props={props} binding={binding} />}
+      {slot === 'trigger' && !area ? <HiddenFromAgent>{element}</HiddenFromAgent> : element}
+    </>
+  );
+}
+
+function PartBinding(props: {
   adapter: AgentAdapter;
   handle: AgentHandle;
   slot: string;
   props: object;
-  render: AgentRender;
+  binding: Binding;
 }) {
-  return props.adapter.usePart(props.handle, props.slot, props.props, props.render);
+  const { binding } = props;
+  let agentRef: AgentRef | undefined;
+  const part = props.adapter.usePart(props.handle, props.slot, props.props, (ref) => {
+    agentRef = ref;
+    return null;
+  });
+  useIsomorphicLayoutEffect(() => {
+    binding.setAgentRef(agentRef);
+    return () => binding.setAgentRef(undefined);
+  }, [binding, agentRef]);
+  return part;
 }
 
 // The parts of a component, like a tab list and its tabs, bind to the nearest component of
@@ -186,10 +251,6 @@ function AgentShadow({ primitive, options, children }: AgentShadowProps) {
   );
 }
 
-// The agent names values with strings, so other values travel as JSON.
-const agentKey = (value: unknown): string =>
-  value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
-
 interface AgentItemProps {
   group: AgentKind;
   value: unknown;
@@ -199,11 +260,19 @@ interface AgentItemProps {
 
 // One item of the nearest `group`, like a radio of a radio group. The agent picks it by the
 // text it renders and hands back `value` as it was given.
-function AgentItem({ group, value, disabled, children }: AgentItemProps) {
+function AgentItem(props: AgentItemProps) {
+  return React.useContext(AgentAdapterContext) ? <BoundAgentItem {...props} /> : props.children(undefined);
+}
+
+function BoundAgentItem({ group, value, disabled, children }: AgentItemProps) {
   const handle = useAgentScope(group);
-  const props = React.useMemo(() => ({ id: agentKey(value), value, disabled }), [value, disabled]);
+  const bound = handle && value !== undefined ? handle : undefined;
+  const props = React.useMemo(
+    () => (bound ? { id: agentKey(value), value, disabled } : noProps),
+    [bound, value, disabled],
+  );
   return (
-    <AgentPart handle={value === undefined ? undefined : handle} slot="item" props={props}>
+    <AgentPart handle={bound} slot="item" props={props}>
       {children}
     </AgentPart>
   );
@@ -291,11 +360,18 @@ interface AgentTriggerProps {
   children: AgentRender;
 }
 
-function AgentTrigger({ kind, handle, area, children }: AgentTriggerProps) {
+function AgentTrigger(props: AgentTriggerProps) {
+  return React.useContext(AgentAdapterContext) ? <BoundAgentTrigger {...props} /> : props.children(undefined);
+}
+
+// A popup may have several triggers, so each is a part of its own.
+function BoundAgentTrigger({ kind, handle, area, children }: AgentTriggerProps) {
   const scoped = useAgentScope(kind);
   const shared = useSharedAgentHandle(handle);
+  const id = React.useId();
+  const props = React.useMemo(() => ({ id }), [id]);
   return (
-    <AgentPart handle={handle ? shared : scoped} slot="trigger" area={area}>
+    <AgentPart handle={handle ? shared : scoped} slot="trigger" props={props} area={area}>
       {children}
     </AgentPart>
   );

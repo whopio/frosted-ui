@@ -4,7 +4,7 @@ import { Autocomplete as AutocompletePrimitive } from '@base-ui/react/autocomple
 import classNames from 'classnames';
 import * as React from 'react';
 import { type GetPropDefTypes } from '../../helpers';
-import { AgentShadow, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { AgentShadow, HiddenFromAgent, mergeRefs, useAgentEnabled } from '../../helpers/agent/agent-shadow';
 import { toAgentItems, type AgentDataItem } from '../../helpers/agent/items';
 import { agentInput } from '../../helpers/agent/kinds';
 import { Theme, useThemeContext } from '../../theme';
@@ -43,14 +43,17 @@ const AutocompleteAgentContext = React.createContext<{ items?: AgentDataItem[] }
 
 function AutocompleteRoot(props: AutocompleteRootProps) {
   const { items, itemToStringValue } = props;
+  const enabled = useAgentEnabled();
   const agentOptions = React.useMemo(
     () => ({
-      items: toAgentItems(items, {
-        itemIsValue: true,
-        itemToStringLabel: itemToStringValue as ((value: unknown) => string) | undefined,
-      }),
+      items: enabled
+        ? toAgentItems(items, {
+            itemIsValue: true,
+            itemToStringLabel: itemToStringValue as ((value: unknown) => string) | undefined,
+          })
+        : undefined,
     }),
-    [items, itemToStringValue],
+    [enabled, items, itemToStringValue],
   );
   return (
     <AutocompleteAgentContext.Provider value={agentOptions}>

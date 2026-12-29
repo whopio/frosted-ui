@@ -59,22 +59,23 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
 
   const Comp = children ? 'label' : 'span';
 
-  // The item binds around its label, so the agent reads the label as the radio's name.
+  // The item binds to the radio, so the agent names it as a person would: by its wrapping label,
+  // `aria-label` or a `<label htmlFor>`.
   return (
-    <AgentItem group={agentRadio} value={itemProps.value} disabled={itemProps.disabled}>
-      {(agentRef) => (
-        <Comp
-          ref={agentRef as React.Ref<HTMLLabelElement & HTMLSpanElement>}
-          className={classNames('fui-RadioGroupItem', className)}
-          style={style}
-        >
-          <RadioPrimitive.Root {...itemProps} className={classNames('fui-reset', 'fui-RadioGroupButton')}>
+    <Comp className={classNames('fui-RadioGroupItem', className)} style={style}>
+      <AgentItem group={agentRadio} value={itemProps.value} disabled={itemProps.disabled}>
+        {(agentRef) => (
+          <RadioPrimitive.Root
+            {...itemProps}
+            ref={mergeRefs(agentRef, itemProps.ref)}
+            className={classNames('fui-reset', 'fui-RadioGroupButton')}
+          >
             <RadioPrimitive.Indicator className="fui-RadioGroupIndicator" />
           </RadioPrimitive.Root>
-          {children}
-        </Comp>
-      )}
-    </AgentItem>
+        )}
+      </AgentItem>
+      {children}
+    </Comp>
   );
 };
 RadioGroupItem.displayName = 'RadioGroupItem';

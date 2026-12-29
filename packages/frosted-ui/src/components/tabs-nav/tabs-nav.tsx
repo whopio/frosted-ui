@@ -4,6 +4,8 @@ import { NavigationMenu } from '@base-ui/react/navigation-menu';
 import classNames from 'classnames';
 import * as React from 'react';
 import { GetPropDefTypes } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentButton } from '../../helpers/agent/kinds';
 import { tabsNavPropDefs } from './tabs-nav.props';
 
 type TabsNavOwnProps = GetPropDefTypes<typeof tabsNavPropDefs>;
@@ -55,15 +57,22 @@ type TabsNavLinkProps = Omit<React.ComponentProps<typeof NavigationMenu.Link>, '
 const TabsNavLink = (props: TabsNavLinkProps) => {
   const { render, children, className, ...linkProps } = props;
 
+  // Each link is a button the agent presses, as ui-sdk lists links. Not tabs: the agent opens
+  // tabs by itself to look for fields, which here would leave the page.
   return (
     <NavigationMenu.Item className="fui-TabsNavItem">
-      <NavigationMenu.Link
-        {...linkProps}
-        render={render}
-        className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsNavLink', className)}
-      >
-        <span className="fui-BaseTabsTriggerInner fui-TabsNavLinkInner">{children}</span>
-      </NavigationMenu.Link>
+      <AgentShadow primitive={agentButton}>
+        {(agentRef) => (
+          <NavigationMenu.Link
+            {...linkProps}
+            ref={mergeRefs(agentRef, linkProps.ref)}
+            render={render}
+            className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsNavLink', className)}
+          >
+            <span className="fui-BaseTabsTriggerInner fui-TabsNavLinkInner">{children}</span>
+          </NavigationMenu.Link>
+        )}
+      </AgentShadow>
     </NavigationMenu.Item>
   );
 };

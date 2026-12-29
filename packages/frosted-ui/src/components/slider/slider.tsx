@@ -47,6 +47,7 @@ const Slider = (props: SliderProps) => {
     min: sliderProps.min,
     max: sliderProps.max,
     step: sliderProps.step,
+    minStepsBetweenValues: sliderProps.minStepsBetweenValues,
     disabled: sliderProps.disabled,
     onValueChange: (next: SliderValue, details: object) =>
       mirror.onChange?.(next, agentDetails(details) as unknown as SliderChangeDetails),

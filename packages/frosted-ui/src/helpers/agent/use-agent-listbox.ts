@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 
-import { agentDetails, agentKey, useAgentHandle, useMirror } from './agent-shadow';
-import { toAgentItems } from './items';
+import { agentDetails, useAgentEnabled, useAgentHandle, useMirror } from './agent-shadow';
+import { agentKey, toAgentItems } from './items';
 import type { AgentKind } from './kinds';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- base-ui's handlers are generic over the value */
@@ -17,6 +17,8 @@ interface ListboxProps {
   items?: unknown;
   itemToStringLabel?: (value: any) => string;
   multiple?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -26,24 +28,30 @@ type PickedDetails = { picked?: unknown; cancel?: () => void; canceled?: boolean
 // what the agent picks reaches base-ui as controlled props. The app's handlers get the values
 // it gave base-ui, not the agent's string keys.
 function useAgentListbox(kind: AgentKind, props: ListboxProps, { itemIsValue = false } = {}) {
+  const enabled = useAgentEnabled();
   const multiple = !!props.multiple;
   const value = useMirror(props.value, props.defaultValue, props.onValueChange, multiple ? [] : null);
   const open = useMirror(props.open, props.defaultOpen, props.onOpenChange, false);
   const items = React.useMemo(
-    () => toAgentItems(props.items, { itemToStringLabel: props.itemToStringLabel, itemIsValue }),
-    [props.items, props.itemToStringLabel, itemIsValue],
+    () =>
+      enabled ? toAgentItems(props.items, { itemToStringLabel: props.itemToStringLabel, itemIsValue }) : undefined,
+    [enabled, props.items, props.itemToStringLabel, itemIsValue],
   );
   const current = value.current;
-  const keys = multiple
-    ? (Array.isArray(current) ? current : []).map(agentKey)
-    : current == null
-      ? null
-      : agentKey(current);
+  const keys = !enabled
+    ? null
+    : multiple
+      ? (Array.isArray(current) ? current : []).map(agentKey)
+      : current == null
+        ? null
+        : agentKey(current);
   const handle = useAgentHandle(kind, {
     value: keys,
     items,
     multiple,
     open: open.current,
+    readOnly: props.readOnly,
+    disabled: props.disabled,
     onValueChange: (_keys: unknown, details: PickedDetails) => value.onChange?.(details.picked, agentDetails(details)),
     onOpenChange: (next: boolean, details: PickedDetails) => open.onChange?.(next, agentDetails(details)),
   });

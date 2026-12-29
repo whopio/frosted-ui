@@ -11,6 +11,8 @@ import * as ReactDOM from 'react-dom';
 import creditCardType from 'credit-card-type';
 import type { CreditCardType as CreditCardTypeInfo, CreditCardTypeCardBrandId } from 'credit-card-type/dist/types';
 
+import { AgentShadow, AgentSlot, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentField, agentInput } from '../../helpers/agent/kinds';
 import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 import { Text, type TextProps } from '../text/text';
 import { useCreditCardContext } from './credit-card-context';
@@ -338,11 +340,15 @@ const CreditCardField = React.forwardRef<HTMLDivElement, CreditCardFieldProps>(
   function CreditCardField(props, forwardedRef) {
     const { className, ...rootProps } = props;
     return (
-      <FieldPrimitive.Root
-        {...rootProps}
-        ref={forwardedRef}
-        className={classNames('fui-CreditCardField', className)}
-      />
+      <AgentShadow primitive={agentField}>
+        {(agentRef) => (
+          <FieldPrimitive.Root
+            {...rootProps}
+            ref={mergeRefs(agentRef, forwardedRef)}
+            className={classNames('fui-CreditCardField', className)}
+          />
+        )}
+      </AgentShadow>
     );
   },
 );
@@ -493,12 +499,16 @@ const CreditCardFieldError = React.forwardRef<HTMLDivElement, CreditCardFieldErr
     );
 
     const element = (
-      <FieldPrimitive.Error
-        {...errorProps}
-        ref={forwardedRef}
-        className={classNames('fui-CreditCardFieldError', className)}
-        render={render ?? defaultRender}
-      />
+      <AgentSlot kind={agentField} slot="error">
+        {(agentRef) => (
+          <FieldPrimitive.Error
+            {...errorProps}
+            ref={mergeRefs(agentRef, forwardedRef)}
+            className={classNames('fui-CreditCardFieldError', className)}
+            render={render ?? defaultRender}
+          />
+        )}
+      </AgentSlot>
     );
 
     if (errorsContainer) {
@@ -525,12 +535,16 @@ const CreditCardTextField = React.forwardRef<HTMLInputElement, CreditCardTextFie
   function CreditCardTextField(props, forwardedRef) {
     const { className, ...inputProps } = props;
     return (
-      <BaseInput
-        spellCheck="false"
-        {...inputProps}
-        ref={forwardedRef}
-        className={classNames('fui-CreditCardTextField', className)}
-      />
+      <AgentShadow primitive={agentInput}>
+        {(agentRef) => (
+          <BaseInput
+            spellCheck="false"
+            {...inputProps}
+            ref={mergeRefs(agentRef, forwardedRef)}
+            className={classNames('fui-CreditCardTextField', className)}
+          />
+        )}
+      </AgentShadow>
     );
   },
 );

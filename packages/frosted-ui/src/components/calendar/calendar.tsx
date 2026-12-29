@@ -31,6 +31,9 @@ import classNames from 'classnames';
 import React, { useRef } from 'react';
 
 import { Select } from '../';
+import { AgentScopeProvider, AgentSlot, HiddenFromAgent, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentDatePicker } from '../../helpers/agent/kinds';
+import { agentDateRange, agentDateSingle, useAgentDate } from '../../helpers/agent/use-agent-date';
 import { IconButton } from '../icon-button';
 
 export type MappedDateValue<T> = T extends ZonedDateTime
@@ -45,8 +48,15 @@ type CalendarProps = Omit<CalendarStateOptions, 'locale' | 'createCalendar'> & {
   className?: string;
 };
 
-function Calendar({ className, ...props }: CalendarProps) {
+function Calendar({ className, ...otherProps }: CalendarProps) {
   const { locale } = useLocale();
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateSingle);
+  const props = {
+    ...otherProps,
+    value: agent.value,
+    defaultValue: agent.defaultValue,
+    onChange: agent.onChange,
+  } as Omit<CalendarProps, 'className'>;
   const state = useCalendarState({
     ...props,
     locale,
@@ -73,39 +83,47 @@ function Calendar({ className, ...props }: CalendarProps) {
   } = useCalendar(props, state);
 
   return (
-    <div {...calendarProps} className={classNames('fui-CalendarRoot', className)}>
-      <div className={'fui-CalendarHeader'}>
-        <IconButton
-          {...otherPrevButtonProps}
-          disabled={prevIsDisabled}
-          // @ts-expect-error fix mismatching onPress and onClick types
-          onClick={prevOnPress}
-          size="1"
-          // Default button type is "submit" so we need to explicitly set it to "button"
-          // to prevent form submission
-          type="button"
-        >
-          <CalendaChevronLeftIcon />
-        </IconButton>
-        <div className={'fui-CalendarDropdowns'}>
-          <MonthDropdown state={state} />
-          <YearDropdown state={state} />
-        </div>
-        <IconButton
-          {...otherNextVuttonProps}
-          disabled={nextIsDisabled}
-          // @ts-expect-error fix mismatching onPress and onClick types
-          onClick={nextOnPress}
-          size="1"
-          // Default button type is "submit" so we need to explicitly set it to "button"
-          // to prevent form submission
-          type="button"
-        >
-          <CalendaChevronLeftIcon style={{ transform: 'rotate(180deg)' }} />
-        </IconButton>
-      </div>
-      <CalendarGrid state={state} />
-    </div>
+    <AgentScopeProvider kind={agentDatePicker} handle={agent.handle}>
+      <AgentSlot kind={agentDatePicker} slot="root">
+        {(agentRef) => (
+          <div {...calendarProps} ref={agentRef} className={classNames('fui-CalendarRoot', className)}>
+            <HiddenFromAgent>
+              <div className={'fui-CalendarHeader'}>
+                <IconButton
+                  {...otherPrevButtonProps}
+                  disabled={prevIsDisabled}
+                  // @ts-expect-error fix mismatching onPress and onClick types
+                  onClick={prevOnPress}
+                  size="1"
+                  // Default button type is "submit" so we need to explicitly set it to "button"
+                  // to prevent form submission
+                  type="button"
+                >
+                  <CalendaChevronLeftIcon />
+                </IconButton>
+                <div className={'fui-CalendarDropdowns'}>
+                  <MonthDropdown state={state} />
+                  <YearDropdown state={state} />
+                </div>
+                <IconButton
+                  {...otherNextVuttonProps}
+                  disabled={nextIsDisabled}
+                  // @ts-expect-error fix mismatching onPress and onClick types
+                  onClick={nextOnPress}
+                  size="1"
+                  // Default button type is "submit" so we need to explicitly set it to "button"
+                  // to prevent form submission
+                  type="button"
+                >
+                  <CalendaChevronLeftIcon style={{ transform: 'rotate(180deg)' }} />
+                </IconButton>
+              </div>
+            </HiddenFromAgent>
+            <CalendarGrid state={state} />
+          </div>
+        )}
+      </AgentSlot>
+    </AgentScopeProvider>
   );
 }
 
@@ -113,8 +131,15 @@ type RangeCalendarProps = Omit<RangeCalendarStateOptions, 'locale' | 'createCale
   className?: string;
 };
 
-function RangeCalendar({ className, ...props }: RangeCalendarProps) {
+function RangeCalendar({ className, ...otherProps }: RangeCalendarProps) {
   const { locale } = useLocale();
+  const agent = useAgentDate(agentDatePicker, otherProps as never, agentDateRange);
+  const props = {
+    ...otherProps,
+    value: agent.value,
+    defaultValue: agent.defaultValue,
+    onChange: agent.onChange,
+  } as Omit<RangeCalendarProps, 'className'>;
   const state = useRangeCalendarState({
     ...props,
     locale,
@@ -144,41 +169,49 @@ function RangeCalendar({ className, ...props }: RangeCalendarProps) {
   } = useRangeCalendar(props, state, ref);
 
   return (
-    <div
-      {...calendarProps}
-      // https://github.com/adobe/react-spectrum/blob/2137076772a8c7b59bc5ff6705355c21a1be750c/packages/%40react-aria/calendar/src/useRangeCalendar.ts#L67
-      onBlur={undefined}
-      className={classNames('fui-CalendarRoot', className)}
-      ref={ref}
-    >
-      <div className={'fui-CalendarHeader'}>
-        <IconButton
-          {...otherPrevButtonProps}
-          disabled={prevIsDisabled}
-          // @ts-expect-error fix mismatching onPress and onClick types
-          onClick={prevOnPress}
-          size="1"
-          type="button"
-        >
-          <CalendaChevronLeftIcon />
-        </IconButton>
-        <div className={'fui-CalendarDropdowns'}>
-          <MonthDropdown state={state} />
-          <YearDropdown state={state} />
-        </div>
-        <IconButton
-          {...otherNextVuttonProps}
-          disabled={nextIsDisabled}
-          // @ts-expect-error fix mismatching onPress and onClick types
-          onClick={nextOnPress}
-          size="1"
-          type="button"
-        >
-          <CalendaChevronLeftIcon style={{ transform: 'rotate(180deg)' }} />
-        </IconButton>
-      </div>
-      <CalendarGrid state={state} />
-    </div>
+    <AgentScopeProvider kind={agentDatePicker} handle={agent.handle}>
+      <AgentSlot kind={agentDatePicker} slot="root">
+        {(agentRef) => (
+          <div
+            {...calendarProps}
+            // https://github.com/adobe/react-spectrum/blob/2137076772a8c7b59bc5ff6705355c21a1be750c/packages/%40react-aria/calendar/src/useRangeCalendar.ts#L67
+            onBlur={undefined}
+            className={classNames('fui-CalendarRoot', className)}
+            ref={mergeRefs(agentRef, ref)}
+          >
+            <HiddenFromAgent>
+              <div className={'fui-CalendarHeader'}>
+                <IconButton
+                  {...otherPrevButtonProps}
+                  disabled={prevIsDisabled}
+                  // @ts-expect-error fix mismatching onPress and onClick types
+                  onClick={prevOnPress}
+                  size="1"
+                  type="button"
+                >
+                  <CalendaChevronLeftIcon />
+                </IconButton>
+                <div className={'fui-CalendarDropdowns'}>
+                  <MonthDropdown state={state} />
+                  <YearDropdown state={state} />
+                </div>
+                <IconButton
+                  {...otherNextVuttonProps}
+                  disabled={nextIsDisabled}
+                  // @ts-expect-error fix mismatching onPress and onClick types
+                  onClick={nextOnPress}
+                  size="1"
+                  type="button"
+                >
+                  <CalendaChevronLeftIcon style={{ transform: 'rotate(180deg)' }} />
+                </IconButton>
+              </div>
+            </HiddenFromAgent>
+            <CalendarGrid state={state} />
+          </div>
+        )}
+      </AgentSlot>
+    </AgentScopeProvider>
   );
 }
 
@@ -211,14 +244,13 @@ function MonthDropdown({ state }: { state: CalendarState | RangeCalendarState })
 
   return (
     <Select.Root
-      aria-label="Month"
       onValueChange={onChange}
       value={state.focusedDate.month.toString()}
       disabled={state.isDisabled}
       size="1"
       items={monthItems}
     >
-      <Select.Trigger variant="surface" />
+      <Select.Trigger aria-label="Month" variant="surface" />
       <Select.Content>
         {monthItems.map((month) => (
           <Select.Item key={month.value} value={month.value}>
@@ -283,14 +315,13 @@ function YearDropdown({ state }: { state: CalendarState | RangeCalendarState }) 
 
   return (
     <Select.Root
-      aria-label="Year"
       value={currentYearIndex.toString()}
       onValueChange={onChange}
       disabled={state.isDisabled}
       size="1"
       items={yearItems}
     >
-      <Select.Trigger variant="surface" onClick={(e) => e.stopPropagation()} />
+      <Select.Trigger aria-label="Year" variant="surface" onClick={(e) => e.stopPropagation()} />
       <Select.Content>
         {yearItems.map((year) => (
           <Select.Item key={year.value} value={year.value}>

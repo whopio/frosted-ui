@@ -4,6 +4,8 @@ import { NavigationMenu } from '@base-ui/react/navigation-menu';
 import classNames from 'classnames';
 import * as React from 'react';
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentButton } from '../../helpers/agent/kinds';
 import { segmentedControlNavRootPropDefs } from './segmented-control-nav.props';
 
 type SegmentedControlNavRootOwnProps = GetPropDefTypes<typeof segmentedControlNavRootPropDefs>;
@@ -39,13 +41,23 @@ const SegmentedControlNavLink = (props: SegmentedControlNavLinkProps) => {
 
   return (
     <NavigationMenu.Item className="fui-SegmentedControlNavItem">
-      <NavigationMenu.Link
-        {...linkProps}
-        render={render}
-        className={classNames('fui-reset', 'fui-BaseSegmentedControlTrigger', 'fui-SegmentedControlNavLink', className)}
-      >
-        <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
-      </NavigationMenu.Link>
+      <AgentShadow primitive={agentButton}>
+        {(agentRef) => (
+          <NavigationMenu.Link
+            {...linkProps}
+            ref={mergeRefs(agentRef, linkProps.ref)}
+            render={render}
+            className={classNames(
+              'fui-reset',
+              'fui-BaseSegmentedControlTrigger',
+              'fui-SegmentedControlNavLink',
+              className,
+            )}
+          >
+            <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
+          </NavigationMenu.Link>
+        )}
+      </AgentShadow>
     </NavigationMenu.Item>
   );
 };

@@ -4,11 +4,61 @@ import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul-base';
 
 import classNames from 'classnames';
-import { AgentScopeProvider, AgentSlot, AgentTrigger, mergeRefs, useAgentOpen } from '../../helpers/agent/agent-shadow';
+import {
+  AgentScopeProvider,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentEnabled,
+  useAgentHandle,
+} from '../../helpers/agent/agent-shadow';
 import { agentDrawer } from '../../helpers/agent/kinds';
+import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 import { Text, type TextProps } from '../text';
+
+type SheetElement = { el: HTMLElement | null; ref: (el: HTMLElement | null) => void };
+
+function createSheetElement(): SheetElement {
+  const element: SheetElement = { el: null, ref: (el) => (element.el = el) };
+  return element;
+}
+
+// vaul runs `onClose`, `onAnimationEnd` and scales a parent sheet back only for changes base-ui
+// reports to it, and it hands base-ui nothing to change but its trigger and close buttons. So the
+// agent opens a sheet with its trigger and closes it with a hidden close button, as a person would.
+type SheetAgent = { triggers: Set<SheetElement>; close: SheetElement };
+const SheetAgentContext = React.createContext<SheetAgent | null>(null);
+
+function useSheetAgent({
+  open,
+  defaultOpen,
+  onOpenChange,
+}: Pick<SheetRootProps, 'open' | 'defaultOpen' | 'onOpenChange'>) {
+  const [sheet] = React.useState<SheetAgent>(() => ({ triggers: new Set(), close: createSheetElement() }));
+  const [seen, setSeen] = React.useState(defaultOpen ?? false);
+  const current = open ?? seen;
+  const handle = useAgentHandle(agentDrawer, {
+    open: current,
+    onOpenChange: (next: boolean) => {
+      if (next === current) return;
+      const triggers = [...sheet.triggers].map((trigger) => trigger.el);
+      const button = next ? triggers.find((el) => el?.isConnected) : sheet.close.el;
+      button?.click();
+    },
+  });
+  const provide = (root: React.ReactElement) => (
+    <AgentScopeProvider kind={agentDrawer} handle={handle}>
+      <SheetAgentContext.Provider value={sheet}>{root}</SheetAgentContext.Provider>
+    </AgentScopeProvider>
+  );
+  const handleOpenChange = (next: boolean) => {
+    setSeen(next);
+    onOpenChange?.(next);
+  };
+  return { provide, onOpenChange: handleOpenChange };
+}
 
 type SheetRootProps = Omit<
   React.ComponentProps<typeof DrawerPrimitive.Root>,
@@ -20,20 +70,14 @@ type SheetRootProps = Omit<
   | 'activeSnapPoint'
 >;
 
-const SheetRoot = ({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetRootProps) => {
-  const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange });
-  return (
-    <AgentScopeProvider kind={agentDrawer} handle={agent.handle}>
-      <DrawerPrimitive.Root
-        {...props}
-        open={agent.open}
-        defaultOpen={agent.defaultOpen}
-        onOpenChange={agent.onOpenChange}
-      />
-    </AgentScopeProvider>
-  );
-};
+const SheetRoot = (props: SheetRootProps) =>
+  useAgentEnabled() ? <AgentSheetRoot {...props} /> : <DrawerPrimitive.Root {...props} />;
 SheetRoot.displayName = 'SheetRoot';
+
+function AgentSheetRoot(props: SheetRootProps) {
+  const agent = useSheetAgent(props);
+  return agent.provide(<DrawerPrimitive.Root {...props} onOpenChange={agent.onOpenChange} />);
+}
 
 type SheetNestedRootProps = Omit<
   React.ComponentProps<typeof DrawerPrimitive.NestedRoot>,
@@ -45,39 +89,46 @@ type SheetNestedRootProps = Omit<
   | 'activeSnapPoint'
 >;
 
-const SheetNestedRoot = ({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetNestedRootProps) => {
-  const agent = useAgentOpen(agentDrawer, { open: openProp, defaultOpen, onOpenChange });
-  return (
-    <AgentScopeProvider kind={agentDrawer} handle={agent.handle}>
-      <DrawerPrimitive.NestedRoot
-        {...props}
-        open={agent.open}
-        defaultOpen={agent.defaultOpen}
-        onOpenChange={agent.onOpenChange}
-      />
-    </AgentScopeProvider>
-  );
-};
+const SheetNestedRoot = (props: SheetNestedRootProps) =>
+  useAgentEnabled() ? <AgentSheetNestedRoot {...props} /> : <DrawerPrimitive.NestedRoot {...props} />;
 SheetNestedRoot.displayName = 'SheetNestedRoot';
+
+function AgentSheetNestedRoot(props: SheetNestedRootProps) {
+  const agent = useSheetAgent(props);
+  return agent.provide(<DrawerPrimitive.NestedRoot {...props} onOpenChange={agent.onOpenChange} />);
+}
 
 interface SheetTriggerProps extends Omit<React.ComponentProps<typeof DrawerPrimitive.Trigger>, 'render' | 'className'> {
   className?: string;
   children: React.ReactElement;
 }
-const SheetTrigger = ({ children, ...props }: SheetTriggerProps) => {
+const SheetTrigger = (props: SheetTriggerProps) => {
+  const sheet = React.useContext(SheetAgentContext);
+  if (!sheet) return <DrawerPrimitive.Trigger {...props} render={props.children} />;
+  return <AgentSheetTrigger {...props} sheet={sheet} />;
+};
+SheetTrigger.displayName = 'SheetTrigger';
+
+function AgentSheetTrigger({ sheet, children, ...props }: SheetTriggerProps & { sheet: SheetAgent }) {
+  const [trigger] = React.useState(createSheetElement);
+  useIsomorphicLayoutEffect(() => {
+    sheet.triggers.add(trigger);
+    return () => {
+      sheet.triggers.delete(trigger);
+    };
+  }, [sheet, trigger]);
   return (
     <AgentTrigger kind={agentDrawer}>
       {(agentRef) => (
         <DrawerPrimitive.Trigger
           {...props}
-          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
+          ref={mergeRefs(trigger.ref, mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>))}
           render={children}
         />
       )}
     </AgentTrigger>
   );
-};
-SheetTrigger.displayName = 'SheetTrigger';
+}
 
 interface SheetCloseProps extends Omit<React.ComponentProps<typeof DrawerPrimitive.Close>, 'render' | 'className'> {
   className?: string;
@@ -109,6 +160,7 @@ const SheetContent = ({ className, children, ...props }: SheetContentProps) => {
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
     event.stopPropagation();
   }, []);
+  const sheet = React.useContext(SheetAgentContext);
   return (
     <SheetPortal>
       <>
@@ -123,6 +175,9 @@ const SheetContent = ({ className, children, ...props }: SheetContentProps) => {
             >
               <div className="fui-SheetContentHandle" />
               {children}
+              {sheet && (
+                <DrawerPrimitive.Close ref={sheet.close.ref} hidden tabIndex={-1} aria-hidden data-agent-hidden="" />
+              )}
             </Theme>
           )}
         </AgentSlot>

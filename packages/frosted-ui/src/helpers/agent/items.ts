@@ -3,8 +3,27 @@ import type * as React from 'react';
 // `value` is the key the agent uses, and `raw` the value base-ui was given.
 type AgentDataItem = { value: string; label: string; raw: unknown };
 
-const agentKeyOfValue = (value: unknown): string =>
-  value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
+const identityKeys = new WeakMap<object, string>();
+let lastIdentityKey = 0;
+
+function identityKey(value: unknown): string {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return String(value);
+  let key = identityKeys.get(value);
+  if (key === undefined) identityKeys.set(value, (key = `#${++lastIdentityKey}`));
+  return key;
+}
+
+// The agent names values with strings, so other values travel as JSON. Values JSON can't carry,
+// like circular objects or BigInts, are named by identity or by their string.
+function agentKey(value: unknown): string {
+  if (value === undefined) return '';
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value) ?? identityKey(value);
+  } catch {
+    return identityKey(value);
+  }
+}
 
 type Entry = { value: unknown; label?: React.ReactNode };
 
@@ -22,7 +41,8 @@ interface ItemsOptions {
   itemIsValue?: boolean;
 }
 
-// base-ui's `items` is a flat list, a list of groups, or a value-to-label record.
+// base-ui's `items` is a flat list, a list of groups, or a value-to-label record. Labels are read
+// when the agent reads them, since `itemToStringLabel` may be slow over a long list.
 function toAgentItems(items: unknown, { itemToStringLabel, itemIsValue = false }: ItemsOptions = {}) {
   if (!items) return undefined;
   const toEntry = (item: unknown): Entry =>
@@ -32,16 +52,22 @@ function toAgentItems(items: unknown, { itemToStringLabel, itemIsValue = false }
     : Object.entries(items as Record<string, React.ReactNode>).map(([value, label]) => ({ value, label }));
   return entries
     .filter((entry) => entry.value != null)
-    .map((entry): AgentDataItem => ({
-      value: agentKeyOfValue(entry.value),
-      label:
-        (typeof entry.label === 'string' ? entry.label : undefined) ??
-        itemToStringLabel?.(entry.value) ??
-        ownLabel(entry.value) ??
-        agentKeyOfValue(entry.value),
-      raw: entry.value,
-    }));
+    .map((entry): AgentDataItem => {
+      const value = agentKey(entry.value);
+      let label: string | undefined;
+      return {
+        value,
+        get label() {
+          return (label ??=
+            (typeof entry.label === 'string' ? entry.label : undefined) ??
+            itemToStringLabel?.(entry.value) ??
+            ownLabel(entry.value) ??
+            value);
+        },
+        raw: entry.value,
+      };
+    });
 }
 
-export { toAgentItems };
+export { agentKey, toAgentItems };
 export type { AgentDataItem };

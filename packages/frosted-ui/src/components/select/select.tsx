@@ -78,6 +78,8 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     items,
     itemToStringLabel,
     multiple: rootProps.multiple,
+    readOnly: rootProps.readOnly,
+    disabled: rootProps.disabled,
   });
   type RootProps = SelectPrimitive.Root.Props<Value, Multiple>;
 

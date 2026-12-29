@@ -107,6 +107,8 @@ function ComboboxRoot<Value = unknown, Multiple extends boolean | undefined = fa
       items,
       itemToStringLabel,
       multiple: rootProps.multiple,
+      readOnly: rootProps.readOnly,
+      disabled: rootProps.disabled,
     },
     { itemIsValue: true },
   );

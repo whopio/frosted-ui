@@ -36,14 +36,33 @@ const BaseToggle = (props: BaseToggleProps) => {
 
   // A toggle in a group is one of the group's items, not a component of its own.
   return useAgentScope(agentToggleGroup) ? (
-    <AgentItem group={agentToggleGroup} value={toggleProps.value} disabled={toggleProps.disabled}>
+    <ToggleGroupAgentItem value={toggleProps.value} disabled={toggleProps.disabled}>
       {render}
-    </AgentItem>
+    </ToggleGroupAgentItem>
   ) : (
     <AgentShadow primitive={agentToggle}>{render}</AgentShadow>
   );
 };
 BaseToggle.displayName = 'BaseToggle';
+
+// base-ui gives a toggle without a `value` an id of its own, which it keeps to itself. The agent
+// needs a key too, and reads whether it's pressed from the page, so any id that is unique works.
+function ToggleGroupAgentItem({
+  value,
+  disabled,
+  children,
+}: {
+  value: string | undefined;
+  disabled: boolean | undefined;
+  children: (agentRef: AgentRef | undefined) => React.ReactElement;
+}) {
+  const fallbackValue = React.useId();
+  return (
+    <AgentItem group={agentToggleGroup} value={value || fallbackValue} disabled={disabled}>
+      {children}
+    </AgentItem>
+  );
+}
 
 export { BaseToggle };
 export type { BaseToggleProps };
