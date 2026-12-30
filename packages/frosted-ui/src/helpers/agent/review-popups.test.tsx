@@ -237,8 +237,8 @@ describe('Sheet (vaul): the agent opens and closes it the way a person does', ()
     await wait(50);
     expect(screen.getByTestId('outer').style.transform).toMatch(/scale\(0\.98/);
     const inner = byLabel('Inner');
-    expect(inner).toBeDefined();
-    await run([{ ref: inner!.ref, action: 'setOpen', args: [false] }]);
+    if (!inner) throw new Error('Inner drawer not in snapshot');
+    await run([{ ref: inner.ref, action: 'setOpen', args: [false] }]);
     await vaulTransition();
     expect(screen.getByTestId('outer').style.transform).toMatch(/scale\(1\)/);
   });

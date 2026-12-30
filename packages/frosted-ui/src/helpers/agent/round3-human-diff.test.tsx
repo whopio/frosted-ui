@@ -41,7 +41,11 @@ const modes = [withoutProvider, withProvider];
 
 const settle = (ms = 40) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 
-const pickerButton = () => screen.getAllByRole('button').find((b) => b.getAttribute('aria-haspopup') === 'dialog')!;
+const pickerButton = () => {
+  const button = screen.getAllByRole('button').find((b) => b.getAttribute('aria-haspopup') === 'dialog');
+  if (!button) throw new Error('No picker button');
+  return button;
+};
 
 // A trigger's child, as an app passes its own button component, counting its renders.
 const CountedButton = React.forwardRef<
