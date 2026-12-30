@@ -4,6 +4,8 @@ import { Button } from '@base-ui/react/button';
 import classNames from 'classnames';
 import * as React from 'react';
 
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentButton } from '../../helpers/agent/kinds';
 import { Spinner } from '../spinner';
 import { Text, type TextProps } from '../text';
 import { VisuallyHidden } from '../visually-hidden';
@@ -106,6 +108,7 @@ const CalloutAction = (props: CalloutActionProps) => {
   } = props;
 
   const actionClassName = classNames('fui-reset', 'fui-CalloutAction', `fui-variant-${variant}`, className);
+  const agentOptions = React.useMemo(() => ({ pending: !!loading }), [loading]);
 
   const content = loading ? (
     <>
@@ -138,17 +141,22 @@ const CalloutAction = (props: CalloutActionProps) => {
   );
 
   return (
-    <Button
-      render={render}
-      {...actionProps}
-      className={actionClassName}
-      aria-busy={loading || undefined}
-      // The `data-disabled` attribute enables correct styles when doing `<Callout.Action render={<a />} disabled>`
-      data-disabled={disabled || undefined}
-      disabled={disabled}
-    >
-      {content}
-    </Button>
+    <AgentShadow primitive={agentButton} options={agentOptions}>
+      {(agentRef) => (
+        <Button
+          render={render}
+          {...actionProps}
+          ref={mergeRefs(agentRef, actionProps.ref)}
+          className={actionClassName}
+          aria-busy={loading || undefined}
+          // The `data-disabled` attribute enables correct styles when doing `<Callout.Action render={<a />} disabled>`
+          data-disabled={disabled || undefined}
+          disabled={disabled}
+        >
+          {content}
+        </Button>
+      )}
+    </AgentShadow>
   );
 };
 CalloutAction.displayName = 'CalloutAction';

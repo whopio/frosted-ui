@@ -4,6 +4,8 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import classNames from 'classnames';
 import * as React from 'react';
 
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentCheckbox } from '../../helpers/agent/kinds';
 import { filterChipPropDefs } from './filter-chip.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -26,14 +28,19 @@ const FilterChip = (props: FilterChipProps) => {
   } = props;
 
   return (
-    <CheckboxPrimitive.Root
-      data-accent-color={color}
-      {...checkboxProps}
-      className={classNames('fui-reset', 'fui-BaseChip', className, `fui-r-size-${size}`)}
-      style={style}
-    >
-      {children}
-    </CheckboxPrimitive.Root>
+    <AgentShadow primitive={agentCheckbox}>
+      {(agentRef) => (
+        <CheckboxPrimitive.Root
+          data-accent-color={color}
+          {...checkboxProps}
+          ref={mergeRefs(agentRef, checkboxProps.ref)}
+          className={classNames('fui-reset', 'fui-BaseChip', className, `fui-r-size-${size}`)}
+          style={style}
+        >
+          {children}
+        </CheckboxPrimitive.Root>
+      )}
+    </AgentShadow>
   );
 };
 FilterChip.displayName = 'FilterChip';

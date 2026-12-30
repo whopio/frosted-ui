@@ -3,6 +3,15 @@
 import { DialogRootActions, Dialog as DrawerPrimitive } from '@base-ui/react/dialog';
 import classNames from 'classnames';
 import * as React from 'react';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
+import { agentDrawer } from '../../helpers/agent/kinds';
 import { Theme } from '../../theme';
 import { Heading } from '../heading';
 
@@ -22,8 +31,22 @@ interface DrawerRootProps<T = unknown> extends Omit<RootProps, 'modal' | 'childr
   children?: React.ReactNode | ((props: { payload: T | undefined }) => React.ReactNode);
   handle?: DrawerHandle<T>;
 }
+
 function DrawerRoot<T = unknown>(props: DrawerRootProps<T>) {
-  return <DrawerPrimitive.Root {...(props as RootProps)} modal />;
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentDrawer, { open, defaultOpen, onOpenChange, actionsRef, handle: props.handle });
+  return (
+    <AgentPopupScope kind={agentDrawer} popup={agent}>
+      <DrawerPrimitive.Root
+        {...(rootProps as RootProps)}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
+        modal
+      />
+    </AgentPopupScope>
+  );
 }
 DrawerRoot.displayName = 'DrawerRoot';
 
@@ -39,10 +62,15 @@ interface DrawerTriggerProps<T = unknown> extends Omit<
 }
 function DrawerTrigger<T = unknown>({ children, ...props }: DrawerTriggerProps<T>) {
   return (
-    <DrawerPrimitive.Trigger
-      {...(props as React.ComponentProps<typeof DrawerPrimitive.Trigger>)}
-      render={children as React.ReactElement}
-    />
+    <AgentTrigger kind={agentDrawer} handle={props.handle} withPayload={props.payload !== undefined}>
+      {(agentRef) => (
+        <DrawerPrimitive.Trigger
+          {...(props as React.ComponentProps<typeof DrawerPrimitive.Trigger>)}
+          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
+          render={children as React.ReactElement}
+        />
+      )}
+    </AgentTrigger>
   );
 }
 DrawerTrigger.displayName = 'DrawerTrigger';
@@ -63,20 +91,30 @@ const DrawerContent = (props: DrawerContentProps) => {
   const handleKeyDown = React.useCallback((event: React.KeyboardEvent) => {
     event.stopPropagation();
   }, []);
+  const focus = useAgentFocus(agentDrawer, popupProps.finalFocus);
 
   return (
     <DrawerPrimitive.Portal container={container} keepMounted={keepMounted}>
       <DrawerPrimitive.Backdrop className="fui-DialogBackdrop fui-DrawerBackdrop" />
-      <DrawerPrimitive.Viewport className="fui-DrawerOverlay" onKeyDown={handleKeyDown}>
-        <Theme
-          render={<DrawerPrimitive.Popup />}
-          {...popupProps}
-          aria-describedby={undefined}
-          className={classNames('fui-DrawerContent', className)}
-        >
-          {children}
-        </Theme>
-      </DrawerPrimitive.Viewport>
+      <AgentSlot kind={agentDrawer} slot="content">
+        {(agentRef) => (
+          <DrawerPrimitive.Viewport
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
+            className="fui-DrawerOverlay"
+            onKeyDown={handleKeyDown}
+          >
+            <Theme
+              render={<DrawerPrimitive.Popup />}
+              {...popupProps}
+              {...focus.props}
+              aria-describedby={undefined}
+              className={classNames('fui-DrawerContent', className)}
+            >
+              {children}
+            </Theme>
+          </DrawerPrimitive.Viewport>
+        )}
+      </AgentSlot>
     </DrawerPrimitive.Portal>
   );
 };
@@ -85,7 +123,9 @@ DrawerContent.displayName = 'DrawerContent';
 // Title
 type DrawerTitleProps = React.ComponentProps<typeof Heading>;
 const DrawerTitle = (props: DrawerTitleProps) => (
-  <DrawerPrimitive.Title render={<Heading size="4" weight="semi-bold" {...props} />} />
+  <AgentSlot kind={agentDrawer} slot="title">
+    {(agentRef) => <DrawerPrimitive.Title ref={agentRef} render={<Heading size="4" weight="semi-bold" {...props} />} />}
+  </AgentSlot>
 );
 DrawerTitle.displayName = 'DrawerTitle';
 

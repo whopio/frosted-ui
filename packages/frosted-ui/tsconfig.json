@@ -19,7 +19,12 @@
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "alwaysStrict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@ui-sdk/core/agent": ["./node_modules/@ui-sdk/core/dist/page/agent/agent"],
+      "@ui-sdk/core/renderer": ["./node_modules/@ui-sdk/core/dist/renderer"],
+      "@ui-sdk/react/*": ["./node_modules/@ui-sdk/react/dist/*"]
+    }
   },
   "include": [
     "src/**/*"

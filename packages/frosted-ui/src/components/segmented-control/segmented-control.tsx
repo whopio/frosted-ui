@@ -4,6 +4,8 @@ import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import classNames from 'classnames';
 import * as React from 'react';
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentGroup, AgentItem, AgentRoot, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentSegmentedControl } from '../../helpers/agent/kinds';
 import { segmentedControlListPropDefs } from './segmented-control.props';
 
 type SegmentedControlRootProps = Omit<
@@ -14,7 +16,11 @@ type SegmentedControlRootProps = Omit<
 
 const SegmentedControlRoot = (props: SegmentedControlRootProps) => {
   const { className, ...rootProps } = props;
-  return <TabsPrimitive.Root {...rootProps} className={classNames('fui-BaseSegmentedControlRoot', className)} />;
+  return (
+    <AgentGroup kind={agentSegmentedControl}>
+      <TabsPrimitive.Root {...rootProps} className={classNames('fui-BaseSegmentedControlRoot', className)} />
+    </AgentGroup>
+  );
 };
 SegmentedControlRoot.displayName = 'SegmentedControlRoot';
 
@@ -26,10 +32,15 @@ type SegmentedControlListProps = Omit<React.ComponentProps<typeof TabsPrimitive.
 const SegmentedControlList = (props: SegmentedControlListProps) => {
   const { className, shape = segmentedControlListPropDefs.shape.default, ...listProps } = props;
   return (
-    <TabsPrimitive.List
-      {...listProps}
-      className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`, className)}
-    />
+    <AgentRoot kind={agentSegmentedControl}>
+      {(agentRef) => (
+        <TabsPrimitive.List
+          {...listProps}
+          ref={mergeRefs(agentRef, listProps.ref)}
+          className={classNames('fui-BaseSegmentedControlList', `fui-shape-${shape}`, className)}
+        />
+      )}
+    </AgentRoot>
   );
 };
 SegmentedControlList.displayName = 'SegmentedControlList';
@@ -40,12 +51,17 @@ type SegmentedControlTriggerProps = Omit<React.ComponentProps<typeof TabsPrimiti
 const SegmentedControlTrigger = (props: SegmentedControlTriggerProps) => {
   const { className, children, ...triggerProps } = props;
   return (
-    <TabsPrimitive.Tab
-      {...triggerProps}
-      className={classNames('fui-reset', 'fui-BaseSegmentedControlTrigger', className)}
-    >
-      <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
-    </TabsPrimitive.Tab>
+    <AgentItem group={agentSegmentedControl} value={triggerProps.value} disabled={triggerProps.disabled}>
+      {(agentRef) => (
+        <TabsPrimitive.Tab
+          {...triggerProps}
+          ref={mergeRefs(agentRef, triggerProps.ref)}
+          className={classNames('fui-reset', 'fui-BaseSegmentedControlTrigger', className)}
+        >
+          <span className="fui-BaseSegmentedControlTriggerInner">{children}</span>
+        </TabsPrimitive.Tab>
+      )}
+    </AgentItem>
   );
 };
 SegmentedControlTrigger.displayName = 'SegmentedControlTrigger';

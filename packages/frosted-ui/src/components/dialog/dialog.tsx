@@ -9,6 +9,15 @@ import { Text } from '../text';
 import { dialogContentPropDefs } from './dialog.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import {
+  AgentPopupScope,
+  AgentSlot,
+  AgentTrigger,
+  mergeRefs,
+  useAgentFocus,
+  useAgentOpen,
+} from '../../helpers/agent/agent-shadow';
+import { agentDialog } from '../../helpers/agent/kinds';
 import type { TextProps } from '../text';
 
 // Re-export createHandle for detached triggers
@@ -28,7 +37,20 @@ interface DialogRootProps<T = unknown> extends Omit<RootProps, 'modal' | 'childr
   handle?: DialogHandle<T>;
 }
 function DialogRoot<T = unknown>(props: DialogRootProps<T>) {
-  return <DialogPrimitive.Root {...(props as RootProps)} modal />;
+  const { open, defaultOpen, onOpenChange, actionsRef, ...rootProps } = props;
+  const agent = useAgentOpen(agentDialog, { open, defaultOpen, onOpenChange, actionsRef, handle: props.handle });
+  return (
+    <AgentPopupScope kind={agentDialog} popup={agent}>
+      <DialogPrimitive.Root
+        {...(rootProps as RootProps)}
+        open={agent.open}
+        defaultOpen={agent.defaultOpen}
+        onOpenChange={agent.onOpenChange}
+        actionsRef={agent.actionsRef}
+        modal
+      />
+    </AgentPopupScope>
+  );
 }
 DialogRoot.displayName = 'DialogRoot';
 
@@ -44,10 +66,15 @@ interface DialogTriggerProps<T = unknown> extends Omit<
 }
 function DialogTrigger<T = unknown>({ children, ...props }: DialogTriggerProps<T>) {
   return (
-    <DialogPrimitive.Trigger
-      {...(props as React.ComponentProps<typeof DialogPrimitive.Trigger>)}
-      render={children as React.ReactElement}
-    />
+    <AgentTrigger kind={agentDialog} handle={props.handle} withPayload={props.payload !== undefined}>
+      {(agentRef) => (
+        <DialogPrimitive.Trigger
+          {...(props as React.ComponentProps<typeof DialogPrimitive.Trigger>)}
+          ref={mergeRefs(agentRef, props.ref as React.Ref<HTMLButtonElement>)}
+          render={children as React.ReactElement}
+        />
+      )}
+    </AgentTrigger>
   );
 }
 DialogTrigger.displayName = 'DialogTrigger';
@@ -83,20 +110,30 @@ const DialogContent = (props: DialogContentProps) => {
     event.stopPropagation();
   }, []);
 
+  const contextValue = React.useMemo(() => ({ size }), [size]);
+  const focus = useAgentFocus(agentDialog, popupProps.finalFocus);
+
   return (
     <DialogPrimitive.Portal container={container} keepMounted={keepMounted}>
       <DialogPrimitive.Backdrop className="fui-DialogBackdrop" />
-      <DialogPrimitive.Viewport className="fui-DialogOverlay" onKeyDown={handleKeyDown}>
-        <Theme
-          render={<DialogPrimitive.Popup />}
-          {...popupProps}
-          className={classNames('fui-DialogContent', className, `fui-r-size-${size}`)}
-        >
-          <DialogContentContext.Provider value={React.useMemo(() => ({ size }), [size])}>
-            {children}
-          </DialogContentContext.Provider>
-        </Theme>
-      </DialogPrimitive.Viewport>
+      <AgentSlot kind={agentDialog} slot="content">
+        {(agentRef) => (
+          <DialogPrimitive.Viewport
+            ref={mergeRefs<HTMLDivElement>(agentRef, focus.ref)}
+            className="fui-DialogOverlay"
+            onKeyDown={handleKeyDown}
+          >
+            <Theme
+              render={<DialogPrimitive.Popup />}
+              {...popupProps}
+              {...focus.props}
+              className={classNames('fui-DialogContent', className, `fui-r-size-${size}`)}
+            >
+              <DialogContentContext.Provider value={contextValue}>{children}</DialogContentContext.Provider>
+            </Theme>
+          </DialogPrimitive.Viewport>
+        )}
+      </AgentSlot>
     </DialogPrimitive.Portal>
   );
 };
@@ -121,11 +158,21 @@ const DialogTitle = ({ size: sizeProp, className, ...props }: DialogTitleProps) 
   }
 
   return (
-    <DialogPrimitive.Title
-      render={
-        <Heading size={sizeProp || size} trim="start" className={classNames('fui-DialogTitle', className)} {...props} />
-      }
-    />
+    <AgentSlot kind={agentDialog} slot="title">
+      {(agentRef) => (
+        <DialogPrimitive.Title
+          ref={agentRef}
+          render={
+            <Heading
+              size={sizeProp || size}
+              trim="start"
+              className={classNames('fui-DialogTitle', className)}
+              {...props}
+            />
+          }
+        />
+      )}
+    </AgentSlot>
   );
 };
 DialogTitle.displayName = 'DialogTitle';
@@ -149,16 +196,21 @@ const DialogDescription = ({ size: sizeProp, className, ...props }: DialogDescri
   }
 
   return (
-    <DialogPrimitive.Description
-      render={
-        <Text
-          render={<p />}
-          size={sizeProp || size}
-          className={classNames('fui-DialogDescription', className)}
-          {...props}
+    <AgentSlot kind={agentDialog} slot="description">
+      {(agentRef) => (
+        <DialogPrimitive.Description
+          ref={agentRef}
+          render={
+            <Text
+              render={<p />}
+              size={sizeProp || size}
+              className={classNames('fui-DialogDescription', className)}
+              {...props}
+            />
+          }
         />
-      }
-    />
+      )}
+    </AgentSlot>
   );
 };
 DialogDescription.displayName = 'DialogDescription';

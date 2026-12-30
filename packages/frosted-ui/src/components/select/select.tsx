@@ -11,6 +11,16 @@ import { useButtonGroupContext } from '../button-group/button-group-context';
 import { selectContentPropDefs, selectRootPropDefs, selectTriggerPropDefs } from './select.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import {
+  AgentItem,
+  AgentPart,
+  AgentScopeProvider,
+  mergeRefs,
+  useAgentFocus,
+  type AgentHandle,
+} from '../../helpers/agent/agent-shadow';
+import { agentSelect } from '../../helpers/agent/kinds';
+import { useAgentListbox } from '../../helpers/agent/use-agent-listbox';
 
 type SelectRootOwnProps = GetPropDefTypes<typeof selectRootPropDefs>;
 
@@ -21,6 +31,7 @@ interface SelectContextValue extends SelectRootOwnProps {
   itemsForLabelLookup?: SelectPrimitive.Root.Props<unknown>['items'];
   // Store itemToStringLabel for label lookup when items is not provided
   valueLabelFormatter?: (value: unknown) => string;
+  agentHandle?: AgentHandle;
 }
 const SelectContext = React.createContext<SelectContextValue>({});
 
@@ -49,26 +60,58 @@ function SelectRoot<Value = unknown, Multiple extends boolean | undefined = fals
     size = group?.size ?? selectRootPropDefs.size.default,
     items,
     itemToStringLabel,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
     ...rootProps
   } = props;
+
+  const agent = useAgentListbox(agentSelect, {
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    items,
+    itemToStringLabel,
+    multiple: rootProps.multiple,
+    readOnly: rootProps.readOnly,
+    disabled: rootProps.disabled,
+    required: rootProps.required,
+  });
+  type RootProps = SelectPrimitive.Root.Props<Value, Multiple>;
+
   return (
     <SelectPrimitive.Root
       items={items}
       itemToStringLabel={itemToStringLabel}
-      {...(rootProps as SelectPrimitive.Root.Props<Value, Multiple>)}
+      {...(rootProps as RootProps)}
+      value={agent.value as RootProps['value']}
+      defaultValue={agent.defaultValue as RootProps['defaultValue']}
+      onValueChange={agent.onValueChange as RootProps['onValueChange']}
+      open={agent.open}
+      defaultOpen={agent.defaultOpen}
+      onOpenChange={agent.onOpenChange}
     >
-      <SelectContext.Provider
-        value={React.useMemo(
-          () => ({
-            size,
-            itemsForLabelLookup: items,
-            valueLabelFormatter: itemToStringLabel as ((value: unknown) => string) | undefined,
-          }),
-          [size, items, itemToStringLabel],
-        )}
-      >
-        {children}
-      </SelectContext.Provider>
+      <AgentScopeProvider kind={agentSelect} handle={agent.handle}>
+        <SelectContext.Provider
+          value={React.useMemo(
+            () => ({
+              size,
+              itemsForLabelLookup: items,
+              valueLabelFormatter: itemToStringLabel as ((value: unknown) => string) | undefined,
+              agentHandle: agent.handle,
+            }),
+            [size, items, itemToStringLabel, agent.handle],
+          )}
+        >
+          {children}
+        </SelectContext.Provider>
+      </AgentScopeProvider>
     </SelectPrimitive.Root>
   );
 }
@@ -97,7 +140,7 @@ const SelectTrigger = (props: SelectTriggerProps) => {
     renderValue,
     ...triggerProps
   } = props;
-  const { size, itemsForLabelLookup, valueLabelFormatter } = React.useContext(SelectContext);
+  const { size, itemsForLabelLookup, valueLabelFormatter, agentHandle } = React.useContext(SelectContext);
 
   // Handle placeholder and renderValue: Base UI's Select.Value uses children as a render function
   // Per Base UI docs: placeholder is overridden by children if specified
@@ -135,33 +178,41 @@ const SelectTrigger = (props: SelectTriggerProps) => {
     return undefined;
   }, [renderValue, placeholder, itemsForLabelLookup, valueLabelFormatter]);
 
-  return (
-    <SelectPrimitive.Trigger
-      data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
-      {...triggerProps}
-      className={classNames(
-        'fui-reset',
-        'fui-SelectTrigger',
-        className,
-        `fui-r-size-${size}`,
-        `fui-variant-${variant}`,
-        `fui-shape-${shape}`,
-      )}
-    >
-      <SelectPrimitive.Value className="fui-SelectTriggerValue">{valueChildren}</SelectPrimitive.Value>
+  const shownPlaceholder = !renderValue && typeof placeholder === 'string' ? placeholder : undefined;
+  const agentProps = React.useMemo(() => ({ placeholder: shownPlaceholder }), [shownPlaceholder]);
 
-      <SelectPrimitive.Icon>
-        <svg className="fui-SelectIcon" xmlns="http://www.w3.org/2000/svg" viewBox="3.25 5.25 9.5 5.5" fill="none">
-          <path
-            d="M4 6L8 10L12 6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+  return (
+    <AgentPart handle={agentHandle} slot="root" props={agentProps}>
+      {(agentRef) => (
+        <SelectPrimitive.Trigger
+          data-accent-color={color || (variant === 'surface' ? 'gray' : color)}
+          {...triggerProps}
+          ref={mergeRefs(agentRef, triggerProps.ref)}
+          className={classNames(
+            'fui-reset',
+            'fui-SelectTrigger',
+            className,
+            `fui-r-size-${size}`,
+            `fui-variant-${variant}`,
+            `fui-shape-${shape}`,
+          )}
+        >
+          <SelectPrimitive.Value className="fui-SelectTriggerValue">{valueChildren}</SelectPrimitive.Value>
+
+          <SelectPrimitive.Icon>
+            <svg className="fui-SelectIcon" xmlns="http://www.w3.org/2000/svg" viewBox="3.25 5.25 9.5 5.5" fill="none">
+              <path
+                d="M4 6L8 10L12 6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+      )}
+    </AgentPart>
   );
 };
 SelectTrigger.displayName = 'SelectTrigger';
@@ -198,9 +249,11 @@ const SelectContent = (props: SelectContentProps) => {
     align = 'start',
     alignOffset,
     collisionPadding = 10,
+    finalFocus,
     ...popupProps
   } = props;
   const { size } = React.useContext(SelectContext);
+  const focus = useAgentFocus(agentSelect, finalFocus, { takesFocus: true });
 
   // Handle deprecated position prop
   const alignItemWithTrigger = alignItemWithTriggerProp ?? (position === 'popper' ? false : true);
@@ -208,6 +261,7 @@ const SelectContent = (props: SelectContentProps) => {
   return (
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
+        ref={focus.ref}
         className="fui-SelectPositioner"
         side={side}
         sideOffset={sideOffset}
@@ -217,7 +271,7 @@ const SelectContent = (props: SelectContentProps) => {
         alignItemWithTrigger={alignItemWithTrigger}
       >
         <Theme
-          render={<SelectPrimitive.Popup />}
+          render={<SelectPrimitive.Popup finalFocus={finalFocus} {...focus.props} />}
           {...popupProps}
           className={classNames(
             { 'fui-PopperContent': !alignItemWithTrigger },
@@ -257,12 +311,20 @@ interface SelectItemProps extends Omit<React.ComponentProps<typeof SelectPrimiti
 const SelectItem = (props: SelectItemProps) => {
   const { className, children, ...itemProps } = props;
   return (
-    <SelectPrimitive.Item {...itemProps} className={classNames('fui-SelectItem', className)}>
-      <SelectPrimitive.ItemIndicator className="fui-SelectItemIndicator">
-        <ThickCheckIcon className="fui-SelectItemIndicatorIcon" />
-      </SelectPrimitive.ItemIndicator>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-    </SelectPrimitive.Item>
+    <AgentItem group={agentSelect} value={itemProps.value} disabled={itemProps.disabled}>
+      {(agentRef) => (
+        <SelectPrimitive.Item
+          {...itemProps}
+          ref={mergeRefs(agentRef, itemProps.ref)}
+          className={classNames('fui-SelectItem', className)}
+        >
+          <SelectPrimitive.ItemIndicator className="fui-SelectItemIndicator">
+            <ThickCheckIcon className="fui-SelectItemIndicatorIcon" />
+          </SelectPrimitive.ItemIndicator>
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        </SelectPrimitive.Item>
+      )}
+    </AgentItem>
   );
 };
 SelectItem.displayName = 'SelectItem';

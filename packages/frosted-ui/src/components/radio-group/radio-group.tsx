@@ -8,6 +8,8 @@ import * as React from 'react';
 import { radioGroupPropDefs } from './radio-group.props';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentItem, AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentRadio } from '../../helpers/agent/kinds';
 
 type RadioGroupOwnProps = GetPropDefTypes<typeof radioGroupPropDefs>;
 
@@ -26,13 +28,18 @@ function RadioGroupRoot<Value = unknown>(props: RadioGroupRootProps<Value>) {
     ...rootProps
   } = props;
   return (
-    <RadioGroupPrimitive
-      data-accent-color={color}
-      {...(rootProps as RadioGroupPrimitive.Props<Value>)}
-      className={classNames('fui-RadioGroupRoot', className, `fui-r-size-${size}`, {
-        'fui-high-contrast': highContrast,
-      })}
-    />
+    <AgentShadow primitive={agentRadio}>
+      {(agentRef) => (
+        <RadioGroupPrimitive
+          data-accent-color={color}
+          {...(rootProps as RadioGroupPrimitive.Props<Value>)}
+          ref={mergeRefs(agentRef, rootProps.ref)}
+          className={classNames('fui-RadioGroupRoot', className, `fui-r-size-${size}`, {
+            'fui-high-contrast': highContrast,
+          })}
+        />
+      )}
+    </AgentShadow>
   );
 }
 RadioGroupRoot.displayName = 'RadioGroupRoot';
@@ -52,11 +59,21 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
 
   const Comp = children ? 'label' : 'span';
 
+  // The item binds to the radio, so the agent names it as a person would: by its wrapping label,
+  // `aria-label` or a `<label htmlFor>`.
   return (
     <Comp className={classNames('fui-RadioGroupItem', className)} style={style}>
-      <RadioPrimitive.Root {...itemProps} className={classNames('fui-reset', 'fui-RadioGroupButton')}>
-        <RadioPrimitive.Indicator className="fui-RadioGroupIndicator" />
-      </RadioPrimitive.Root>
+      <AgentItem group={agentRadio} value={itemProps.value} disabled={itemProps.disabled}>
+        {(agentRef) => (
+          <RadioPrimitive.Root
+            {...itemProps}
+            ref={mergeRefs(agentRef, itemProps.ref)}
+            className={classNames('fui-reset', 'fui-RadioGroupButton')}
+          >
+            <RadioPrimitive.Indicator className="fui-RadioGroupIndicator" />
+          </RadioPrimitive.Root>
+        )}
+      </AgentItem>
       {children}
     </Comp>
   );

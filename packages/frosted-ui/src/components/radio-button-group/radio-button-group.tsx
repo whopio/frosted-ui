@@ -8,6 +8,8 @@ import * as React from 'react';
 import { radioButtonGroupPropDefs } from './radio-button-group.props';
 
 import { type GetPropDefTypes } from '../../helpers';
+import { AgentItem, AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentRadio } from '../../helpers/agent/kinds';
 import { useIsomorphicLayoutEffect } from '../../helpers/use-isomorphic-layout-effect';
 
 type RadioButtonGroupOwnProps = GetPropDefTypes<typeof radioButtonGroupPropDefs>;
@@ -29,16 +31,20 @@ function RadioButtonGroupRoot<Value = unknown>(props: RadioButtonGroupRootProps<
     children,
     ...rootProps
   } = props;
+  const contextValue = React.useMemo(() => ({ color, highContrast }), [color, highContrast]);
   return (
-    <RadioButtonGroupPrimitive
-      data-accent-color={color}
-      {...(rootProps as RadioButtonGroupPrimitive.Props<Value>)}
-      className={classNames('fui-RadioButtonGroupRoot', className, { 'fui-high-contrast': highContrast })}
-    >
-      <RadioButtonGroupContext.Provider value={React.useMemo(() => ({ color, highContrast }), [color, highContrast])}>
-        {children}
-      </RadioButtonGroupContext.Provider>
-    </RadioButtonGroupPrimitive>
+    <AgentShadow primitive={agentRadio}>
+      {(agentRef) => (
+        <RadioButtonGroupPrimitive
+          data-accent-color={color}
+          {...(rootProps as RadioButtonGroupPrimitive.Props<Value>)}
+          ref={mergeRefs(agentRef, rootProps.ref)}
+          className={classNames('fui-RadioButtonGroupRoot', className, { 'fui-high-contrast': highContrast })}
+        >
+          <RadioButtonGroupContext.Provider value={contextValue}>{children}</RadioButtonGroupContext.Provider>
+        </RadioButtonGroupPrimitive>
+      )}
+    </AgentShadow>
   );
 }
 RadioButtonGroupRoot.displayName = 'RadioButtonGroupRoot';
@@ -56,12 +62,17 @@ const RadioButtonGroupItem = (props: RadioButtonGroupItemProps) => {
 
   const updatedChildren = addOverlayToChildren(children);
   return (
-    <RadioPrimitive.Root
-      style={style}
-      {...itemProps}
-      className={classNames('fui-reset', 'fui-RadioButtonGroupButton', 'fui-RadioButtonGroupItem', className)}
-      render={updatedChildren as React.ReactElement}
-    />
+    <AgentItem group={agentRadio} value={itemProps.value} disabled={itemProps.disabled}>
+      {(agentRef) => (
+        <RadioPrimitive.Root
+          style={style}
+          {...itemProps}
+          ref={mergeRefs(agentRef, itemProps.ref)}
+          className={classNames('fui-reset', 'fui-RadioButtonGroupButton', 'fui-RadioButtonGroupItem', className)}
+          render={updatedChildren as React.ReactElement}
+        />
+      )}
+    </AgentItem>
   );
 };
 RadioButtonGroupItem.displayName = 'RadioButtonGroupItem';

@@ -7,6 +7,15 @@ import { IconButton } from '../icon-button';
 import { numberFieldPropDefs, numberFieldSlotPropDefs } from './number-field.props';
 
 import { composeEventHandlers, type GetPropDefTypes, type PropsWithoutColor } from '../../helpers';
+import {
+  agentDetails,
+  AgentScopeProvider,
+  AgentSlot,
+  mergeRefs,
+  useAgentHandle,
+  useMirror,
+} from '../../helpers/agent/agent-shadow';
+import { agentNumberInput } from '../../helpers/agent/kinds';
 
 type NumberFieldOwnProps = GetPropDefTypes<typeof numberFieldPropDefs>;
 
@@ -31,8 +40,24 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
     shape = numberFieldPropDefs.shape.default,
     color = numberFieldPropDefs.color.default,
     buttonLayout = numberFieldPropDefs.buttonLayout.default,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
     ...rootProps
   } = props;
+
+  const mirror = useMirror(valueProp, defaultValue, onValueChange, null);
+  const agentHandle = useAgentHandle(agentNumberInput, {
+    value: mirror.current,
+    min: rootProps.min,
+    max: rootProps.max,
+    step: typeof rootProps.step === 'number' ? rootProps.step : undefined,
+    required: rootProps.required,
+    onValueChange: (next: number | null, details: object) =>
+      mirror.onChange?.(next, agentDetails(details) as unknown as NumberFieldRootChangeEventDetails),
+    onValueCommit: (next: number | null, details: object) =>
+      rootProps.onValueCommitted?.(next, agentDetails(details) as unknown as NumberFieldRootCommitEventDetails),
+  });
 
   const hasButtons = buttonLayout !== 'none';
 
@@ -57,45 +82,50 @@ const NumberFieldRoot = (props: NumberFieldRootProps) => {
   }, []);
 
   return (
-    <NumberFieldPrimitive.Root
-      {...rootProps}
-      render={(primitiveProps) => (
-        <div
-          data-accent-color={color}
-          {...primitiveProps}
-          role="group"
-          className={classNames(
-            'fui-NumberFieldRoot',
-            'fui-TextFieldRoot',
-            `fui-r-size-${size}`,
-            `fui-variant-${variant}`,
-            `fui-shape-${shape}`,
-            `fui-button-layout-${buttonLayout}`,
-            className,
-          )}
-          onPointerDown={composeEventHandlers(primitiveProps.onPointerDown, handlePointerDown)}
-        />
-      )}
-    >
-      <NumberFieldContext.Provider
-        value={React.useMemo(
-          () => ({ size, variant, shape, color, buttonLayout }),
-          [size, variant, shape, color, buttonLayout],
+    <AgentScopeProvider kind={agentNumberInput} handle={agentHandle}>
+      <NumberFieldPrimitive.Root
+        {...rootProps}
+        value={mirror.value}
+        defaultValue={mirror.defaultValue ?? undefined}
+        onValueChange={mirror.onChange}
+        render={(primitiveProps) => (
+          <div
+            data-accent-color={color}
+            {...primitiveProps}
+            role="group"
+            className={classNames(
+              'fui-NumberFieldRoot',
+              'fui-TextFieldRoot',
+              `fui-r-size-${size}`,
+              `fui-variant-${variant}`,
+              `fui-shape-${shape}`,
+              `fui-button-layout-${buttonLayout}`,
+              className,
+            )}
+            onPointerDown={composeEventHandlers(primitiveProps.onPointerDown, handlePointerDown)}
+          />
         )}
       >
-        {hasButtons && buttonLayout === 'split' && <NumberFieldDecrement />}
-        {children}
-        {hasButtons &&
-          (buttonLayout === 'trailing' ? (
-            <div className="fui-NumberFieldButtonGroup">
-              <NumberFieldDecrement />
+        <NumberFieldContext.Provider
+          value={React.useMemo(
+            () => ({ size, variant, shape, color, buttonLayout }),
+            [size, variant, shape, color, buttonLayout],
+          )}
+        >
+          {hasButtons && buttonLayout === 'split' && <NumberFieldDecrement />}
+          {children}
+          {hasButtons &&
+            (buttonLayout === 'trailing' ? (
+              <div className="fui-NumberFieldButtonGroup">
+                <NumberFieldDecrement />
+                <NumberFieldIncrement />
+              </div>
+            ) : (
               <NumberFieldIncrement />
-            </div>
-          ) : (
-            <NumberFieldIncrement />
-          ))}
-      </NumberFieldContext.Provider>
-    </NumberFieldPrimitive.Root>
+            ))}
+        </NumberFieldContext.Provider>
+      </NumberFieldPrimitive.Root>
+    </AgentScopeProvider>
   );
 };
 NumberFieldRoot.displayName = 'NumberFieldRoot';
@@ -141,18 +171,22 @@ const NumberFieldInput = React.forwardRef<HTMLInputElement, NumberFieldInputProp
   } = props;
 
   return (
-    <NumberFieldPrimitive.Input
-      data-accent-color={color}
-      {...inputProps}
-      ref={forwardedRef}
-      className={classNames(
-        'fui-NumberFieldInput',
-        'fui-TextFieldInput',
-        className,
-        `fui-r-size-${size}`,
-        `fui-variant-${variant}`,
+    <AgentSlot kind={agentNumberInput} slot="root">
+      {(agentRef) => (
+        <NumberFieldPrimitive.Input
+          data-accent-color={color}
+          {...inputProps}
+          ref={mergeRefs(agentRef, forwardedRef)}
+          className={classNames(
+            'fui-NumberFieldInput',
+            'fui-TextFieldInput',
+            className,
+            `fui-r-size-${size}`,
+            `fui-variant-${variant}`,
+          )}
+        />
       )}
-    />
+    </AgentSlot>
   );
 });
 NumberFieldInput.displayName = 'NumberFieldInput';

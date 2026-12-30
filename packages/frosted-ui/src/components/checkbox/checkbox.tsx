@@ -4,6 +4,8 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 import classNames from 'classnames';
 import * as React from 'react';
 
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentCheckbox } from '../../helpers/agent/kinds';
 import { checkboxPropDefs } from './checkbox.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
@@ -87,23 +89,28 @@ const Checkbox = (props: CheckboxProps) => {
 
   return (
     <Comp className={classNames('fui-CheckboxRoot', className, `fui-r-size-${size}`)} style={style}>
-      <CheckboxPrimitive.Root
-        data-accent-color={color}
-        data-indeterminate={indeterminate || undefined}
-        indeterminate={indeterminate}
-        {...checkboxProps}
-        className={classNames('fui-reset', 'fui-CheckboxButton', {
-          'fui-high-contrast': highContrast,
-        })}
-      >
-        <CheckboxPrimitive.Indicator className="fui-CheckboxIndicator">
-          {indeterminate ? (
-            <CheckboxIndeterminateIcon size={size} className="fui-CheckboxIndicatorIcon" />
-          ) : (
-            <CheckboxCheckmarkIcon size={size} className="fui-CheckboxIndicatorIcon" />
-          )}
-        </CheckboxPrimitive.Indicator>
-      </CheckboxPrimitive.Root>
+      <AgentShadow primitive={agentCheckbox}>
+        {(agentRef) => (
+          <CheckboxPrimitive.Root
+            data-accent-color={color}
+            data-indeterminate={indeterminate || undefined}
+            indeterminate={indeterminate}
+            {...checkboxProps}
+            ref={mergeRefs(agentRef, checkboxProps.ref)}
+            className={classNames('fui-reset', 'fui-CheckboxButton', {
+              'fui-high-contrast': highContrast,
+            })}
+          >
+            <CheckboxPrimitive.Indicator className="fui-CheckboxIndicator">
+              {indeterminate ? (
+                <CheckboxIndeterminateIcon size={size} className="fui-CheckboxIndicatorIcon" />
+              ) : (
+                <CheckboxCheckmarkIcon size={size} className="fui-CheckboxIndicatorIcon" />
+              )}
+            </CheckboxPrimitive.Indicator>
+          </CheckboxPrimitive.Root>
+        )}
+      </AgentShadow>
 
       {children}
     </Comp>

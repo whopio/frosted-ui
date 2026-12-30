@@ -7,13 +7,19 @@ import * as React from 'react';
 import { tabsListPropDefs } from './tabs.props';
 
 import type { GetPropDefTypes, PropsWithoutColor } from '../../helpers';
+import { AgentGroup, AgentItem, AgentRoot, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentTabs } from '../../helpers/agent/kinds';
 
 type TabsRootProps = Omit<PropsWithoutColor<typeof TabsPrimitive.Root>, 'className' | 'render' | 'orientation'> &
   Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue'>;
 
 const TabsRoot = (props: TabsRootProps) => {
   const { className, ...rootProps } = props;
-  return <TabsPrimitive.Root {...rootProps} className={classNames('fui-TabsRoot', className)} />;
+  return (
+    <AgentGroup kind={agentTabs}>
+      <TabsPrimitive.Root {...rootProps} className={classNames('fui-TabsRoot', className)} />
+    </AgentGroup>
+  );
 };
 TabsRoot.displayName = 'TabsRoot';
 
@@ -31,13 +37,18 @@ const TabsList = (props: TabsListProps) => {
     ...listProps
   } = props;
   return (
-    <TabsPrimitive.List
-      {...listProps}
-      data-accent-color={color}
-      className={classNames('fui-BaseTabsList', 'fui-TabsList', className, `fui-r-size-${size}`, {
-        'fui-high-contrast': highContrast,
-      })}
-    />
+    <AgentRoot kind={agentTabs}>
+      {(agentRef) => (
+        <TabsPrimitive.List
+          {...listProps}
+          ref={mergeRefs(agentRef, listProps.ref)}
+          data-accent-color={color}
+          className={classNames('fui-BaseTabsList', 'fui-TabsList', className, `fui-r-size-${size}`, {
+            'fui-high-contrast': highContrast,
+          })}
+        />
+      )}
+    </AgentRoot>
   );
 };
 TabsList.displayName = 'TabsList';
@@ -48,12 +59,17 @@ type TabsTriggerProps = Omit<PropsWithoutColor<typeof TabsPrimitive.Tab>, 'class
 const TabsTrigger = (props: TabsTriggerProps) => {
   const { className, children, ...triggerProps } = props;
   return (
-    <TabsPrimitive.Tab
-      {...triggerProps}
-      className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsTrigger', className)}
-    >
-      <span className="fui-BaseTabsTriggerInner fui-TabsTriggerInner">{children}</span>
-    </TabsPrimitive.Tab>
+    <AgentItem group={agentTabs} value={triggerProps.value} disabled={triggerProps.disabled}>
+      {(agentRef) => (
+        <TabsPrimitive.Tab
+          {...triggerProps}
+          ref={mergeRefs(agentRef, triggerProps.ref)}
+          className={classNames('fui-reset', 'fui-BaseTabsTrigger', 'fui-TabsTrigger', className)}
+        >
+          <span className="fui-BaseTabsTriggerInner fui-TabsTriggerInner">{children}</span>
+        </TabsPrimitive.Tab>
+      )}
+    </AgentItem>
   );
 };
 TabsTrigger.displayName = 'TabsTrigger';

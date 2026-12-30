@@ -5,6 +5,8 @@ import classNames from 'classnames';
 import * as React from 'react';
 
 import type { GetPropDefTypes } from '../../helpers';
+import { AgentShadow, mergeRefs } from '../../helpers/agent/agent-shadow';
+import { agentToggleGroup } from '../../helpers/agent/kinds';
 import { ButtonGroupContext, useButtonGroupContextValue } from '../button-group/button-group-context';
 import { buttonGroupPropDefs } from '../button-group/button-group.props';
 
@@ -35,14 +37,21 @@ function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Valu
     ...groupProps
   } = props;
   const contextValue = useButtonGroupContextValue({ size, variant, shape, color, highContrast });
+  const multiple = !!groupProps.multiple;
+  const agentOptions = React.useMemo(() => ({ multiple }), [multiple]);
 
   return (
     <ButtonGroupContext.Provider value={contextValue}>
-      <BaseToggleGroup
-        orientation={orientation}
-        {...groupProps}
-        className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
-      />
+      <AgentShadow primitive={agentToggleGroup} options={agentOptions}>
+        {(agentRef) => (
+          <BaseToggleGroup
+            orientation={orientation}
+            {...groupProps}
+            ref={mergeRefs(agentRef, groupProps.ref)}
+            className={classNames('fui-ButtonGroup', 'fui-ToggleGroup', className)}
+          />
+        )}
+      </AgentShadow>
     </ButtonGroupContext.Provider>
   );
 }
