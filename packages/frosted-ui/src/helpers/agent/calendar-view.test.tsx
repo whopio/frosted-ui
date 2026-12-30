@@ -128,7 +128,8 @@ describe('a calendar shows the day the agent picks', () => {
     expect(document.activeElement).toBe(notes);
   });
 
-  it("DatePicker: its open popup's calendar turns to the picked day", async () => {
+  // A pick in the open popup closes it, as a person's does.
+  it('DatePicker: its open popup closes on the pick, and opens on the picked day', async () => {
     render(<DatePicker aria-label="Due" defaultValue={parseDate('2026-01-05')} />);
     await settle();
     fireEvent.click(screen.getByRole('button', { name: /calendar/i }));
@@ -136,11 +137,14 @@ describe('a calendar shows the day the agent picks', () => {
     expect(month()).toBe('January');
 
     await pick('2026-05-10');
+    expect(screen.queryByRole('application')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /calendar/i }));
+    await settle();
     expect(month()).toBe('May');
     expect(shownDays('selected')).toEqual(['10']);
   });
 
-  it("DateRangePicker: its open popup's calendar turns to the picked range", async () => {
+  it('DateRangePicker: its open popup closes on the pick, and opens on the picked range', async () => {
     render(
       <DateRangePicker
         aria-label="Stay"
@@ -153,6 +157,9 @@ describe('a calendar shows the day the agent picks', () => {
     expect(month()).toBe('January');
 
     await pick(['2026-05-10', '2026-05-12']);
+    expect(screen.queryByRole('application')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /calendar/i }));
+    await settle();
     expect(month()).toBe('May');
     expect([...shownDays('start'), ...shownDays('end')]).toEqual(['10', '12']);
   });

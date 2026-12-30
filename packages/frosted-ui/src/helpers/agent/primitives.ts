@@ -1,7 +1,7 @@
 import { createChange, definePrimitive, type ChangeDetails, type Part } from '@ui-sdk/core';
 import { flushSync } from 'react-dom';
 
-import { agentKey as keyOf, type AgentDataItem } from './items';
+import { agentKey as keyOf, rawValueOf, type AgentDataItem } from './items';
 import { watchValue, type TextControl } from './watch-value';
 
 function fieldsetsAround(el: Element) {
@@ -30,10 +30,18 @@ const noFlags: Flags = { disabled: false, readOnly: false, required: undefined }
 
 type Reads = { internal: { read: () => object } };
 
+const sameRead = (a: unknown, b: unknown) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+
 // Base-ui owns the state of what a person clicks, and the agent reads it back from the page:
 // whatever base-ui, a parent's controlled value or a canceled change decides is what the agent
-// sees.
-const readPage = (part: Part<object, Reads>) => part.store.set(part.api.internal.read());
+// sees. An action's error tells of the page it failed on, so it goes once the page moves on,
+// as when a person makes the change.
+const readPage = (part: Part<object, Reads>) => {
+  const read = part.api.internal.read();
+  const held = part.store.get() as Record<string, unknown>;
+  const moved = held.error !== undefined && Object.entries(read).some(([key, value]) => !sameRead(value, held[key]));
+  part.store.set(moved ? { ...read, error: undefined } : read);
+};
 
 const watchRoot = {
   bind: (el: HTMLElement, part: Part<object, Reads>) => {
@@ -101,8 +109,7 @@ function pageItems(context: ItemContext, control: (el: HTMLElement) => HTMLEleme
   for (const part of context.parts()) {
     const el = part.slot === 'item' ? part.el : undefined;
     const target = el?.isConnected ? control(el) : null;
-    if (el && target)
-      items.push({ key: part.key, value: (part.props as { value?: unknown })?.value, el, control: target });
+    if (el && target) items.push({ key: part.key, value: rawValueOf(part.props), el, control: target });
   }
   return items;
 }
@@ -159,7 +166,10 @@ type Turns<T> = {
   same?: (a: T, b: T) => boolean;
 };
 
-type Busy = { store: { set: (patch: Partial<typeof idle>) => void } };
+type Busy = {
+  store: { set: (patch: Partial<typeof idle>) => void };
+  element: (slot: string) => HTMLElement | undefined;
+};
 
 // ui-sdk waits for a change to show for up to 30 pairs of frames.
 const patience = 30;
@@ -187,20 +197,23 @@ function pressInTurn<T>(context: Busy, turns: Turns<T>): boolean | undefined {
 
 // The rest of an action whose press the page hasn't shown yet. ui-sdk waits while it's pending
 // and reports its error. A press that never shows ends it, so nothing is built on a stale value.
+// The app may move on as it takes the change, like a wizard to its next step, and take the
+// component off the page: then there's nothing left to read, and nothing went wrong.
 async function finishLater<T>(context: Busy, turns: Turns<T>, pressed: Press) {
   const { name, next, read, asked, before, same = Object.is } = turns;
+  const gone = () => !context.element('root')?.isConnected;
   context.store.set({ pending: true });
   try {
     let at: Press | undefined = pressed;
-    while (at) {
-      for (let tries = 0; tries < patience && !at.shown(); tries++) await frames();
+    while (at && !gone()) {
+      for (let tries = 0; tries < patience && !at.shown() && !gone(); tries++) await frames();
       if (!at.shown()) break;
       at = next();
       if (at) press(at.el, at.what);
     }
-    const now = read();
-    if (!outcome(name, now, asked, before, same)) {
-      throw new Error(`${name} didn't take the change: it is still ${JSON.stringify(now)}.`);
+    const now = gone() ? undefined : { value: read() };
+    if (now && !outcome(name, now.value, asked, before, same)) {
+      throw new Error(`${name} didn't take the change: it is still ${JSON.stringify(now.value)}.`);
     }
     context.store.set({ pending: false });
   } catch (error) {
@@ -548,6 +561,13 @@ type ListboxOptions = {
   onOpenChange?: (open: boolean, details: ChangeDetails) => void;
 };
 
+const rememberGiven = {
+  bind: (_el: HTMLElement, part: Part<object, { internal: { given: Map<string, unknown> } }>) => {
+    const raw = rawValueOf(part.props);
+    if (!Object.is(raw, (part.props as { value?: unknown }).value)) part.api.internal.given.set(part.key, raw);
+  },
+};
+
 // A value picked from a list in a popup, like a select or a combobox. Items come from `items`,
 // or from the options the popup renders while it's open: the bridge opens it to read them, and
 // to see which are disabled. ui-sdk lists a disabled or read-only one as disabled. A select's
@@ -592,20 +612,29 @@ const listbox = (name: string, { searchable = false } = {}) =>
         if (disabled || readOnly) throw new Error(`${name} is ${disabled ? 'disabled' : 'read-only'}.`);
       };
       const change = createChange(context);
+      // ui-sdk hands back the value it saw an option give, which for a null one is its key (see
+      // `agentItemProps`), so the list keeps what those options were given once they render.
+      const given = new Map<string, unknown>();
       const known = (): Array<{ key: string; value: unknown }> => [
         ...(context.options().items ?? []).map((item) => ({ key: item.value, value: item.raw })),
         ...[...context.parts()]
           .filter((part) => part.slot === 'item')
-          .map((part) => ({ key: part.key, value: (part.props as { value?: unknown })?.value })),
+          .map((part) => ({ key: part.key, value: rawValueOf(part.props) })),
       ];
       const setOpen = (open: boolean) => change('open', open, { reason: 'imperative' });
       const isOpen = () => !!context.store.get().open;
       // ui-sdk names the item before the step runs, from the options it opened the popup to
       // read, once they rendered, and refuses one it didn't find. Options without `items`, like
       // search or loaded results, exist only while the popup renders them, so one may be gone
-      // now: ui-sdk hands over the value that option was given.
-      const resolve = (value: unknown, items: Array<{ key: string; value: unknown }>) =>
-        items.find((one) => one.key === keyOf(value) || Object.is(one.value, value)) ?? { key: keyOf(value), value };
+      // now: ui-sdk hands over the value that option was given. With `items`, the options are
+      // known, and a value none of them has is no option a person could pick.
+      const resolve = (value: unknown, items: Array<{ key: string; value: unknown }>) => {
+        const key = keyOf(value);
+        const item = items.find((one) => one.key === key || Object.is(one.value, value));
+        if (item) return item;
+        if (context.options().items) throw new Error(`No item ${JSON.stringify(value)} in ${name}.`);
+        return { key, value: given.has(key) ? given.get(key) : value };
+      };
       const setValue = (value: unknown) => {
         refuseLocked();
         const list = Array.isArray(value) ? value : value == null ? [] : [value];
@@ -613,7 +642,9 @@ const listbox = (name: string, { searchable = false } = {}) =>
         if (!multiple && list.length > 1) throw new Error(`${name} takes one item, not ${list.length}.`);
         const items = known();
         const picked = list.map((one) => resolve(one, items));
-        const next = multiple ? picked.map((item) => item.key) : (picked[0]?.key ?? null);
+        // An option whose value is null, like a "None", leaves the list without a value.
+        const one = picked[0];
+        const next = multiple ? picked.map((item) => item.key) : one && one.value !== null ? one.key : null;
         const raw = multiple ? picked.map((item) => item.value) : picked[0] ? picked[0].value : null;
         let applied = false;
         flushSync(() => {
@@ -625,6 +656,7 @@ const listbox = (name: string, { searchable = false } = {}) =>
       };
       // Typing searches, and the results show in the popup, as when a person types.
       const setQuery = (query: string) => {
+        if (typeof query !== 'string') throw new Error(`${name} takes text to search, not ${JSON.stringify(query)}.`);
         refuseLocked();
         const input = context.element('root') as TextControl | undefined;
         if (!input) throw new Error(`${name} isn't on the page.`);
@@ -636,7 +668,7 @@ const listbox = (name: string, { searchable = false } = {}) =>
         clear: () => setValue(null),
         setOpen,
         ...(searchable ? { setQuery } : {}),
-        internal: { keyOf },
+        internal: { keyOf, given },
       };
     },
     slots: (slot) => ({
@@ -646,7 +678,7 @@ const listbox = (name: string, { searchable = false } = {}) =>
             props: { placeholder: 'string' },
             state: (_state, { props }) => ({ placeholder: props.placeholder }),
           }),
-      item: slot({}),
+      item: slot(rememberGiven),
     }),
     agent: {
       actions: searchable ? ['setValue', 'clear', 'setOpen', 'setQuery'] : ['setValue', 'clear', 'setOpen'],
@@ -663,7 +695,18 @@ type RangeOptions = {
   step?: number;
 };
 
-const toNumber = (value: unknown) => (value === null || value === '' ? null : Number(value));
+const decimal = /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i;
+const quoted = (value: unknown) =>
+  typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value));
+
+// What a person can type into a number field: a decimal number the field can hold. Anything
+// else, like `true`, a list, blank text, "0x10" or "1e400", is refused in ui-sdk's own words.
+function numberOf(value: unknown, what: string) {
+  const number =
+    typeof value === 'number' ? value : typeof value === 'string' && decimal.test(value) ? Number(value) : NaN;
+  if (!Number.isFinite(number)) throw new Error(`${what} takes a number, not ${quoted(value)}.`);
+  return number;
+}
 
 const clamp = (value: number, { min = -Infinity, max = Infinity }: RangeOptions) =>
   Math.min(max, Math.max(min, Number(value.toFixed(10))));
@@ -715,10 +758,7 @@ const agentNumberInput = definePrimitive({
   api: (context) => {
     const change = createChange(context);
     const setValue = (value: number | string | null) => {
-      const number = toNumber(value);
-      if (number !== null && Number.isNaN(number)) {
-        throw new Error(`number-input takes a number, not ${JSON.stringify(value)}.`);
-      }
+      const number = value === null ? null : numberOf(value, 'number-input');
       return change('value', number === null ? null : clamp(number, context.options()), { reason: 'imperative' });
     };
     // ui-sdk checks what a `set` took, but not a step, so the step says. A person's step button
@@ -786,11 +826,8 @@ const agentSlider = definePrimitive({
     return {
       setValue: (value: number | string | Array<number | string>) => {
         const { min = 0, max = 100, step = 1, minStepsBetweenValues = 0 } = context.options();
-        const one = (part: number | string) => clamp(snap(Number(part), { min, step }), { min, max });
+        const one = (part: number | string) => clamp(snap(numberOf(part, 'slider'), { min, step }), { min, max });
         const list = [value].flat().map(one);
-        if (list.some(Number.isNaN)) {
-          throw new Error(`slider takes a number for each thumb, not ${JSON.stringify(value)}.`);
-        }
         // A person drags the thumbs the slider has, and each stops short of the next.
         const current = context.store.get().value;
         const thumbs = [current].flat().length;
@@ -992,14 +1029,51 @@ const agentDateInput = date('date-input');
 
 type ButtonOptions = { pending?: boolean };
 
+type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement;
+
+const fieldNameOf = (control: FormControl) =>
+  control.getAttribute('aria-label') ||
+  control.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() ||
+  control.name ||
+  control.id ||
+  control.type;
+
+// A press on a submit button the browser blocks, because a field of its form isn't valid, as
+// when it's required and empty or base-ui's Field says it's wrong. The browser tells each such
+// field with an `invalid` event as the press ends, and the press's error names them, as ui-sdk's
+// own button reports an action that failed.
+const watchSubmit = {
+  bind: (el: HTMLElement, part: Part<{ error?: unknown }>) => {
+    const onClick = () => {
+      const button = el as HTMLButtonElement;
+      const { form } = button;
+      if (part.store.get().error !== undefined) part.store.set({ error: undefined });
+      if (button.type !== 'submit' || !form) return;
+      const invalid: string[] = [];
+      const onInvalid = (event: Event) => {
+        const control = event.target as FormControl;
+        if (control.form !== form) return;
+        invalid.push(`${fieldNameOf(control)}: ${control.validationMessage}`);
+        part.store.set({ error: new Error(`The form wasn't sent. ${invalid.join(' ')}`) });
+      };
+      const { ownerDocument } = el;
+      ownerDocument.addEventListener('invalid', onInvalid, true);
+      // The browser checks the form after the click's listeners, in the same task.
+      setTimeout(() => ownerDocument.removeEventListener('invalid', onInvalid, true));
+    };
+    el.addEventListener('click', onClick, true);
+    return () => el.removeEventListener('click', onClick, true);
+  },
+};
+
 // The bridge waits while a button's action is pending, and refuses to press it again.
 const agentButton = definePrimitive({
   name: 'button',
   options: { pending: 'boolean' },
-  state: (options: ButtonOptions) => ({ pending: !!options.pending }),
+  state: (options: ButtonOptions) => ({ pending: !!options.pending, error: undefined as unknown }),
   sync: (options: ButtonOptions) => ({ pending: !!options.pending }),
   api: () => ({}),
-  slots: (slot) => ({ root: slot({}) }),
+  slots: (slot) => ({ root: slot(watchSubmit) }),
   agent: { actions: [] },
 });
 

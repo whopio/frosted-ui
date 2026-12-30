@@ -4,7 +4,7 @@ import * as React from 'react';
 import { flushSync } from 'react-dom';
 
 import { useIsomorphicLayoutEffect } from '../use-isomorphic-layout-effect';
-import { agentKey } from './items';
+import { agentItemProps, agentKey } from './items';
 import { agentButton, type AgentKind } from './kinds';
 
 // An opaque ui-sdk primitive handle. Only `frosted-ui/agent` knows its shape.
@@ -401,10 +401,7 @@ function AgentItem(props: AgentItemProps) {
 function BoundAgentItem({ group, value, disabled, children }: AgentItemProps) {
   const handle = useAgentScope(group);
   const bound = handle && value !== undefined ? handle : undefined;
-  const props = React.useMemo(
-    () => (bound ? { id: agentKey(value), value, disabled } : noProps),
-    [bound, value, disabled],
-  );
+  const props = React.useMemo(() => (bound ? agentItemProps(value, disabled) : noProps), [bound, value, disabled]);
   return (
     <AgentPart handle={bound} slot="item" props={props}>
       {children}

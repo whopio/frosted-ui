@@ -19,6 +19,7 @@ import { CalendarIcon } from '../../icons';
 import { Calendar, MappedDateValue } from '../calendar';
 import { DateField } from '../date-field';
 import { IconButton } from '../icon-button';
+import { DatePickerPopover } from './date-picker-popover';
 import { datePickerPropDefs } from './date-picker.props';
 
 type DatePickerFUIProps = GetPropDefTypes<typeof datePickerPropDefs>;
@@ -77,7 +78,11 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
                 // @ts-expect-error React Arias onChange type is incorrect - it's missing UNDEFINED
                 onChange={onChange}
               />
-              <Popover.Root open={state.isOpen} onOpenChange={(open) => state.setOpen(open)}>
+            </HiddenFromAgent>
+            <DatePickerPopover
+              open={state.isOpen}
+              onOpenChange={(open) => state.setOpen(open)}
+              trigger={
                 <Popover.Trigger
                   {...buttonProps}
                   disabled={isButtonDisabled}
@@ -96,18 +101,14 @@ export function DatePicker<T extends DateValue>(props: DatePickerProps<T>) {
                     <CalendarIcon size={size} />
                   </IconButton>
                 </Popover.Trigger>
-                <Popover.Content
-                  variant="translucent"
-                  align="center"
-                  initialFocus={agent.quiet ? false : undefined}
-                  finalFocus={agent.quiet ? false : undefined}
-                >
-                  <AgentDateViewContext.Provider value={view}>
-                    <Calendar {...calendarProps} autoFocus={calendarProps.autoFocus && !agent.quiet} />
-                  </AgentDateViewContext.Provider>
-                </Popover.Content>
-              </Popover.Root>
-            </HiddenFromAgent>
+              }
+            >
+              {(takesFocus) => (
+                <AgentDateViewContext.Provider value={view}>
+                  <Calendar {...calendarProps} autoFocus={calendarProps.autoFocus && takesFocus} />
+                </AgentDateViewContext.Provider>
+              )}
+            </DatePickerPopover>
           </div>
         )}
       </AgentSlot>

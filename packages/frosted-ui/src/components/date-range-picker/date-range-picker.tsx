@@ -18,6 +18,7 @@ import {
 import { CalendarIcon } from '../../icons';
 import { MappedDateValue, RangeCalendar } from '../calendar';
 import { DateField } from '../date-field';
+import { DatePickerPopover } from '../date-picker/date-picker-popover';
 import { datePickerPropDefs } from '../date-picker/date-picker.props';
 import { IconButton } from '../icon-button';
 
@@ -100,7 +101,11 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
                 // @ts-expect-error TODO: Aria onChange types exclude NULL which is wrong
                 onChange={onEndChange}
               />
-              <Popover.Root open={state.isOpen} onOpenChange={(open) => state.setOpen(open)}>
+            </HiddenFromAgent>
+            <DatePickerPopover
+              open={state.isOpen}
+              onOpenChange={(open) => state.setOpen(open)}
+              trigger={
                 <Popover.Trigger>
                   <IconButton
                     {...otherButtonProps}
@@ -121,18 +126,14 @@ export function DateRangePicker<T extends DateValue>(props: DateRangePickerProps
                     <CalendarIcon size={size} />
                   </IconButton>
                 </Popover.Trigger>
-                <Popover.Content
-                  variant="translucent"
-                  align="center"
-                  initialFocus={agent.quiet ? false : undefined}
-                  finalFocus={agent.quiet ? false : undefined}
-                >
-                  <AgentDateViewContext.Provider value={view}>
-                    <RangeCalendar {...calendarProps} autoFocus={calendarProps.autoFocus && !agent.quiet} />
-                  </AgentDateViewContext.Provider>
-                </Popover.Content>
-              </Popover.Root>
-            </HiddenFromAgent>
+              }
+            >
+              {(takesFocus) => (
+                <AgentDateViewContext.Provider value={view}>
+                  <RangeCalendar {...calendarProps} autoFocus={calendarProps.autoFocus && takesFocus} />
+                </AgentDateViewContext.Provider>
+              )}
+            </DatePickerPopover>
           </div>
         )}
       </AgentSlot>

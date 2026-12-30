@@ -171,8 +171,7 @@ interface AgentDatePopup {
 
 // A react-aria date component's value, which the agent reads and sets as ISO days, like
 // "2030-03-12", or a range as [start, end]. A calendar passes its `view`, to show the date and
-// turn its month, and a picker its `popup`. A popup the agent opens is `quiet`: it leaves focus
-// where the person has it, on the way in and out.
+// turn its month, and a picker its `popup`.
 function useAgentDate<V extends DateValue | DateRange>(
   kind: AgentKind,
   props: AgentDateProps<V>,
@@ -186,12 +185,18 @@ function useAgentDate<V extends DateValue | DateRange>(
   const value = convert.toIso(mirror.current);
   const enabled = useAgentEnabled();
   const open = useMirror(popup?.isOpen, popup?.defaultOpen, popup?.onOpenChange, false);
-  const [quiet, setQuiet] = React.useState(false);
-  const agentOpening = React.useRef(false);
+  // A person's press on the picker's button opens it through react-aria and the popover both.
+  // An uncontrolled picker hears it once, as react-stately's own state tells it only of a change;
+  // the open state kept here is controlled for react-stately, which tells it of every call.
+  const reported = React.useRef(open.current);
+  useIsomorphicLayoutEffect(() => {
+    reported.current = open.current;
+  });
   const onOpenChange =
-    enabled && open.onChange
+    enabled && popup && popup.isOpen === undefined
       ? (isOpen: boolean) => {
-          if (isOpen) setQuiet(agentOpening.current);
+          if (isOpen === reported.current) return;
+          reported.current = isOpen;
           open.onChange?.(isOpen);
         }
       : open.onChange;
@@ -205,20 +210,12 @@ function useAgentDate<V extends DateValue | DateRange>(
   );
   const month = React.useSyncExternalStore(subscribe, () => view?.calendar?.month, nothing);
   const handle = useAgentHandle(kind, {
-    month,
+    // A closed picker shows no month, which is null, so its month stays an option it controls.
+    month: view && (month ?? null),
     turnTo: view && ((asked: string) => view.calendar?.turnTo(asked)),
     turn: view && ((direction: 1 | -1) => view.calendar?.turn(direction)),
     open: popup && open.current,
-    onOpenChange:
-      popup &&
-      ((isOpen: boolean) => {
-        agentOpening.current = true;
-        try {
-          flushSync(() => popup.setOpen(isOpen));
-        } finally {
-          agentOpening.current = false;
-        }
-      }),
+    onOpenChange: popup && ((isOpen: boolean) => flushSync(() => popup.setOpen(isOpen))),
     value,
     range: convert.range,
     min: isoOf(props.minValue),
@@ -233,6 +230,8 @@ function useAgentDate<V extends DateValue | DateRange>(
       const next = iso === null ? null : convert.fromIso(iso, mirror.current, props);
       if (view) view.asked = iso === null ? undefined : keyOf(iso);
       mirror.onChange?.(next);
+      // A pick in the open calendar closes it, as react-stately closes it for a person's.
+      if (popup && next && open.current) flushSync(() => popup.setOpen(false));
     },
   });
   return {
@@ -243,7 +242,6 @@ function useAgentDate<V extends DateValue | DateRange>(
     isOpen: open.value,
     defaultOpen: open.defaultValue,
     onOpenChange,
-    quiet,
   };
 }
 

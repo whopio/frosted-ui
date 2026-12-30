@@ -25,6 +25,17 @@ function agentKey(value: unknown): string {
   }
 }
 
+// What an item hands the bridge. ui-sdk takes an item whose value is null for one without a
+// value, and names it by its label, so a null value travels as its key. `raw` is the value
+// base-ui was given, which the app's handler gets back.
+function agentItemProps(value: unknown, disabled: boolean | undefined) {
+  const id = agentKey(value);
+  return { id, value: value === null ? id : value, raw: value, disabled };
+}
+
+const rawValueOf = (props: unknown) =>
+  props && typeof props === 'object' && 'raw' in props ? props.raw : (props as { value?: unknown } | undefined)?.value;
+
 type Entry = { value: unknown; label?: React.ReactNode };
 
 const isGroup = (item: unknown): item is { items: unknown[] } =>
@@ -51,7 +62,7 @@ function toAgentItems(items: unknown, { itemToStringLabel, itemIsValue = false }
     ? items.flatMap((item) => (isGroup(item) ? item.items.map(toEntry) : [toEntry(item)]))
     : Object.entries(items as Record<string, React.ReactNode>).map(([value, label]) => ({ value, label }));
   return entries
-    .filter((entry) => entry.value != null)
+    .filter((entry) => entry.value !== undefined)
     .map((entry): AgentDataItem => {
       const value = agentKey(entry.value);
       let label: string | undefined;
@@ -69,5 +80,5 @@ function toAgentItems(items: unknown, { itemToStringLabel, itemIsValue = false }
     });
 }
 
-export { agentKey, toAgentItems };
+export { agentItemProps, agentKey, rawValueOf, toAgentItems };
 export type { AgentDataItem };
